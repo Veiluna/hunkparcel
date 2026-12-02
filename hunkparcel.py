@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "1.8.0"
+__version__ = "1.9.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -531,6 +531,60 @@ def trim_context(lines, count):
     if omitted:
         result.append('[... {} context lines omitted ...]'.format(omitted))
     return result
+def require_hash(value, label):
+    if not isinstance(value, str) or not re.fullmatch(r'[0-9a-f]{64}', value):
+        raise DiffError('invalid ' + label)
+
+
+def verify_export(directory):
+    manifest_path = directory / 'manifest.json'
+    if directory.is_symlink() or manifest_path.is_symlink():
+        raise DiffError('symlinked package or manifest is not allowed')
+    manifest = strict_json(manifest_path.read_bytes().decode('utf-8'))
+    if not isinstance(manifest, dict) or type(manifest.get('schema')) is not int or manifest['schema'] != 1:
+        raise DiffError('unsupported manifest schema')
+    if not isinstance(manifest.get('version'), str) or not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', manifest['version']):
+        raise DiffError('missing or invalid exporter version')
+    require_hash(manifest.get('source_sha256'), 'source hash')
+    entries = manifest.get('parcels')
+    if not isinstance(entries, list):
+        raise DiffError('manifest parcels must be an array')
+    expected = {'manifest.json'}
+    seen_hunks = set()
+    for number, entry in enumerate(entries, 1):
+        if not isinstance(entry, dict):
+            raise DiffError('manifest parcel must be an object')
+        name = entry.get('file')
+        if name != 'parcel-{:04d}.md'.format(number):
+            raise DiffError('unsafe or unexpected parcel name: ' + repr(name))
+        require_hash(entry.get('sha256'), 'parcel hash')
+        size = entry.get('bytes')
+        if type(size) is not int or size < 0:
+            raise DiffError('invalid parcel byte count')
+        if type(entry.get('oversized')) is not bool:
+            raise DiffError('invalid oversized marker')
+        ids = entry.get('hunks')
+        if not isinstance(ids, list) or not all(isinstance(x, str) and re.fullmatch(r'[1-9][0-9]*:[1-9][0-9]*', x) for x in ids):
+            raise DiffError('invalid parcel hunk list')
+        if len(ids) != len(set(ids)) or seen_hunks.intersection(ids):
+            raise DiffError('duplicate hunk occurrence in manifest')
+        seen_hunks.update(ids)
+        path = directory / name
+        if path.is_symlink() or not path.is_file():
+            raise DiffError('missing or unsafe parcel: ' + name)
+        data = path.read_bytes()
+        if len(data) != size or hashlib.sha256(data).hexdigest() != entry['sha256']:
+            raise DiffError('parcel hash or byte count mismatch: ' + name)
+        expected_marker = b'# hunkparcel review\n\nOversized: ' + (b'yes' if entry['oversized'] else b'no') + b'\n\n'
+        if not data.startswith(expected_marker):
+            raise DiffError('parcel oversized marker disagrees with manifest: ' + name)
+        expected.add(name)
+    actual = {path.name for path in directory.iterdir()}
+    if actual != expected:
+        raise DiffError('unexpected package entries: ' + ', '.join(sorted(actual - expected)))
+    return {'verified': True, 'verification_scope': 'parcel-bytes-and-declared-metadata',
+            'parcels': len(entries), 'source_sha256': manifest['source_sha256']}
+
 
 def binary_end(lines, index):
     """Check Git base85 block framing without decoding or applying the delta."""
@@ -558,13 +612,28 @@ def binary_end(lines, index):
         raise DiffError('Git binary patch has no literal/delta block')
     return index, payload_lines
 
+
+def strict_json(text):
+    def unique_object(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise DiffError('duplicate JSON object key: ' + key)
+            result[key] = value
+        return result
+
+    def invalid_constant(value):
+        raise DiffError('nonstandard JSON constant: ' + value)
+
+    return json.loads(text, object_pairs_hook=unique_object, parse_constant=invalid_constant)
+
 # HELPERS
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--version', action='version', version='hunkparcel ' + __version__)
-    parser.add_argument('diff', help='UTF-8 ordinary unified diff file')
+    parser.add_argument('diff', nargs='?', help='UTF-8 ordinary unified diff file')
     parser.add_argument('--hunks', action='store_true', help='show hunk indexes and ranges')
     parser.add_argument('--include', action='append', default=[], metavar='GLOB', help='include matching paths (repeatable)')
     parser.add_argument('--exclude', action='append', default=[], metavar='GLOB', help='exclude matching paths (repeatable)')
@@ -577,9 +646,19 @@ def main(argv=None):
     parser.add_argument('--context', type=nonnegative, metavar='N', help='retain N context lines around changes in review views')
     parser.add_argument('--locate', action='append', default=[], metavar='PATH:SIDE:LINE', help='select hunk containing an old/new side line')
     parser.add_argument('--fingerprints', type=Path, metavar='FILE', help='select every occurrence of listed content fingerprints')
+    parser.add_argument('--verify', type=Path, metavar='DIR', help='verify exported manifest and parcel hashes without a diff')
     # ARGUMENTS
     args = parser.parse_args(argv)
     try:
+        if args.verify:
+            if args.diff is not None or any((args.include, args.exclude, args.select, args.locate,
+                    args.fingerprints, args.output, args.json, args.markdown, args.hunks,
+                    args.budget is not None, args.group_depth is not None, args.context is not None)):
+                raise DiffError('--verify is a standalone operation')
+            sys.stdout.write(json.dumps(verify_export(args.verify), indent=2) + '\n')
+            return 0
+        if args.diff is None:
+            raise DiffError('diff file or --verify is required')
         # PRE_READ
         text = (sys.stdin.buffer.read() if args.diff == '-' else Path(args.diff).read_bytes()).decode('utf-8')
         files = parse_diff(text)

@@ -216,6 +216,24 @@ class Acceptance(unittest.TestCase):
         self.assertEqual(selected['files'][0]['added'], 1)
         ledger.write_text('0' * 64, encoding='utf-8')
         self.run_cli(self.diff, '--fingerprints', ledger, ok=2)
+    def test_verify_export_tamper_missing_and_unsafe_manifest(self):
+        target = self.root / 'review'
+        self.run_cli(self.diff, '--output', target, '--budget', '200')
+        self.assertTrue(json.loads(self.run_cli('--verify', target))['verified'])
+        parcel = target / 'parcel-0001.md'
+        data = parcel.read_bytes()
+        parcel.write_bytes(data + b'tamper')
+        self.run_cli('--verify', target, ok=2)
+        parcel.write_bytes(data)
+        parcel.unlink()
+        self.run_cli('--verify', target, ok=2)
+        parcel.write_bytes(data)
+        manifest_path = target / 'manifest.json'
+        manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
+        manifest['parcels'][0]['file'] = '../outside'
+        manifest_path.write_text(json.dumps(manifest), encoding='utf-8')
+        self.run_cli('--verify', target, ok=2)
+        self.run_cli(self.diff, '--verify', target, ok=2)
     def test_review_bare_paths_and_quoted_separator(self):
         self.diff.write_text('--- a/file.txt\n+++ b/file.txt\n@@ -1 +1 @@\n-old\n+new\n', encoding='utf-8')
         self.assertIn('b/file.txt\t+1\t-1', self.run_cli(self.diff))
@@ -330,6 +348,37 @@ class Acceptance(unittest.TestCase):
         ledger.write_text(data['files'][0]['hunks'][1]['fingerprint'], encoding='utf-8')
         result = json.loads(self.run_cli(self.diff, '--json', '--select', 'src/a.py:1', '--fingerprints', ledger))
         self.assertEqual(result['files'], [])
+
+    def test_strict_manifest_keys_and_ascii_fields(self):
+        target = self.root / 'review'
+        self.run_cli(self.diff, '--output', target)
+        path = target / 'manifest.json'
+        raw = path.read_text(encoding='utf-8')
+        for old, new in [('"schema": 1', '"schema": 99, "schema": 1'),
+                         ('"version": "', '"version": "٢'),
+                         ('"1:1"', '"1٢:1"'), ('"1:1"', '"1:1٢"')]:
+            with self.subTest(new=new):
+                self.assertIn(old, raw)
+                path.write_text(raw.replace(old, new), encoding='utf-8')
+                self.run_cli('--verify', target, ok=2)
+    def test_review_verify_semantic_limits(self):
+        target = self.root / 'review'
+        self.run_cli(self.diff, '--output', target, '--budget', '250')
+        path = target / 'manifest.json'
+        original = json.loads(path.read_text(encoding='utf-8'))
+        for mutation in ('version', 'duplicate', 'oversized'):
+            manifest = json.loads(json.dumps(original))
+            if mutation == 'version':
+                del manifest['version']
+            elif mutation == 'duplicate':
+                manifest['parcels'][0]['hunks'].append(manifest['parcels'][0]['hunks'][0])
+            else:
+                manifest['parcels'][0]['oversized'] = not manifest['parcels'][0]['oversized']
+            path.write_text(json.dumps(manifest), encoding='utf-8')
+            self.run_cli('--verify', target, ok=2)
+        path.write_text(json.dumps(original), encoding='utf-8')
+        result = json.loads(self.run_cli('--verify', target))
+        self.assertEqual(result['verification_scope'], 'parcel-bytes-and-declared-metadata')
     # TESTS
 
 

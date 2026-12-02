@@ -1,4 +1,4 @@
-# hunkparcel 1.8.0
+# hunkparcel 1.9.0
 
 Turn an existing unified diff into an offline review checklist. One file, no install,
 no network, no repository writes. Requires **Python 3.10+**; standard library only.
@@ -15,7 +15,7 @@ src/a.py  +2  -2
 docs/a.md +1  -1
 ```
 
-(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.8.0/hunkparcel.py)
+(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.9.0/hunkparcel.py)
 and run it directly.
 You can also create your input with `git diff --no-ext-diff --no-color > change.diff`.
 Check that the file is UTF-8; Windows PowerShell 5 redirection can emit UTF-16.
@@ -40,6 +40,7 @@ Check that the file is UTF-8; Windows PowerShell 5 redirection can emit UTF-16.
 - Locate hunks by old/new line number.
 - Stable hunk content fingerprints.
 - Filter by fingerprint list.
+- Verify exported hashes and missing parcels.
 
 ## Commands
 
@@ -59,6 +60,7 @@ python hunkparcel.py example.diff --markdown --context 1
 python hunkparcel.py example.diff --locate src/a.py:new:8 --hunks
 python hunkparcel.py example.diff --json
 python hunkparcel.py example.diff --fingerprints pending.txt --hunks
+python hunkparcel.py --verify review
 ```
 
 Paths use `/`. Hunk indexes start at 1 within each file; ranges are `[start, count]`,
@@ -137,6 +139,17 @@ instance within this exact input. Neither hash proves authorship or review.
 blank lines and `#` comments are allowed. All occurrences of each listed content
 are selected. Unknown fingerprints and malformed lines exit 2. Fingerprints
 identify content; use occurrence IDs for coverage accounting.
+
+`--verify DIR` checks the manifest schema, safe generated parcel names,
+required exporter version syntax, exact hashes and byte lengths, missing files
+and unexpected package entries. It rejects duplicate declared occurrence IDs
+and checks that each parcel's oversized marker agrees with its manifest entry.
+Exit 0 means the bytes and these declarations match that manifest; exit 2 means
+invalid data. The JSON result names this limited verification scope. It cannot
+establish that the source hash, occurrence lists, exporter version or budget
+claims describe the original diff: verification has no original diff or budget.
+Hashes are integrity checks, not signatures: an attacker can rewrite both the
+parcels and manifest. A verified package is not proof of authenticity or review.
 
 ## Development
 
