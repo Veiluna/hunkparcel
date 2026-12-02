@@ -77,6 +77,11 @@ class Acceptance(unittest.TestCase):
         out = self.run_cli(self.diff, '--hunks')
         self.assertIn('hunk 2 old=8,1 new=8,1', out)
         self.assertIn('hunk 1 old=1,2 new=1,2', out)
+    def test_include_glob(self):
+        out = self.run_cli(self.diff, '--include', 'src/*')
+        self.assertIn('src/a.py', out)
+        self.assertNotIn('docs/a.md', out)
+        self.assertEqual(self.run_cli(self.diff, '--include', 'SRC/*'), '')
     def test_review_bare_paths_and_quoted_separator(self):
         self.diff.write_text('--- a/file.txt\n+++ b/file.txt\n@@ -1 +1 @@\n-old\n+new\n', encoding='utf-8')
         self.assertIn('b/file.txt\t+1\t-1', self.run_cli(self.diff))

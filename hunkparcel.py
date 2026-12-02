@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Offline, dependency-free unified diff review parcels. MIT licensed."""
 import argparse
+from fnmatch import fnmatchcase
 import json
 import re
 import sys
 from pathlib import Path
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -250,6 +251,8 @@ def finish_file(entry):
 
 
 def select_files(files, args):
+    if args.include:
+        files = [f for f in files if any(fnmatchcase(f['path'], p) for p in args.include)]
     # SELECT_FILES
     return files
 
@@ -274,6 +277,7 @@ def main(argv=None):
     parser.add_argument('--version', action='version', version='hunkparcel ' + __version__)
     parser.add_argument('diff', help='UTF-8 ordinary unified diff file')
     parser.add_argument('--hunks', action='store_true', help='show hunk indexes and ranges')
+    parser.add_argument('--include', action='append', default=[], metavar='GLOB', help='include matching paths (repeatable)')
     # ARGUMENTS
     args = parser.parse_args(argv)
     try:
