@@ -1,6 +1,6 @@
-# hunkparcel 1.6.0
+# hunkparcel 1.7.0
 
-Added: Locate hunks by old/new line number.
+Added: Stable hunk content fingerprints.
 
 Includes acceptance-tested fixes for strict path, range and EOF parsing.
 Later features include their applicable metadata, selector and integrity checks.

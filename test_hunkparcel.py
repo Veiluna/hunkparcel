@@ -196,6 +196,14 @@ class Acceptance(unittest.TestCase):
         self.diff.write_text('--- /dev/null\n+++ a\n@@ -0,0 +1 @@\n+hello\n', encoding='utf-8')
         self.run_cli(self.diff, '--locate', 'a:old:1', ok=2)
         self.assertIn('hunk 1', self.run_cli(self.diff, '--locate', 'a:new:1'))
+    def test_fingerprints_are_content_stable(self):
+        first = json.loads(self.run_cli(self.diff, '--json'))
+        original = first['files'][0]['hunks'][1]['fingerprint']
+        self.diff.write_text(SAMPLE.replace('src/a.py', 'moved/a.py').replace('@@ -8 +8 @@', '@@ -80 +90 @@'), encoding='utf-8')
+        second = json.loads(self.run_cli(self.diff, '--json', '--context', '0'))
+        self.assertEqual(original, second['files'][0]['hunks'][1]['fingerprint'])
+        self.assertRegex(original, r'^[0-9a-f]{64}$')
+        self.assertEqual(original, hashlib.sha256(b'-again\n+next\n').hexdigest())
     def test_review_bare_paths_and_quoted_separator(self):
         self.diff.write_text('--- a/file.txt\n+++ b/file.txt\n@@ -1 +1 @@\n-old\n+new\n', encoding='utf-8')
         self.assertIn('b/file.txt\t+1\t-1', self.run_cli(self.diff))

@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "1.6.0"
+__version__ = "1.7.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -289,6 +289,8 @@ def parse_diff(text):
         entry['deleted'] = sum(line.startswith('-') for h in entry['hunks'] for line in h['lines'])
         for hunk in entry['hunks']:
             hunk['id'] = str(number) + ':' + str(hunk['index'])
+        for hunk in entry['hunks']:
+            hunk['fingerprint'] = hashlib.sha256(('\n'.join(hunk['lines']) + '\n').encode('utf-8')).hexdigest()
         # PARSED_ENTRY
     return files
 
