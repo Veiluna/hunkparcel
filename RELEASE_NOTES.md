@@ -1,6 +1,6 @@
-# hunkparcel 0.4.0
+# hunkparcel 0.5.0
 
-Added: Exclude paths by shell glob.
+Added: Extract exact file and hunk selections.
 
 Includes acceptance-tested fixes for strict path, range and EOF parsing.
 Later features include their applicable metadata, selector and integrity checks.

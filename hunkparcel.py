@@ -7,7 +7,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -254,7 +254,34 @@ def select_files(files, args):
     if args.include:
         files = [f for f in files if any(fnmatchcase(f['path'], p) for p in args.include)]
     files = [f for f in files if not any(fnmatchcase(f['path'], p) for p in args.exclude)]
-    # SELECT_FILES
+    universe = files
+    constraints = []
+    if args.select:
+        requested = set()
+        for value in args.select:
+            path, separator, number = value.rpartition(':')
+            if not separator or not number.isdecimal() or int(number) < 1:
+                raise DiffError('--select expects PATH:POSITIVE_HUNK')
+            requested.add((safe_path(path), int(number)))
+        matched = set()
+        for path, index in requested:
+            occurrences = [h['id'] for f in universe if f['path'] == path
+                           for h in f['hunks'] if h['index'] == index]
+            if not occurrences:
+                raise DiffError('selected hunk not found: ' + repr((path, index)))
+            if len(occurrences) != 1:
+                raise DiffError('ambiguous path:hunk selector: ' + repr((path, index)))
+            matched.update(occurrences)
+        constraints.append(matched)
+    
+    
+    if constraints:
+        matched = set.intersection(*constraints)
+        files = [dict(f, hunks=[h for h in f['hunks'] if h['id'] in matched]) for f in files]
+        files = [f for f in files if f['hunks']]
+    for entry in files:
+        entry['added'] = sum(line.startswith('+') for h in entry['hunks'] for line in h['lines'])
+        entry['deleted'] = sum(line.startswith('-') for h in entry['hunks'] for line in h['lines'])
     return files
 
 
@@ -280,6 +307,7 @@ def main(argv=None):
     parser.add_argument('--hunks', action='store_true', help='show hunk indexes and ranges')
     parser.add_argument('--include', action='append', default=[], metavar='GLOB', help='include matching paths (repeatable)')
     parser.add_argument('--exclude', action='append', default=[], metavar='GLOB', help='exclude matching paths (repeatable)')
+    parser.add_argument('--select', action='append', default=[], metavar='PATH:HUNK', help='extract exact path and one-based hunk (repeatable)')
     # ARGUMENTS
     args = parser.parse_args(argv)
     try:
@@ -288,8 +316,16 @@ def main(argv=None):
         files = parse_diff(text)
         # BEFORE_SELECTION
         files = select_files(files, args)
+        if args.select:
+            args.hunks = True
         # AFTER_SELECTION
         output = render_stats(files, args)
+        if args.select:
+            for entry in files:
+                output += '--- ' + (entry['old_path'] or '/dev/null') + '\n'
+                output += '+++ ' + (entry['new_path'] or '/dev/null') + '\n'
+                for hunk in entry['hunks']:
+                    output += hunk['header'] + '\n' + '\n'.join(hunk['lines']) + '\n'
         # OUTPUT
         sys.stdout.write(output)
         return 0

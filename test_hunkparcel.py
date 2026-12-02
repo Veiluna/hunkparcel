@@ -86,6 +86,13 @@ class Acceptance(unittest.TestCase):
         out = self.run_cli(self.diff, '--include', '*', '--exclude', 'docs/*')
         self.assertIn('src/a.py', out)
         self.assertNotIn('docs/a.md', out)
+    def test_exact_hunk_selection(self):
+        out = self.run_cli(self.diff, '--select', 'src/a.py:2')
+        self.assertIn('src/a.py\t+1\t-1', out)
+        self.assertIn('hunk 2 old=8,1', out)
+        self.assertNotIn('hunk 1 ', out)
+        self.assertIn('-again\n+next', out)
+        self.run_cli(self.diff, '--select', 'src/a.py:9', ok=2)
     def test_review_bare_paths_and_quoted_separator(self):
         self.diff.write_text('--- a/file.txt\n+++ b/file.txt\n@@ -1 +1 @@\n-old\n+new\n', encoding='utf-8')
         self.assertIn('b/file.txt\t+1\t-1', self.run_cli(self.diff))
@@ -154,6 +161,10 @@ class Acceptance(unittest.TestCase):
             self.run_cli(self.diff, ok=2)
         self.diff.write_text('--- x\n+++ x\n@@ -1 +1,2 @@\n-old\n\\ No newline at end of file\n+new\n+more\n\\ No newline at end of file\n', encoding='utf-8')
         self.assertIn('x\t+2\t-1', self.run_cli(self.diff))
+
+    def test_review_ambiguous_same_path_hunk_selection(self):
+        self.diff.write_text('--- tool\n+++ /dev/null\n@@ -1 +0,0 @@\n-old\n--- /dev/null\n+++ tool\n@@ -0,0 +1 @@\n+new\n', encoding='utf-8')
+        self.run_cli(self.diff, '--select', 'tool:1', ok=2)
     # TESTS
 
 

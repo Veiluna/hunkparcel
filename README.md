@@ -1,4 +1,4 @@
-# hunkparcel 0.4.0
+# hunkparcel 0.5.0
 
 Turn an existing unified diff into an offline review checklist. One file, no install,
 no network, no repository writes. Requires **Python 3.10+**; standard library only.
@@ -15,7 +15,7 @@ src/a.py  +2  -2
 docs/a.md +1  -1
 ```
 
-(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v0.4.0/hunkparcel.py)
+(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v0.5.0/hunkparcel.py)
 and run it directly.
 You can also create your input with `git diff --no-ext-diff --no-color > change.diff`.
 Check that the file is UTF-8; Windows PowerShell 5 redirection can emit UTF-16.
@@ -26,6 +26,7 @@ Check that the file is UTF-8; Windows PowerShell 5 redirection can emit UTF-16.
 - Hunk indexes and old/new ranges.
 - Include paths by case-sensitive shell glob.
 - Exclude paths by shell glob.
+- Extract exact file and hunk selections.
 
 ## Commands
 
@@ -34,6 +35,7 @@ python hunkparcel.py example.diff
 python hunkparcel.py example.diff --hunks
 python hunkparcel.py example.diff --include "src/*"
 python hunkparcel.py example.diff --exclude "docs/*"
+python hunkparcel.py example.diff --select src/a.py:2
 ```
 
 Paths use `/`. Hunk indexes start at 1 within each file; ranges are `[start, count]`,
@@ -61,6 +63,10 @@ Glob patterns follow Python `fnmatchcase`: case-sensitive; `*` can cross `/`.
 Includes are ORed; exclusions take precedence. Selection uses the new path (old
 path for deleted files), and applies after path filters. No matches produce an
 empty report. Exact selectors must resolve or exit 2.
+
+`--select PATH:HUNK` must identify exactly one occurrence. If separate
+delete/add entries share that path and index (for example a type change), the
+selector is rejected as ambiguous rather than silently selecting both.
 
 ## Development
 
