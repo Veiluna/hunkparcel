@@ -7,7 +7,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -297,6 +297,70 @@ def render_stats(files, args):
     return '\n'.join(result) + ('\n' if result else '')
 
 
+def positive(value):
+    number = int(value)
+    if number < 1:
+        raise argparse.ArgumentTypeError('must be a positive integer')
+    return number
+
+
+def review_units(files, args):
+    units = []
+    for entry in files:
+        for hunk in entry['hunks']:
+            units.append({'path': entry['path'], 'entry': entry, 'hunk': hunk})
+        # METADATA_UNITS
+    return units
+
+
+def unit_text(unit, args):
+    entry, hunk = unit['entry'], unit['hunk']
+    body = hunk['lines']
+    # TRIM_CONTEXT
+    return ('File: ' + json.dumps(entry['path'], ensure_ascii=False) + '\n' +
+            'Hunk: ' + hunk['id'] + ' old={},{} new={},{}\n'.format(
+                *hunk['old_range'], *hunk['new_range']) +
+            '\n'.join(entry['metadata']) + ('\n' if entry['metadata'] else '') +
+            '--- ' + (entry['old_path'] or '/dev/null') + '\n' +
+            '+++ ' + (entry['new_path'] or '/dev/null') + '\n' +
+            hunk['header'] + '\n' + '\n'.join(body) + '\n')
+
+
+def render_parcel(units, args, oversized=False):
+    body = '\n'.join(unit_text(u, args) for u in units)
+    marker = 'Oversized: ' + ('yes' if oversized else 'no') + '\n\n'
+    # RENDER_MARKDOWN
+    return '# hunkparcel review\n\n' + marker + body
+
+
+def make_parcels(files, args):
+    units = review_units(files, args)
+    # GROUP_UNITS
+    parcels = []
+    pending = []
+
+    def emit(items):
+        content = render_parcel(items, args)
+        oversized = args.budget is not None and len(content.encode('utf-8')) > args.budget
+        if oversized:
+            content = render_parcel(items, args, oversized=True)
+        parcels.append({'number': len(parcels) + 1, 'content': content,
+                        'bytes': len(content.encode('utf-8')), 'oversized': oversized,
+                        'hunks': [u['hunk']['id'] for u in items if u['hunk'] is not None]})
+        # PARCEL_GROUP
+
+    for unit in units:
+        group_changed = False
+        # GROUP_CHANGED
+        candidate = pending + [unit]
+        if pending and (group_changed or (args.budget is not None and
+                len(render_parcel(candidate, args).encode('utf-8')) > args.budget)):
+            emit(pending)
+            pending = []
+        pending.append(unit)
+    if pending:
+        emit(pending)
+    return parcels
 # HELPERS
 
 
@@ -308,6 +372,7 @@ def main(argv=None):
     parser.add_argument('--include', action='append', default=[], metavar='GLOB', help='include matching paths (repeatable)')
     parser.add_argument('--exclude', action='append', default=[], metavar='GLOB', help='exclude matching paths (repeatable)')
     parser.add_argument('--select', action='append', default=[], metavar='PATH:HUNK', help='extract exact path and one-based hunk (repeatable)')
+    parser.add_argument('--budget', type=positive, metavar='BYTES', help='UTF-8 bytes per indivisible parcel')
     # ARGUMENTS
     args = parser.parse_args(argv)
     try:
@@ -326,6 +391,8 @@ def main(argv=None):
                 output += '+++ ' + (entry['new_path'] or '/dev/null') + '\n'
                 for hunk in entry['hunks']:
                     output += hunk['header'] + '\n' + '\n'.join(hunk['lines']) + '\n'
+        if args.budget is not None:
+            output = '\n'.join(p['content'] for p in make_parcels(files, args))
         # OUTPUT
         sys.stdout.write(output)
         return 0

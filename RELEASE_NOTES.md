@@ -1,6 +1,6 @@
-# hunkparcel 0.5.0
+# hunkparcel 0.6.0
 
-Added: Extract exact file and hunk selections.
+Added: UTF-8 byte-budget parcels.
 
 Includes acceptance-tested fixes for strict path, range and EOF parsing.
 Later features include their applicable metadata, selector and integrity checks.

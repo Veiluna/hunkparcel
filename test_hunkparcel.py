@@ -93,6 +93,16 @@ class Acceptance(unittest.TestCase):
         self.assertNotIn('hunk 1 ', out)
         self.assertIn('-again\n+next', out)
         self.run_cli(self.diff, '--select', 'src/a.py:9', ok=2)
+    def test_byte_budget_and_oversized_hunk(self):
+        out = self.run_cli(self.diff, '--budget', '250')
+        self.assertIn('Hunk: 1:1', out)
+        self.assertIn('Hunk: 1:2', out)
+        self.assertGreater(out.count('# hunkparcel review'), 1)
+        tiny = self.run_cli(self.diff, '--budget', '1')
+        self.assertEqual(tiny.count('Oversized: yes'), 3)
+        self.run_cli(self.diff, '--budget', '0', ok=2)
+        self.diff.write_text(SAMPLE.replace('+new', '+中文'), encoding='utf-8')
+        self.assertIn('中文', self.run_cli(self.diff, '--budget', '250'))
     def test_review_bare_paths_and_quoted_separator(self):
         self.diff.write_text('--- a/file.txt\n+++ b/file.txt\n@@ -1 +1 @@\n-old\n+new\n', encoding='utf-8')
         self.assertIn('b/file.txt\t+1\t-1', self.run_cli(self.diff))
