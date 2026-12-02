@@ -103,6 +103,16 @@ class Acceptance(unittest.TestCase):
         self.run_cli(self.diff, '--budget', '0', ok=2)
         self.diff.write_text(SAMPLE.replace('+new', '+中文'), encoding='utf-8')
         self.assertIn('中文', self.run_cli(self.diff, '--budget', '250'))
+    def test_json_index_and_exact_budget_bytes(self):
+        data = json.loads(self.run_cli(self.diff, '--json', '--budget', '260'))
+        self.assertEqual(data['schema'], 1)
+        self.assertEqual(data['files'][0]['hunks'][1]['old_range'], [8, 1])
+        self.assertEqual(data['source_sha256'], hashlib.sha256(SAMPLE.encode()).hexdigest())
+        for parcel in data['parcels']:
+            self.assertEqual(parcel['bytes'], len(parcel['content'].encode('utf-8')))
+            self.assertTrue(parcel['oversized'] or parcel['bytes'] <= 260)
+            if parcel['oversized']:
+                self.assertEqual(len(parcel['hunks']), 1)
     def test_review_bare_paths_and_quoted_separator(self):
         self.diff.write_text('--- a/file.txt\n+++ b/file.txt\n@@ -1 +1 @@\n-old\n+new\n', encoding='utf-8')
         self.assertIn('b/file.txt\t+1\t-1', self.run_cli(self.diff))

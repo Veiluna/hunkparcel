@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Offline, dependency-free unified diff review parcels. MIT licensed."""
 import argparse
+import hashlib
 from fnmatch import fnmatchcase
 import json
 import re
 import sys
 from pathlib import Path
 
-__version__ = "0.6.0"
+__version__ = "0.7.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -361,6 +362,13 @@ def make_parcels(files, args):
     if pending:
         emit(pending)
     return parcels
+def source_hash(text):
+    return hashlib.sha256(text.replace('\r\n', '\n').encode('utf-8')).hexdigest()
+
+
+def json_index(files, parcels, text):
+    return {'schema': 1, 'version': __version__, 'source_sha256': source_hash(text),
+            'files': files, 'parcels': parcels}
 # HELPERS
 
 
@@ -373,6 +381,7 @@ def main(argv=None):
     parser.add_argument('--exclude', action='append', default=[], metavar='GLOB', help='exclude matching paths (repeatable)')
     parser.add_argument('--select', action='append', default=[], metavar='PATH:HUNK', help='extract exact path and one-based hunk (repeatable)')
     parser.add_argument('--budget', type=positive, metavar='BYTES', help='UTF-8 bytes per indivisible parcel')
+    parser.add_argument('--json', action='store_true', help='emit JSON index with parcel details')
     # ARGUMENTS
     args = parser.parse_args(argv)
     try:
@@ -393,6 +402,8 @@ def main(argv=None):
                     output += hunk['header'] + '\n' + '\n'.join(hunk['lines']) + '\n'
         if args.budget is not None:
             output = '\n'.join(p['content'] for p in make_parcels(files, args))
+        if args.json:
+            output = json.dumps(json_index(files, make_parcels(files, args), text), ensure_ascii=False, indent=2) + '\n'
         # OUTPUT
         sys.stdout.write(output)
         return 0

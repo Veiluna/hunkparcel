@@ -1,6 +1,6 @@
-# hunkparcel 0.6.0
+# hunkparcel 0.7.0
 
-Added: UTF-8 byte-budget parcels.
+Added: Machine-readable JSON index.
 
 Includes acceptance-tested fixes for strict path, range and EOF parsing.
 Later features include their applicable metadata, selector and integrity checks.
