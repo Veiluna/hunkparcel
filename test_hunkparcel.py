@@ -154,6 +154,16 @@ class Acceptance(unittest.TestCase):
             self.assertIn(operation + ' from old.txt', view)
         self.diff.write_text('diff --git a/a b/b\nrename from a\n', encoding='utf-8')
         self.run_cli(self.diff, '--json', ok=2)
+    def test_binary_metadata_does_not_count_payload(self):
+        for payload in ('Binary files a/image.bin and b/image.bin differ\n',
+                        'GIT binary patch\nliteral 0\nHcmV?d00001\n\n'):
+            self.diff.write_text('diff --git a/image.bin b/image.bin\nindex 123..456 100644\n' + payload, encoding='utf-8')
+            data = json.loads(self.run_cli(self.diff, '--json'))
+            self.assertTrue(data['files'][0]['binary'])
+            self.assertEqual(data['files'][0]['added'], 0)
+            out = self.run_cli(self.diff, '--markdown')
+            self.assertIn('metadata only', out)
+            self.assertNotIn('HcmV?d00001', out)
     def test_review_bare_paths_and_quoted_separator(self):
         self.diff.write_text('--- a/file.txt\n+++ b/file.txt\n@@ -1 +1 @@\n-old\n+new\n', encoding='utf-8')
         self.assertIn('b/file.txt\t+1\t-1', self.run_cli(self.diff))
@@ -226,6 +236,25 @@ class Acceptance(unittest.TestCase):
     def test_review_ambiguous_same_path_hunk_selection(self):
         self.diff.write_text('--- tool\n+++ /dev/null\n@@ -1 +0,0 @@\n-old\n--- /dev/null\n+++ tool\n@@ -0,0 +1 @@\n+new\n', encoding='utf-8')
         self.run_cli(self.diff, '--select', 'tool:1', ok=2)
+
+    def test_review_binary_boundaries_and_absent_sides(self):
+        self.diff.write_text('diff --git a//dev/null b//dev/null\nBinary files a/x and b/x differ\n', encoding='utf-8')
+        self.run_cli(self.diff, '--json', ok=2)
+        prefix = 'diff --git a/image b/image\nnew file mode 100644\nindex 000..123\nGIT binary patch\nliteral 0\nHcmV?d00001\n\n'
+        bare = '--- later\n+++ later\n@@ -1 +1 @@\n-old\n+new\n'
+        self.diff.write_text(prefix + bare, encoding='utf-8')
+        data = json.loads(self.run_cli(self.diff, '--json'))
+        self.assertEqual(len(data['files']), 2)
+        self.assertIsNone(data['files'][0]['old_path'])
+        self.assertEqual(data['files'][1]['added'], 1)
+        self.diff.write_text(prefix + 'unexpected payload trailer\n', encoding='utf-8')
+        self.run_cli(self.diff, '--json', ok=2)
+        for operation, missing in [('new file', 'old_path'), ('deleted file', 'new_path')]:
+            self.diff.write_text('diff --git a/image b/image\n' + operation + ' mode 100644\nBinary files a/image and b/image differ\n', encoding='utf-8')
+            entry = json.loads(self.run_cli(self.diff, '--json'))['files'][0]
+            self.assertIsNone(entry[missing])
+        self.diff.write_text('diff --git a/image b/image\nnew file mode 100644\ndeleted file mode 100644\nBinary files a/image and b/image differ\n', encoding='utf-8')
+        self.run_cli(self.diff, '--json', ok=2)
     # TESTS
 
 

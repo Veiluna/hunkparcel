@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -251,6 +251,21 @@ def parse_diff(text):
             current[field] = path
             current['metadata'].append(line)
             i += 1
+        elif current is not None and (line == 'GIT binary patch' or
+                                             line.startswith('Binary files ')):
+            if current.get('binary') or current['hunks']:
+                raise DiffError('mixed or duplicate binary entry')
+            if line != 'GIT binary patch' and not re.fullmatch(r'Binary files .+ and .+ differ', line):
+                raise DiffError('malformed binary metadata')
+            current['binary'] = True
+            current['metadata'].append('Binary payload omitted (metadata only)')
+            if line != 'GIT binary patch':
+                current['metadata'].append(line)
+                i += 1
+            else:
+                i += 1
+                i, payload_lines = binary_end(lines, i)
+                current['metadata'].append('Git binary patch: {} opaque payload lines omitted'.format(payload_lines))
         # PARSE_EXTENSIONS
         else:
             raise DiffError('unsupported diff line: ' + repr(line[:120]))
@@ -272,6 +287,8 @@ def finish_file(entry):
     validate_movement(entry)
     if not entry['hunks']:
         if entry.get('operation'):
+            return
+        if entry.get('binary'):
             return
         # FINISH_METADATA
         raise DiffError('entry has no supported text hunks: ' + entry['path'])
@@ -424,6 +441,33 @@ def validate_movement(entry):
     operation = entry.get('operation')
     if operation and not all(operation + '_' + side in entry for side in ('from', 'to')):
         raise DiffError('incomplete rename/copy metadata')
+
+def binary_end(lines, index):
+    """Check Git base85 block framing without decoding or applying the delta."""
+    blocks = payload_lines = 0
+    alphabet = set('0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&()*+-;<=>?@^_`{|}~')
+    while index < len(lines) and re.fullmatch(r'(?:literal|delta) \d+', lines[index]):
+        blocks += 1
+        if blocks > 2:
+            raise DiffError('Git binary patch has more than two blocks')
+        index += 1
+        start = index
+        while index < len(lines) and lines[index] != '':
+            row = lines[index]
+            lead = row[0]
+            length = ord(lead) - ord('A') + 1 if 'A' <= lead <= 'Z' else ord(lead) - ord('a') + 27 if 'a' <= lead <= 'z' else 0
+            if (not length or len(row) != 1 + ((length + 3) // 4) * 5 or
+                    any(char not in alphabet for char in row[1:])):
+                raise DiffError('malformed Git binary payload row or missing block separator')
+            index += 1
+        if index == start or index == len(lines):
+            raise DiffError('Git binary block is empty or missing its blank terminator')
+        payload_lines += index - start
+        index += 1
+    if not blocks:
+        raise DiffError('Git binary patch has no literal/delta block')
+    return index, payload_lines
+
 # HELPERS
 
 

@@ -1,6 +1,6 @@
-# hunkparcel 1.1.0
+# hunkparcel 1.2.0
 
-Added: Rename and copy metadata.
+Added: Binary entry metadata without false line counts.
 
 Includes acceptance-tested fixes for strict path, range and EOF parsing.
 Later features include their applicable metadata, selector and integrity checks.
