@@ -1,4 +1,4 @@
-# hunkparcel 1.9.0
+# hunkparcel 1.10.0
 
 Turn an existing unified diff into an offline review checklist. One file, no install,
 no network, no repository writes. Requires **Python 3.10+**; standard library only.
@@ -15,7 +15,7 @@ src/a.py  +2  -2
 docs/a.md +1  -1
 ```
 
-(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.9.0/hunkparcel.py)
+(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.10.0/hunkparcel.py)
 and run it directly.
 You can also create your input with `git diff --no-ext-diff --no-color > change.diff`.
 Check that the file is UTF-8; Windows PowerShell 5 redirection can emit UTF-16.
@@ -41,6 +41,7 @@ Check that the file is UTF-8; Windows PowerShell 5 redirection can emit UTF-16.
 - Stable hunk content fingerprints.
 - Filter by fingerprint list.
 - Verify exported hashes and missing parcels.
+- Coverage report with CI exit code.
 
 ## Commands
 
@@ -61,6 +62,7 @@ python hunkparcel.py example.diff --locate src/a.py:new:8 --hunks
 python hunkparcel.py example.diff --json
 python hunkparcel.py example.diff --fingerprints pending.txt --hunks
 python hunkparcel.py --verify review
+python hunkparcel.py example.diff --coverage reviewed.json
 ```
 
 Paths use `/`. Hunk indexes start at 1 within each file; ranges are `[start, count]`,
@@ -150,6 +152,17 @@ establish that the source hash, occurrence lists, exporter version or budget
 claims describe the original diff: verification has no original diff or budget.
 Hashes are integrity checks, not signatures: an attacker can rewrite both the
 parcels and manifest. A verified package is not proof of authenticity or review.
+
+`--coverage FILE` consumes `{"schema":1,"source_sha256":"...",
+"reviewed":["1:1","1:2"]}`. Obtain the source hash and occurrence IDs from
+`--json`. Each occurrence counts separately, even for duplicate content.
+Coverage considers text hunks only; metadata-only entries are listed separately
+and do not count as reviewed text. Filters are rejected with coverage to prevent
+accidental partial CI checks. Exit 0 means every text hunk is listed; exit 1
+reports unreviewed IDs; exit 2 rejects stale hashes, unknown IDs or bad schema.
+The ledger is a user assertion, not proof that a person reviewed the code.
+Coverage and verification reject duplicate JSON object keys and nonstandard
+numeric constants rather than accepting an ambiguous ledger or manifest.
 
 ## Development
 

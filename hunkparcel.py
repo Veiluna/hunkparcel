@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "1.9.0"
+__version__ = "1.10.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -586,6 +586,29 @@ def verify_export(directory):
             'parcels': len(entries), 'source_sha256': manifest['source_sha256']}
 
 
+def coverage_report(files, text, path):
+    ledger = strict_json(path.read_bytes().decode('utf-8'))
+    if not isinstance(ledger, dict) or type(ledger.get('schema')) is not int or ledger['schema'] != 1:
+        raise DiffError('unsupported coverage schema')
+    require_hash(ledger.get('source_sha256'), 'coverage source hash')
+    if ledger['source_sha256'] != source_hash(text):
+        raise DiffError('coverage source hash does not match this diff')
+    reviewed = ledger.get('reviewed')
+    if not isinstance(reviewed, list) or not all(isinstance(value, str) for value in reviewed):
+        raise DiffError('reviewed must be an array of occurrence IDs')
+    reviewed_set = set(reviewed)
+    if len(reviewed) != len(reviewed_set):
+        raise DiffError('duplicate reviewed occurrence ID')
+    ids = [h['id'] for f in files for h in f['hunks']]
+    unknown = reviewed_set - set(ids)
+    if unknown:
+        raise DiffError('unknown reviewed IDs: ' + ', '.join(sorted(unknown)))
+    missing = [value for value in ids if value not in reviewed_set]
+    return {'schema': 1, 'source_sha256': source_hash(text), 'total_hunks': len(ids),
+            'reviewed_hunks': len(reviewed), 'unreviewed': missing,
+            'metadata_only_files': [f['path'] for f in files if not f['hunks']],
+            'complete': not missing}
+
 def binary_end(lines, index):
     """Check Git base85 block framing without decoding or applying the delta."""
     blocks = payload_lines = 0
@@ -647,11 +670,12 @@ def main(argv=None):
     parser.add_argument('--locate', action='append', default=[], metavar='PATH:SIDE:LINE', help='select hunk containing an old/new side line')
     parser.add_argument('--fingerprints', type=Path, metavar='FILE', help='select every occurrence of listed content fingerprints')
     parser.add_argument('--verify', type=Path, metavar='DIR', help='verify exported manifest and parcel hashes without a diff')
+    parser.add_argument('--coverage', type=Path, metavar='FILE', help='report unreviewed text hunk occurrences; exit 1 if incomplete')
     # ARGUMENTS
     args = parser.parse_args(argv)
     try:
         if args.verify:
-            if args.diff is not None or any((args.include, args.exclude, args.select, args.locate,
+            if args.coverage or args.diff is not None or any((args.include, args.exclude, args.select, args.locate,
                     args.fingerprints, args.output, args.json, args.markdown, args.hunks,
                     args.budget is not None, args.group_depth is not None, args.context is not None)):
                 raise DiffError('--verify is a standalone operation')
@@ -662,6 +686,14 @@ def main(argv=None):
         # PRE_READ
         text = (sys.stdin.buffer.read() if args.diff == '-' else Path(args.diff).read_bytes()).decode('utf-8')
         files = parse_diff(text)
+        if args.coverage:
+            if any((args.include, args.exclude, args.select, args.locate, args.fingerprints,
+                    args.output, args.markdown, args.hunks, args.budget is not None,
+                    args.group_depth is not None, args.context is not None)):
+                raise DiffError('--coverage cannot be combined with selectors or rendering options')
+            report = coverage_report(files, text, args.coverage)
+            sys.stdout.write(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
+            return 0 if report['complete'] else 1
         # BEFORE_SELECTION
         files = select_files(files, args)
         if args.select:

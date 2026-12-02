@@ -1,6 +1,6 @@
-# hunkparcel 1.9.0
+# hunkparcel 1.10.0
 
-Added: Verify exported hashes and missing parcels.
+Added: Coverage report with CI exit code.
 
 Includes acceptance-tested fixes for strict path, range and EOF parsing.
 Later features include their applicable metadata, selector and integrity checks.

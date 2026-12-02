@@ -234,6 +234,21 @@ class Acceptance(unittest.TestCase):
         manifest_path.write_text(json.dumps(manifest), encoding='utf-8')
         self.run_cli('--verify', target, ok=2)
         self.run_cli(self.diff, '--verify', target, ok=2)
+    def test_coverage_counts_duplicate_content_separately(self):
+        self.diff.write_text(SAMPLE.replace('-first\n+last', '-again\n+next'), encoding='utf-8')
+        data = json.loads(self.run_cli(self.diff, '--json'))
+        ledger = self.root / 'reviewed.json'
+        value = {'schema': 1, 'source_sha256': data['source_sha256'], 'reviewed': ['1:1', '1:2']}
+        ledger.write_text(json.dumps(value), encoding='utf-8')
+        report = json.loads(self.run_cli(self.diff, '--coverage', ledger, ok=1))
+        self.assertEqual(report['unreviewed'], ['2:1'])
+        value['reviewed'].append('2:1')
+        ledger.write_text(json.dumps(value), encoding='utf-8')
+        self.assertTrue(json.loads(self.run_cli(self.diff, '--coverage', ledger))['complete'])
+        self.run_cli(self.diff, '--coverage', ledger, '--include', 'src/*', ok=2)
+        value['source_sha256'] = '0' * 64
+        ledger.write_text(json.dumps(value), encoding='utf-8')
+        self.run_cli(self.diff, '--coverage', ledger, ok=2)
     def test_review_bare_paths_and_quoted_separator(self):
         self.diff.write_text('--- a/file.txt\n+++ b/file.txt\n@@ -1 +1 @@\n-old\n+new\n', encoding='utf-8')
         self.assertIn('b/file.txt\t+1\t-1', self.run_cli(self.diff))
@@ -379,6 +394,18 @@ class Acceptance(unittest.TestCase):
         path.write_text(json.dumps(original), encoding='utf-8')
         result = json.loads(self.run_cli('--verify', target))
         self.assertEqual(result['verification_scope'], 'parcel-bytes-and-declared-metadata')
+
+    def test_review_duplicate_json_object_keys_rejected(self):
+        target = self.root / 'review'
+        self.run_cli(self.diff, '--output', target)
+        path = target / 'manifest.json'
+        raw = path.read_text(encoding='utf-8')
+        path.write_text(raw.replace('"schema": 1', '"schema": 99, "schema": 1'), encoding='utf-8')
+        self.run_cli('--verify', target, ok=2)
+        data = json.loads(self.run_cli(self.diff, '--json'))
+        ledger = self.root / 'reviewed.json'
+        ledger.write_text('{"schema":99,"schema":1,"source_sha256":"' + data['source_sha256'] + '","reviewed":[]}', encoding='utf-8')
+        self.run_cli(self.diff, '--coverage', ledger, ok=2)
     # TESTS
 
 
