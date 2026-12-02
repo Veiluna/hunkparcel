@@ -188,6 +188,14 @@ class Acceptance(unittest.TestCase):
         self.assertIn(' c\n-old\n+new\n d', out)
         self.assertIn('@@ -1,7 +1,7 @@', out)
         self.run_cli(self.diff, '--context', '-1', ok=2)
+    def test_locate_old_and_new_ranges(self):
+        data = json.loads(self.run_cli(self.diff, '--json', '--locate', 'src/a.py:new:8'))
+        self.assertEqual([h['index'] for h in data['files'][0]['hunks']], [2])
+        self.assertEqual(data['files'][0]['added'], 1)
+        self.run_cli(self.diff, '--locate', 'src/a.py:old:3', ok=2)
+        self.diff.write_text('--- /dev/null\n+++ a\n@@ -0,0 +1 @@\n+hello\n', encoding='utf-8')
+        self.run_cli(self.diff, '--locate', 'a:old:1', ok=2)
+        self.assertIn('hunk 1', self.run_cli(self.diff, '--locate', 'a:new:1'))
     def test_review_bare_paths_and_quoted_separator(self):
         self.diff.write_text('--- a/file.txt\n+++ b/file.txt\n@@ -1 +1 @@\n-old\n+new\n', encoding='utf-8')
         self.assertIn('b/file.txt\t+1\t-1', self.run_cli(self.diff))
@@ -291,6 +299,10 @@ class Acceptance(unittest.TestCase):
     def test_review_context_zero_keeps_eof_owner(self):
         self.diff.write_text('--- x\n+++ x\n@@ -1,2 +1,2 @@\n-old\n+new\n same\n\\ No newline at end of file\n', encoding='utf-8')
         self.assertIn(' same\n\\ No newline', self.run_cli(self.diff, '--markdown', '--context', '0'))
+
+    def test_review_independent_selectors_intersect(self):
+        data = json.loads(self.run_cli(self.diff, '--json', '--select', 'src/a.py:1', '--locate', 'src/a.py:new:8'))
+        self.assertEqual(data['files'], [])
     # TESTS
 
 

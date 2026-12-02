@@ -1,4 +1,4 @@
-# hunkparcel 1.5.0
+# hunkparcel 1.6.0
 
 Turn an existing unified diff into an offline review checklist. One file, no install,
 no network, no repository writes. Requires **Python 3.10+**; standard library only.
@@ -15,7 +15,7 @@ src/a.py  +2  -2
 docs/a.md +1  -1
 ```
 
-(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.5.0/hunkparcel.py)
+(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.6.0/hunkparcel.py)
 and run it directly.
 You can also create your input with `git diff --no-ext-diff --no-color > change.diff`.
 Check that the file is UTF-8; Windows PowerShell 5 redirection can emit UTF-16.
@@ -37,6 +37,7 @@ Check that the file is UTF-8; Windows PowerShell 5 redirection can emit UTF-16.
 - Mode-only changes.
 - Group parcels by path prefix.
 - Trim review context with omission markers.
+- Locate hunks by old/new line number.
 
 ## Commands
 
@@ -53,6 +54,7 @@ git diff --no-ext-diff --no-color | python hunkparcel.py - --hunks
 python hunkparcel.py example.diff --output review --budget 1200
 python hunkparcel.py example.diff --output grouped --group-depth 1
 python hunkparcel.py example.diff --markdown --context 1
+python hunkparcel.py example.diff --locate src/a.py:new:8 --hunks
 ```
 
 Paths use `/`. Hunk indexes start at 1 within each file; ranges are `[start, count]`,
@@ -113,6 +115,12 @@ Removed context is marked with its line count. Original hunk ranges stay visible
 this option does not invent context or produce patches for `git apply`.
 EOF markers and their owning lines are always retained, including a context line
 that would otherwise be omitted by `--context 0`.
+
+`--locate PATH:old|new:LINE` matches the original half-open range on that
+side. Zero-count ranges contain no line, so their anchors do not match.
+Repeat selectors are ORed; distinct selection types intersect.
+Each selector type is validated independently against the complete path-filtered
+input before intersection; valid disjoint selectors produce an empty report.
 
 ## Development
 

@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "1.5.0"
+__version__ = "1.6.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -335,7 +335,21 @@ def select_files(files, args):
                 raise DiffError('ambiguous path:hunk selector: ' + repr((path, index)))
             matched.update(occurrences)
         constraints.append(matched)
-    
+    if args.locate:
+        requested = set()
+        for value in args.locate:
+            parts = value.rsplit(':', 2)
+            if len(parts) != 3 or parts[1] not in ('old', 'new') or not parts[2].isdecimal() or int(parts[2]) < 1:
+                raise DiffError('--locate expects PATH:old|new:POSITIVE_LINE')
+            requested.add((safe_path(parts[0]), parts[1], int(parts[2])))
+        matched = set()
+        for path, side, line in requested:
+            occurrences = [h['id'] for f in universe if f['path'] == path for h in f['hunks']
+                           if h[side + '_range'][0] <= line < sum(h[side + '_range'])]
+            if not occurrences:
+                raise DiffError('line locator not found: ' + repr((path, side, line)))
+            matched.update(occurrences)
+        constraints.append(matched)
     
     if constraints:
         matched = set.intersection(*constraints)
@@ -546,6 +560,7 @@ def main(argv=None):
     parser.add_argument('--output', type=Path, metavar='NEW_DIR', help='export Markdown parcels and manifest into a new directory')
     parser.add_argument('--group-depth', type=positive, metavar='N', help='keep first N path components in separate parcel groups')
     parser.add_argument('--context', type=nonnegative, metavar='N', help='retain N context lines around changes in review views')
+    parser.add_argument('--locate', action='append', default=[], metavar='PATH:SIDE:LINE', help='select hunk containing an old/new side line')
     # ARGUMENTS
     args = parser.parse_args(argv)
     try:
@@ -558,6 +573,8 @@ def main(argv=None):
             args.hunks = True
         if args.output:
             args.markdown = True
+        if args.locate:
+            args.hunks = True
         # AFTER_SELECTION
         output = render_stats(files, args)
         if args.select:

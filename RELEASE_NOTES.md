@@ -1,6 +1,6 @@
-# hunkparcel 1.5.0
+# hunkparcel 1.6.0
 
-Added: Trim review context with omission markers.
+Added: Locate hunks by old/new line number.
 
 Includes acceptance-tested fixes for strict path, range and EOF parsing.
 Later features include their applicable metadata, selector and integrity checks.
