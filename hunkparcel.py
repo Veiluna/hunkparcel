@@ -6,7 +6,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -258,6 +258,10 @@ def render_stats(files, args):
     result = []
     for entry in files:
         result.append(f"{entry['path']}\t+{entry['added']}\t-{entry['deleted']}")
+        if args.hunks:
+            for h in entry['hunks']:
+                result.append('  hunk {} old={},{} new={},{}'.format(
+                    h['index'], *h['old_range'], *h['new_range']))
         # RENDER_HUNKS
     return '\n'.join(result) + ('\n' if result else '')
 
@@ -269,6 +273,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--version', action='version', version='hunkparcel ' + __version__)
     parser.add_argument('diff', help='UTF-8 ordinary unified diff file')
+    parser.add_argument('--hunks', action='store_true', help='show hunk indexes and ranges')
     # ARGUMENTS
     args = parser.parse_args(argv)
     try:
