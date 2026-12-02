@@ -164,6 +164,16 @@ class Acceptance(unittest.TestCase):
             out = self.run_cli(self.diff, '--markdown')
             self.assertIn('metadata only', out)
             self.assertNotIn('HcmV?d00001', out)
+    def test_mode_only_and_incomplete_mode(self):
+        self.diff.write_text('diff --git a/tool b/tool\nold mode 100644\nnew mode 100755\n', encoding='utf-8')
+        data = json.loads(self.run_cli(self.diff, '--json'))
+        self.assertTrue(data['files'][0]['mode_only'])
+        self.assertEqual(data['files'][0]['added'], 0)
+        self.assertIn('new mode 100755', self.run_cli(self.diff, '--markdown'))
+        self.diff.write_text('diff --git a/tool b/tool\nold mode 100644\n', encoding='utf-8')
+        self.run_cli(self.diff, ok=2)
+        self.diff.write_text('diff --git a/empty b/empty\nnew file mode 100644\nindex 000..e69\n', encoding='utf-8')
+        self.assertTrue(json.loads(self.run_cli(self.diff, '--json'))['files'][0]['empty_file'])
     def test_review_bare_paths_and_quoted_separator(self):
         self.diff.write_text('--- a/file.txt\n+++ b/file.txt\n@@ -1 +1 @@\n-old\n+new\n', encoding='utf-8')
         self.assertIn('b/file.txt\t+1\t-1', self.run_cli(self.diff))
@@ -254,6 +264,14 @@ class Acceptance(unittest.TestCase):
             entry = json.loads(self.run_cli(self.diff, '--json'))['files'][0]
             self.assertIsNone(entry[missing])
         self.diff.write_text('diff --git a/image b/image\nnew file mode 100644\ndeleted file mode 100644\nBinary files a/image and b/image differ\n', encoding='utf-8')
+        self.run_cli(self.diff, '--json', ok=2)
+
+    def test_review_empty_file_sides_and_conflicting_operations(self):
+        for operation, missing in [('new file', 'old_path'), ('deleted file', 'new_path')]:
+            self.diff.write_text('diff --git a/empty b/empty\n' + operation + ' mode 100644\nindex 000..e69\n', encoding='utf-8')
+            entry = json.loads(self.run_cli(self.diff, '--json'))['files'][0]
+            self.assertIsNone(entry[missing])
+        self.diff.write_text('diff --git a/a b/b\nnew file mode 100644\nrename from a\nrename to b\n', encoding='utf-8')
         self.run_cli(self.diff, '--json', ok=2)
     # TESTS
 

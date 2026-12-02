@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "1.2.0"
+__version__ = "1.3.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -266,6 +266,16 @@ def parse_diff(text):
                 i += 1
                 i, payload_lines = binary_end(lines, i)
                 current['metadata'].append('Git binary patch: {} opaque payload lines omitted'.format(payload_lines))
+        elif current is not None and re.fullmatch(r'(?:old|new) mode [0-7]{6}', line):
+            if current.get('file_operation'):
+                raise DiffError('conflicting mode and add/delete metadata')
+            side, _, mode = line.split(' ')
+            field = side + '_mode'
+            if field in current:
+                raise DiffError('duplicate mode header')
+            current[field] = mode
+            current['metadata'].append(line)
+            i += 1
         # PARSE_EXTENSIONS
         else:
             raise DiffError('unsupported diff line: ' + repr(line[:120]))
@@ -285,10 +295,18 @@ def parse_diff(text):
 
 def finish_file(entry):
     validate_movement(entry)
+    if ('old_mode' in entry) != ('new_mode' in entry):
+        raise DiffError('incomplete mode change')
     if not entry['hunks']:
         if entry.get('operation'):
             return
         if entry.get('binary'):
+            return
+        if 'old_mode' in entry and 'new_mode' in entry:
+            entry['mode_only'] = True
+            return
+        if any(m.startswith(('new file mode ', 'deleted file mode ')) for m in entry['metadata']):
+            entry['empty_file'] = True
             return
         # FINISH_METADATA
         raise DiffError('entry has no supported text hunks: ' + entry['path'])

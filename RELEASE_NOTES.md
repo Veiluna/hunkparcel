@@ -1,6 +1,6 @@
-# hunkparcel 1.2.0
+# hunkparcel 1.3.0
 
-Added: Binary entry metadata without false line counts.
+Added: Mode-only changes.
 
 Includes acceptance-tested fixes for strict path, range and EOF parsing.
 Later features include their applicable metadata, selector and integrity checks.
