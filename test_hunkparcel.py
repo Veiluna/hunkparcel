@@ -125,6 +125,22 @@ class Acceptance(unittest.TestCase):
         out = self.run_cli('-', '--hunks', text=SAMPLE)
         self.assertIn('src/a.py', out)
         self.run_cli('-', text='', ok=2)
+    def test_export_integrity_and_directory_protection(self):
+        target = self.root / 'review'
+        manifest = json.loads(self.run_cli(self.diff, '--output', target, '--budget', '250'))
+        self.assertGreater(len(manifest['parcels']), 1)
+        for parcel in manifest['parcels']:
+            data = (target / parcel['file']).read_bytes()
+            self.assertEqual(parcel['sha256'], hashlib.sha256(data).hexdigest())
+            self.assertEqual(parcel['bytes'], len(data))
+        sentinel = target / 'sentinel'
+        sentinel.write_text('preserve', encoding='utf-8')
+        self.run_cli(self.diff, '--output', target, ok=2)
+        self.assertEqual(sentinel.read_text(), 'preserve')
+        empty = self.root / 'empty'
+        empty.mkdir()
+        self.run_cli(self.diff, '--output', empty, ok=2)
+        self.assertEqual(list(empty.iterdir()), [])
     def test_review_bare_paths_and_quoted_separator(self):
         self.diff.write_text('--- a/file.txt\n+++ b/file.txt\n@@ -1 +1 @@\n-old\n+new\n', encoding='utf-8')
         self.assertIn('b/file.txt\t+1\t-1', self.run_cli(self.diff))

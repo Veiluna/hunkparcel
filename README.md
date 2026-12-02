@@ -1,4 +1,4 @@
-# hunkparcel 0.9.0
+# hunkparcel 1.0.0
 
 Turn an existing unified diff into an offline review checklist. One file, no install,
 no network, no repository writes. Requires **Python 3.10+**; standard library only.
@@ -15,7 +15,7 @@ src/a.py  +2  -2
 docs/a.md +1  -1
 ```
 
-(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v0.9.0/hunkparcel.py)
+(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.0.0/hunkparcel.py)
 and run it directly.
 You can also create your input with `git diff --no-ext-diff --no-color > change.diff`.
 Check that the file is UTF-8; Windows PowerShell 5 redirection can emit UTF-16.
@@ -31,6 +31,7 @@ Check that the file is UTF-8; Windows PowerShell 5 redirection can emit UTF-16.
 - Machine-readable JSON index.
 - Markdown review parcels.
 - Read diff from stdin.
+- Export parcel directory with manifest.
 
 ## Commands
 
@@ -44,6 +45,7 @@ python hunkparcel.py example.diff --budget 1200
 python hunkparcel.py example.diff --json
 python hunkparcel.py example.diff --markdown
 git diff --no-ext-diff --no-color | python hunkparcel.py - --hunks
+python hunkparcel.py example.diff --output review --budget 1200
 ```
 
 Paths use `/`. Hunk indexes start at 1 within each file; ranges are `[start, count]`,
@@ -80,6 +82,14 @@ but its own index bytes are not constrained by the content budget.
 `--select PATH:HUNK` must identify exactly one occurrence. If separate
 delete/add entries share that path and index (for example a type change), the
 selector is rejected as ambiguous rather than silently selecting both.
+
+`--output` creates a new directory containing Markdown parcels and
+`manifest.json`, with exact byte lengths and SHA-256 hashes. Existing output
+paths, including empty directories, are rejected to protect user files. Paths
+in the diff are labels only; parcel filenames are generated. Failed exports can
+leave a partial new directory; choose a fresh output path after checking it.
+The source hash covers the normalized UTF-8 input; keep your original diff.
+`--json` and `--markdown` choose stdout formats; `--output` writes Markdown.
 
 ## Development
 

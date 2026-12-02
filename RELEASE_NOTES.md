@@ -1,6 +1,6 @@
-# hunkparcel 0.9.0
+# hunkparcel 1.0.0
 
-Added: Read diff from stdin.
+Added: Export parcel directory with manifest.
 
 Includes acceptance-tested fixes for strict path, range and EOF parsing.
 Later features include their applicable metadata, selector and integrity checks.

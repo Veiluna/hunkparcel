@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "0.9.0"
+__version__ = "1.0.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -373,6 +373,23 @@ def source_hash(text):
 def json_index(files, parcels, text):
     return {'schema': 1, 'version': __version__, 'source_sha256': source_hash(text),
             'files': files, 'parcels': parcels}
+def export_parcels(directory, parcels, text):
+    # Exclusive mkdir protects all existing files, including empty directories.
+    directory.mkdir(exist_ok=False)
+    manifest = {'schema': 1, 'version': __version__, 'source_sha256': source_hash(text),
+                'parcels': []}
+    for parcel in parcels:
+        name = 'parcel-{:04d}.md'.format(parcel['number'])
+        data = parcel['content'].encode('utf-8')
+        with (directory / name).open('xb') as stream:
+            stream.write(data)
+        manifest['parcels'].append({'file': name, 'bytes': len(data),
+                                   'sha256': hashlib.sha256(data).hexdigest(),
+                                   'oversized': parcel['oversized'], 'hunks': parcel['hunks']})
+    with (directory / 'manifest.json').open('x', encoding='utf-8', newline='\n') as stream:
+        json.dump(manifest, stream, ensure_ascii=False, indent=2)
+        stream.write('\n')
+    return manifest
 # HELPERS
 
 
@@ -387,6 +404,7 @@ def main(argv=None):
     parser.add_argument('--budget', type=positive, metavar='BYTES', help='UTF-8 bytes per indivisible parcel')
     parser.add_argument('--json', action='store_true', help='emit JSON index with parcel details')
     parser.add_argument('--markdown', action='store_true', help='emit fenced Markdown review parcels')
+    parser.add_argument('--output', type=Path, metavar='NEW_DIR', help='export Markdown parcels and manifest into a new directory')
     # ARGUMENTS
     args = parser.parse_args(argv)
     try:
@@ -397,6 +415,8 @@ def main(argv=None):
         files = select_files(files, args)
         if args.select:
             args.hunks = True
+        if args.output:
+            args.markdown = True
         # AFTER_SELECTION
         output = render_stats(files, args)
         if args.select:
@@ -411,6 +431,9 @@ def main(argv=None):
             output = json.dumps(json_index(files, make_parcels(files, args), text), ensure_ascii=False, indent=2) + '\n'
         if args.markdown and not args.json:
             output = '\n'.join(p['content'] for p in make_parcels(files, args))
+        if args.output:
+            manifest = export_parcels(args.output, make_parcels(files, args), text)
+            output = json.dumps(manifest, ensure_ascii=False, indent=2) + '\n'
         # OUTPUT
         sys.stdout.write(output)
         return 0
