@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "0.8.0"
+__version__ = "0.9.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -391,7 +391,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         # PRE_READ
-        text = Path(args.diff).read_bytes().decode('utf-8')
+        text = (sys.stdin.buffer.read() if args.diff == '-' else Path(args.diff).read_bytes()).decode('utf-8')
         files = parse_diff(text)
         # BEFORE_SELECTION
         files = select_files(files, args)

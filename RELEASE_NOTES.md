@@ -1,6 +1,6 @@
-# hunkparcel 0.8.0
+# hunkparcel 0.9.0
 
-Added: Markdown review parcels.
+Added: Read diff from stdin.
 
 Includes acceptance-tested fixes for strict path, range and EOF parsing.
 Later features include their applicable metadata, selector and integrity checks.

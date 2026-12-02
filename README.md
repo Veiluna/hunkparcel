@@ -1,4 +1,4 @@
-# hunkparcel 0.8.0
+# hunkparcel 0.9.0
 
 Turn an existing unified diff into an offline review checklist. One file, no install,
 no network, no repository writes. Requires **Python 3.10+**; standard library only.
@@ -15,7 +15,7 @@ src/a.py  +2  -2
 docs/a.md +1  -1
 ```
 
-(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v0.8.0/hunkparcel.py)
+(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v0.9.0/hunkparcel.py)
 and run it directly.
 You can also create your input with `git diff --no-ext-diff --no-color > change.diff`.
 Check that the file is UTF-8; Windows PowerShell 5 redirection can emit UTF-16.
@@ -30,6 +30,7 @@ Check that the file is UTF-8; Windows PowerShell 5 redirection can emit UTF-16.
 - UTF-8 byte-budget parcels.
 - Machine-readable JSON index.
 - Markdown review parcels.
+- Read diff from stdin.
 
 ## Commands
 
@@ -42,6 +43,7 @@ python hunkparcel.py example.diff --select src/a.py:2
 python hunkparcel.py example.diff --budget 1200
 python hunkparcel.py example.diff --json
 python hunkparcel.py example.diff --markdown
+git diff --no-ext-diff --no-color | python hunkparcel.py - --hunks
 ```
 
 Paths use `/`. Hunk indexes start at 1 within each file; ranges are `[start, count]`,
