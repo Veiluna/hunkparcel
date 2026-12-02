@@ -1,0 +1,18 @@
+diff --git a/src/a.py b/src/a.py
+index 123..456 100644
+--- a/src/a.py
++++ b/src/a.py
+@@ -1,2 +1,2 @@
+-old
++new
+ keep
+@@ -8 +8 @@
+-again
++next
+diff --git a/docs/a.md b/docs/a.md
+index 123..456 100644
+--- a/docs/a.md
++++ b/docs/a.md
+@@ -1 +1 @@
+-first
++last

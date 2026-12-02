@@ -1,0 +1,293 @@
+#!/usr/bin/env python3
+"""Offline, dependency-free unified diff review parcels. MIT licensed."""
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+__version__ = "0.1.0"
+HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
+
+
+class DiffError(ValueError):
+    """Invalid or unsupported input; never silently guess its meaning."""
+
+
+def safe_path(value):
+    if not value or value.startswith('/') or '\\' in value or ':' in value:
+        raise DiffError('unsafe path: ' + repr(value))
+    if any(part in ('', '.', '..') for part in value.split('/')):
+        raise DiffError('unsafe path: ' + repr(value))
+    if any(ord(c) < 32 or ord(c) == 127 for c in value):
+        raise DiffError('control character in path')
+    return value
+
+
+def decode_path(raw):
+    """Decode Git C-quoted UTF-8 paths, including octal-escaped bytes."""
+    if not raw.startswith('"'):
+        if '"' in raw:
+            raise DiffError('unsupported quote in unquoted path')
+        return raw
+    if len(raw) < 2 or not raw.endswith('"'):
+        raise DiffError('unterminated quoted path')
+    raw = raw[1:-1]
+    data = bytearray()
+    i = 0
+    escapes = {'a': 7, 'b': 8, 't': 9, 'n': 10, 'v': 11, 'f': 12, 'r': 13,
+               '\\': 92, '"': 34}
+    while i < len(raw):
+        if raw[i] == '"':
+            raise DiffError('unescaped quote within quoted path')
+        if raw[i] != '\\':
+            data.extend(raw[i].encode('utf-8'))
+            i += 1
+            continue
+        i += 1
+        if i == len(raw):
+            raise DiffError('unfinished path escape')
+        if raw[i] in escapes:
+            data.append(escapes[raw[i]])
+            i += 1
+        elif re.match(r'[0-7]{3}', raw[i:i + 3]):
+            number = int(raw[i:i + 3], 8)
+            if number > 255:
+                raise DiffError('invalid octal path byte')
+            data.append(number)
+            i += 3
+        else:
+            raise DiffError('unsupported path escape')
+    return data.decode('utf-8')
+
+
+def header_path(raw, prefix):
+    atom = raw.split('\t', 1)[0]
+    if atom == '/dev/null':
+        return None
+    value = decode_path(atom)
+    if not value.startswith(prefix):
+        raise DiffError('Git file header requires the ' + prefix + ' prefix')
+    return safe_path(value[len(prefix):])
+
+
+def git_paths(line):
+    raw = line[len('diff --git '):]
+    if raw.startswith('"'):
+        first = re.match(r'"(?:\\.|[^"\\])*" ', raw)
+        if not first:
+            raise DiffError('unsupported Git path header')
+        left = decode_path(first.group()[:-1])
+        right = decode_path(raw[first.end():])
+    else:
+        candidates = []
+        quoted = escaped = False
+        for index, char in enumerate(raw):
+            if escaped:
+                escaped = False
+                continue
+            if quoted and char == '\\':
+                escaped = True
+            elif char == '"':
+                quoted = not quoted
+            elif not quoted and char == ' ' and raw[index + 1:].startswith(('b/', '"b/')):
+                candidates.append(index)
+        if len(candidates) != 1:
+            raise DiffError('ambiguous Git path header; use quoted paths')
+        split = candidates[0]
+        left, right = decode_path(raw[:split]), decode_path(raw[split + 1:])
+    if not left.startswith('a/') or not right.startswith('b/'):
+        raise DiffError('Git headers must use a/ and b/ prefixes')
+    return safe_path(left[2:]), safe_path(right[2:])
+
+
+def range_offset(start, count):
+    return start - 1 if count else start
+
+
+def parse_diff(text):
+    """Parse strict ordinary unified/Git patch text, checking both hunk counts."""
+    lines = text.replace('\r\n', '\n').split('\n')
+    if lines and lines[-1] == '':
+        lines.pop()
+    files = []
+    current = None
+    eof_lines = {}
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        if line.startswith('diff --git '):
+            if current is not None:
+                finish_file(current)
+            old, new = git_paths(line)
+            eof_lines = {}
+            current = {'old_path': old, 'new_path': new, 'path': new or old,
+                       'hunks': [], 'metadata': [], 'headers': False, 'git': True}
+            files.append(current)
+            i += 1
+        elif line.startswith('--- '):
+            if i + 1 >= len(lines) or not lines[i + 1].startswith('+++ '):
+                raise DiffError('missing +++ file header')
+            attaching_git = (current is not None and current.get('git') and
+                             not current['headers'] and not current.get('binary'))
+            old = header_path(line[4:], 'a/' if attaching_git else '')
+            new = header_path(lines[i + 1][4:], 'b/' if attaching_git else '')
+            if old is None and new is None:
+                raise DiffError('both paths are /dev/null')
+            if not attaching_git:
+                if current is not None:
+                    finish_file(current)
+                eof_lines = {}
+                current = {'hunks': [], 'metadata': [], 'headers': False, 'git': False}
+                files.append(current)
+            elif ((old is not None and old != current['old_path']) or
+                  (new is not None and new != current['new_path'])):
+                raise DiffError('Git header and file header paths disagree')
+            elif (old is None and current['old_path'] not in (None, new) or
+                  new is None and current['new_path'] not in (None, old)):
+                raise DiffError('Git paths for an addition or deletion must identify one file')
+            current.update(old_path=old, new_path=new, path=new or old, headers=True)
+            i += 2
+        elif line.startswith('@@'):
+            if current is None or not current['headers']:
+                raise DiffError('hunk without file headers')
+            if current.get('binary'):
+                raise DiffError('text hunks cannot follow binary metadata')
+            match = HUNK.fullmatch(line)
+            if not match:
+                raise DiffError('unsupported or malformed hunk header')
+            old_start, old_count, new_start, new_count = match.groups()
+            old_start, new_start = int(old_start), int(new_start)
+            old_count = int(old_count) if old_count is not None else 1
+            new_count = int(new_count) if new_count is not None else 1
+            if (old_count and not old_start) or (new_count and not new_start):
+                raise DiffError('nonempty hunk range starts at zero')
+            for side, start, count in (('old', old_start, old_count), ('new', new_start, new_count)):
+                if current[side + '_path'] is None and (start != 0 or count != 0):
+                    raise DiffError('absent file side has a nonempty or nonzero range')
+                if side in eof_lines and range_offset(start, count) + count > eof_lines[side]:
+                    raise DiffError('hunk range extends beyond EOF on ' + side + ' side')
+            body = []
+            old_seen = new_seen = 0
+            i += 1
+            while i < len(lines):
+                item = lines[i]
+                if item == '\\ No newline at end of file':
+                    if not body or body[-1] == item:
+                        raise DiffError('misplaced no-newline marker')
+                    owner = body[-1][0]
+                    for side in (('old',) if owner == '-' else ('new',) if owner == '+' else ('old', 'new')):
+                        if current.get(side + '_eof'):
+                            raise DiffError('duplicate EOF marker on same side')
+                        eof_lines[side] = old_start + old_seen - 1 if side == 'old' else new_start + new_seen - 1
+                        current[side + '_eof'] = True
+                    body.append(item)
+                    i += 1
+                    continue
+                if old_seen == old_count and new_seen == new_count:
+                    break
+                if not item or item[0] not in ' +-':
+                    raise DiffError('truncated hunk or unsupported content')
+                for side in (('old',) if item[0] == '-' else ('new',) if item[0] == '+' else ('old', 'new')):
+                    if current.get(side + '_eof'):
+                        raise DiffError('content follows EOF marker on ' + side + ' side')
+                old_seen += item[0] in ' -'
+                new_seen += item[0] in ' +'
+                if old_seen > old_count or new_seen > new_count:
+                    raise DiffError('hunk line counts exceeded')
+                body.append(item)
+                i += 1
+            if (old_seen, new_seen) != (old_count, new_count):
+                raise DiffError('hunk line counts do not match header')
+            if not any(item.startswith(('+', '-')) for item in body):
+                raise DiffError('hunk contains no changed lines')
+            if current['hunks']:
+                previous = current['hunks'][-1]
+                for side, start, count in (('old', old_start, old_count), ('new', new_start, new_count)):
+                    prior_start, prior_count = previous[side + '_range']
+                    if range_offset(start, count) < range_offset(prior_start, prior_count) + prior_count:
+                        raise DiffError('overlapping or out-of-order hunks')
+            current['hunks'].append({'index': len(current['hunks']) + 1,
+                                     'old_range': [old_start, old_count],
+                                     'new_range': [new_start, new_count],
+                                     'header': line, 'lines': body})
+        elif current is not None and re.fullmatch(r'index [0-9a-f]+\.\.[0-9a-f]+(?: [0-7]{6})?', line):
+            current['metadata'].append(line)
+            i += 1
+        elif current is not None and re.fullmatch(r'(?:new file|deleted file) mode [0-7]{6}', line):
+            operation = 'add' if line.startswith('new file') else 'delete'
+            if current.get('file_operation') or current.get('operation') or 'old_mode' in current or 'new_mode' in current:
+                raise DiffError('conflicting file operation metadata')
+            if current['headers'] or current['hunks']:
+                raise DiffError('file operation metadata after text content')
+            if current['old_path'] != current['new_path']:
+                raise DiffError('Git paths for an addition or deletion must identify one file')
+            current['file_operation'] = operation
+            current['old_path' if operation == 'add' else 'new_path'] = None
+            current['metadata'].append(line)
+            i += 1
+        # PARSE_EXTENSIONS
+        else:
+            raise DiffError('unsupported diff line: ' + repr(line[:120]))
+    if current is not None:
+        finish_file(current)
+    if not files:
+        raise DiffError('input contains no diff entries')
+    for number, entry in enumerate(files, 1):
+        entry['file_index'] = number
+        entry['added'] = sum(line.startswith('+') for h in entry['hunks'] for line in h['lines'])
+        entry['deleted'] = sum(line.startswith('-') for h in entry['hunks'] for line in h['lines'])
+        for hunk in entry['hunks']:
+            hunk['id'] = str(number) + ':' + str(hunk['index'])
+        # PARSED_ENTRY
+    return files
+
+
+def finish_file(entry):
+    if not entry['hunks']:
+        # FINISH_METADATA
+        raise DiffError('entry has no supported text hunks: ' + entry['path'])
+
+
+def select_files(files, args):
+    # SELECT_FILES
+    return files
+
+
+def render_stats(files, args):
+    result = []
+    for entry in files:
+        result.append(f"{entry['path']}\t+{entry['added']}\t-{entry['deleted']}")
+        # RENDER_HUNKS
+    return '\n'.join(result) + ('\n' if result else '')
+
+
+# HELPERS
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument('--version', action='version', version='hunkparcel ' + __version__)
+    parser.add_argument('diff', help='UTF-8 ordinary unified diff file')
+    # ARGUMENTS
+    args = parser.parse_args(argv)
+    try:
+        # PRE_READ
+        text = Path(args.diff).read_bytes().decode('utf-8')
+        files = parse_diff(text)
+        # BEFORE_SELECTION
+        files = select_files(files, args)
+        # AFTER_SELECTION
+        output = render_stats(files, args)
+        # OUTPUT
+        sys.stdout.write(output)
+        return 0
+    except (OSError, UnicodeError, ValueError) as error:
+        parser.error(str(error))
+
+
+if __name__ == '__main__':
+    if hasattr(sys.stdout, 'reconfigure'):
+        sys.stdout.reconfigure(encoding='utf-8', newline='\n')
+        sys.stderr.reconfigure(encoding='utf-8', newline='\n')
+    raise SystemExit(main())

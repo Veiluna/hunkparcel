@@ -1,0 +1,148 @@
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+CLI = Path(__file__).resolve().parent / 'hunkparcel.py'
+SAMPLE = """diff --git a/src/a.py b/src/a.py
+index 123..456 100644
+--- a/src/a.py
++++ b/src/a.py
+@@ -1,2 +1,2 @@
+-old
++new
+ keep
+@@ -8 +8 @@
+-again
++next
+diff --git a/docs/a.md b/docs/a.md
+index 123..456 100644
+--- a/docs/a.md
++++ b/docs/a.md
+@@ -1 +1 @@
+-first
++last
+"""
+
+
+class Acceptance(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.diff = self.root / 'change.diff'
+        self.diff.write_text(SAMPLE, encoding='utf-8')
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def run_cli(self, *args, text=None, ok=0):
+        result = subprocess.run([sys.executable, str(CLI), *map(str, args)],
+                                input=text, capture_output=True, encoding='utf-8')
+        self.assertEqual(result.returncode, ok, result.stderr + result.stdout)
+        return result.stdout
+
+    def test_statistics_and_rejections(self):
+        out = self.run_cli(self.diff)
+        self.assertIn('src/a.py\t+2\t-2', out)
+        self.assertIn('docs/a.md\t+1\t-1', out)
+        for bad in ('', SAMPLE.replace('@@ -8 +8 @@', '@@@ -8 +8 @@@'),
+                    SAMPLE.replace('+next\n', ''), SAMPLE.replace('src/a.py', '../outside'),
+                    SAMPLE + 'unexpected\n'):
+            self.diff.write_text(bad, encoding='utf-8')
+            self.run_cli(self.diff, ok=2)
+
+    def test_add_delete_and_newline_markers(self):
+        self.diff.write_text('--- /dev/null\n+++ new.txt\n@@ -0,0 +1 @@\n+hi\n'
+                             '\\ No newline at end of file\n--- gone.txt\n'
+                             '+++ /dev/null\n@@ -1 +0,0 @@\n-bye\n', encoding='utf-8')
+        out = self.run_cli(self.diff)
+        self.assertIn('new.txt\t+1\t-0', out)
+        self.assertIn('gone.txt\t+0\t-1', out)
+
+    def test_spaces_quoted_unicode_and_mixed_quotes(self):
+        fixtures = [
+            ('diff --git a/space name.txt b/space name.txt', 'a/space name.txt', 'b/space name.txt', 'space name.txt'),
+            ('diff --git "a/\\303\\251.txt" "b/\\303\\251.txt"', '"a/\\303\\251.txt"', '"b/\\303\\251.txt"', 'é.txt'),
+            ('diff --git a/old "b/\\303\\251.txt"', 'a/old', '"b/\\303\\251.txt"', 'é.txt'),
+            ('diff --git "a/\\303\\251.txt" b/new name', '"a/\\303\\251.txt"', 'b/new name', 'new name'),
+        ]
+        for header, old, new, expected in fixtures:
+            self.diff.write_text(header + '\n--- ' + old + '\n+++ ' + new + '\n@@ -1 +1 @@\n-old\n+new\n', encoding='utf-8')
+            self.assertIn(expected, self.run_cli(self.diff))
+
+    def test_review_bare_paths_and_quoted_separator(self):
+        self.diff.write_text('--- a/file.txt\n+++ b/file.txt\n@@ -1 +1 @@\n-old\n+new\n', encoding='utf-8')
+        self.assertIn('b/file.txt\t+1\t-1', self.run_cli(self.diff))
+        self.diff.write_text('diff --git a/old "b/\\303\\251 b/file"\n--- a/old\n+++ "b/\\303\\251 b/file"\n@@ -1 +1 @@\n-old\n+new\n', encoding='utf-8')
+        self.assertIn('é b/file\t+1\t-1', self.run_cli(self.diff))
+
+    def test_review_empty_anchor_alignment(self):
+        self.diff.write_text('--- file\n+++ file\n@@ -1 +1 @@\n-old\n+new\n@@ -1,0 +2 @@\n+next\n', encoding='utf-8')
+        self.assertIn('file\t+2\t-1', self.run_cli(self.diff))
+
+    def test_raw_null_header_and_git_identity(self):
+        from hunkparcel import DiffError, parse_diff
+        addition = '@@ -0,0 +1 @@\n+new\n'
+        deletion = '@@ -1 +0,0 @@\n-old\n'
+        for header in [
+                'diff --git a/x b/y\n--- a//dev/null\n+++ b/y',
+                'diff --git a//dev/null b/y\n--- /dev/null\n+++ b/y',
+                'diff --git a/x b/y\n--- /dev/null\n+++ b/y',
+                'diff --git a/y b/y\n--- /dev/null\n+++ y',
+                '--- "/dev/null"\n+++ y',
+                r'--- "\057dev/null"' + '\n+++ y']:
+            with self.subTest(header=header), self.assertRaises(DiffError):
+                parse_diff(header + '\n' + addition)
+        for header in ['diff --git a/x b/y\n--- a/x\n+++ b//dev/null',
+                       'diff --git a/x b/y\n--- a/x\n+++ /dev/null',
+                       'diff --git a/x b//dev/null\n--- a/x\n+++ /dev/null']:
+            with self.subTest(header=header), self.assertRaises(DiffError):
+                parse_diff(header + '\n' + deletion)
+        self.assertEqual(parse_diff('diff --git a/x b/x\n--- /dev/null\tstamp\n+++ b/x\n' + addition)[0]['path'], 'x')
+        self.assertEqual(parse_diff('diff --git a/x b/x\n--- a/x\n+++ /dev/null\n' + deletion)[0]['path'], 'x')
+        self.assertEqual(parse_diff('--- /dev/null\n+++ dev/null\n' + addition)[0]['new_path'], 'dev/null')
+
+    def test_complete_quoted_atom(self):
+        from hunkparcel import DiffError, parse_diff
+        body = '@@ -1 +1 @@\n-old\n+new\n'
+        for header in ['diff --git a/x "b/fi"le"\n--- a/x\n+++ "b/fi"le"',
+                       '--- x\n+++ "fi"le"',
+                       '--- "fi"le"\n+++ x',
+                       '--- x\n+++ "fi""le"']:
+            with self.subTest(header=header), self.assertRaises(DiffError):
+                parse_diff(header + '\n' + body)
+        atom = r'"b/fi\"le"'
+        self.assertEqual(parse_diff('diff --git a/x ' + atom + '\n--- a/x\n+++ ' + atom + '\tstamp\n' + body)[0]['path'], 'fi"le')
+
+    def test_eof_empty_anchor_on_each_side(self):
+        from hunkparcel import DiffError, parse_diff
+        start = '--- x\n+++ x\n@@ -6 +6 @@\n'
+        for initial, invalid, valid in [
+                ('-old\n\\ No newline at end of file\n+new\n', '@@ -7,0 +7 @@\n+more\n', '@@ -6,0 +7 @@\n+more\n'),
+                ('-old\n+new\n\\ No newline at end of file\n', '@@ -7 +7,0 @@\n-more\n', '@@ -7 +6,0 @@\n-more\n')]:
+            with self.subTest(initial=initial):
+                with self.assertRaises(DiffError):
+                    parse_diff(start + initial + invalid)
+                self.assertEqual(len(parse_diff(start + initial + valid)[0]['hunks']), 2)
+
+    def test_review_absent_sides_and_eof(self):
+        invalid = [
+            '--- /dev/null\n+++ x\n@@ -1 +1 @@\n-old\n+new\n',
+            '--- x\n+++ /dev/null\n@@ -1 +1 @@\n-old\n+new\n',
+            '--- /dev/null\n+++ x\n@@ -2,0 +1 @@\n+new\n',
+            '--- x\n+++ x\n@@ -1,2 +1,2 @@\n-old\n\\ No newline at end of file\n-more\n+new\n+more\n',
+            '--- x\n+++ x\n@@ -1 +1 @@\n-old\n+new\n\\ No newline at end of file\n@@ -2 +2 @@\n-old2\n+new2\n',
+        ]
+        for diff in invalid:
+            self.diff.write_text(diff, encoding='utf-8')
+            self.run_cli(self.diff, ok=2)
+        self.diff.write_text('--- x\n+++ x\n@@ -1 +1,2 @@\n-old\n\\ No newline at end of file\n+new\n+more\n\\ No newline at end of file\n', encoding='utf-8')
+        self.assertIn('x\t+2\t-1', self.run_cli(self.diff))
+    # TESTS
+
+
+if __name__ == '__main__':
+    unittest.main()

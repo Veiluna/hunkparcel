@@ -1,0 +1,67 @@
+# hunkparcel 0.1.0
+
+Turn an existing unified diff into an offline review checklist. One file, no install,
+no network, no repository writes. Requires **Python 3.10+**; standard library only.
+
+```sh
+python hunkparcel.py example.diff
+python hunkparcel.py --help
+```
+
+The bundled [example.diff](example.diff) produces:
+
+```text
+src/a.py  +2  -2
+docs/a.md +1  -1
+```
+
+(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v0.1.0/hunkparcel.py)
+and run it directly.
+You can also create your input with `git diff --no-ext-diff --no-color > change.diff`.
+Check that the file is UTF-8; Windows PowerShell 5 redirection can emit UTF-16.
+
+## Available behavior
+
+- File addition and deletion statistics.
+
+## Commands
+
+```sh
+python hunkparcel.py example.diff
+```
+
+Paths use `/`. Hunk indexes start at 1 within each file; ranges are `[start, count]`,
+with zero-count ranges representing insert/delete anchors. Statistics count diff
+lines, not characters. Quoted Git paths support UTF-8 and Git octal escapes.
+Ordinary Git patches must use default `a/` and `b/` prefixes. Bare unified patches
+preserve relative paths literally, including directories named `a` or `b`; only
+entries introduced by `diff --git` strip the Git prefixes. No source files are
+read, modified, or reconstructed. Empty ranges are anchors after the specified
+line; nonempty ranges begin at that one-based line. Absent `/dev/null` sides
+must use the range `0,0`. EOF markers bind to the preceding line's side(s), and
+later content on an already-ended side is rejected.
+
+## Input contract
+
+Accepts strict ordinary unified diff and Git patch text. Hunk counts and ordering
+are checked on both sides. Empty input, truncated hunks, unsafe paths, unknown
+headers, combined/merge diffs, email patch wrappers and unsupported metadata
+produce a clear error and exit 2. CRLF is normalized to LF. UTF-8 decoding is
+strict. Ambiguous unquoted Git header paths are rejected; quote those paths.
+Review output is a view of the input, **not an applyable patch** or evidence of
+execution, correctness, testing, or human review. It does not redact secrets.
+
+## Development
+
+```sh
+python -m unittest -v test_hunkparcel.py
+```
+
+MIT licensed. See `LICENSE` and `RELEASE_NOTES.md`.
+
+## 中文简明说明
+
+将已有 UTF-8 unified diff 整理为离线审阅材料；Python 3.10+，无需安装依赖。
+先运行 `python hunkparcel.py example.diff`，再看 `--help`。
+严格校验文本 hunk 的双侧行数；未知格式与危险路径直接报错。
+输出是审阅视图，不代表代码已测试、已执行或已被人工审阅。
