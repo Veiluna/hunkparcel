@@ -1,6 +1,6 @@
-# hunkparcel 0.7.0
+# hunkparcel 0.8.0
 
-Added: Machine-readable JSON index.
+Added: Markdown review parcels.
 
 Includes acceptance-tested fixes for strict path, range and EOF parsing.
 Later features include their applicable metadata, selector and integrity checks.

@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "0.7.0"
+__version__ = "0.8.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -330,6 +330,10 @@ def unit_text(unit, args):
 def render_parcel(units, args, oversized=False):
     body = '\n'.join(unit_text(u, args) for u in units)
     marker = 'Oversized: ' + ('yes' if oversized else 'no') + '\n\n'
+    if args.markdown:
+        runs = re.findall(r'`+', body)
+        fence = '`' * max(3, 1 + max((len(run) for run in runs), default=0))
+        return '# hunkparcel review\n\n' + marker + fence + 'diff\n' + body + fence + '\n' 
     # RENDER_MARKDOWN
     return '# hunkparcel review\n\n' + marker + body
 
@@ -382,6 +386,7 @@ def main(argv=None):
     parser.add_argument('--select', action='append', default=[], metavar='PATH:HUNK', help='extract exact path and one-based hunk (repeatable)')
     parser.add_argument('--budget', type=positive, metavar='BYTES', help='UTF-8 bytes per indivisible parcel')
     parser.add_argument('--json', action='store_true', help='emit JSON index with parcel details')
+    parser.add_argument('--markdown', action='store_true', help='emit fenced Markdown review parcels')
     # ARGUMENTS
     args = parser.parse_args(argv)
     try:
@@ -404,6 +409,8 @@ def main(argv=None):
             output = '\n'.join(p['content'] for p in make_parcels(files, args))
         if args.json:
             output = json.dumps(json_index(files, make_parcels(files, args), text), ensure_ascii=False, indent=2) + '\n'
+        if args.markdown and not args.json:
+            output = '\n'.join(p['content'] for p in make_parcels(files, args))
         # OUTPUT
         sys.stdout.write(output)
         return 0
