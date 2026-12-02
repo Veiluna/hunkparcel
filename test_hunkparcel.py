@@ -204,6 +204,18 @@ class Acceptance(unittest.TestCase):
         self.assertEqual(original, second['files'][0]['hunks'][1]['fingerprint'])
         self.assertRegex(original, r'^[0-9a-f]{64}$')
         self.assertEqual(original, hashlib.sha256(b'-again\n+next\n').hexdigest())
+    def test_fingerprint_selection_and_duplicate_occurrences(self):
+        duplicate = SAMPLE.replace('-first\n+last', '-again\n+next')
+        self.diff.write_text(duplicate, encoding='utf-8')
+        data = json.loads(self.run_cli(self.diff, '--json'))
+        fingerprint = data['files'][0]['hunks'][1]['fingerprint']
+        ledger = self.root / 'pending.txt'
+        ledger.write_text('# pending\n' + fingerprint + '\n', encoding='utf-8')
+        selected = json.loads(self.run_cli(self.diff, '--json', '--fingerprints', ledger))
+        self.assertEqual([h['id'] for f in selected['files'] for h in f['hunks']], ['1:2', '2:1'])
+        self.assertEqual(selected['files'][0]['added'], 1)
+        ledger.write_text('0' * 64, encoding='utf-8')
+        self.run_cli(self.diff, '--fingerprints', ledger, ok=2)
     def test_review_bare_paths_and_quoted_separator(self):
         self.diff.write_text('--- a/file.txt\n+++ b/file.txt\n@@ -1 +1 @@\n-old\n+new\n', encoding='utf-8')
         self.assertIn('b/file.txt\t+1\t-1', self.run_cli(self.diff))
@@ -311,6 +323,13 @@ class Acceptance(unittest.TestCase):
     def test_review_independent_selectors_intersect(self):
         data = json.loads(self.run_cli(self.diff, '--json', '--select', 'src/a.py:1', '--locate', 'src/a.py:new:8'))
         self.assertEqual(data['files'], [])
+
+    def test_review_independent_fingerprint_intersection(self):
+        data = json.loads(self.run_cli(self.diff, '--json'))
+        ledger = self.root / 'fingerprints.txt'
+        ledger.write_text(data['files'][0]['hunks'][1]['fingerprint'], encoding='utf-8')
+        result = json.loads(self.run_cli(self.diff, '--json', '--select', 'src/a.py:1', '--fingerprints', ledger))
+        self.assertEqual(result['files'], [])
     # TESTS
 
 

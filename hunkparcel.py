@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "1.7.0"
+__version__ = "1.8.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -352,7 +352,20 @@ def select_files(files, args):
                 raise DiffError('line locator not found: ' + repr((path, side, line)))
             matched.update(occurrences)
         constraints.append(matched)
-    
+    if args.fingerprints:
+        requested = set()
+        for line in args.fingerprints.read_bytes().decode('utf-8').splitlines():
+            line = line.strip()
+            if not line or line.startswith('#'):
+                continue
+            if not re.fullmatch(r'[0-9a-f]{64}', line):
+                raise DiffError('invalid fingerprint line: ' + repr(line))
+            requested.add(line)
+        available = {h['fingerprint'] for f in universe for h in f['hunks']}
+        if requested - available:
+            raise DiffError('unknown fingerprints: ' + ', '.join(sorted(requested - available)))
+        constraints.append({h['id'] for f in universe for h in f['hunks']
+                            if h['fingerprint'] in requested})
     if constraints:
         matched = set.intersection(*constraints)
         files = [dict(f, hunks=[h for h in f['hunks'] if h['id'] in matched]) for f in files]
@@ -563,6 +576,7 @@ def main(argv=None):
     parser.add_argument('--group-depth', type=positive, metavar='N', help='keep first N path components in separate parcel groups')
     parser.add_argument('--context', type=nonnegative, metavar='N', help='retain N context lines around changes in review views')
     parser.add_argument('--locate', action='append', default=[], metavar='PATH:SIDE:LINE', help='select hunk containing an old/new side line')
+    parser.add_argument('--fingerprints', type=Path, metavar='FILE', help='select every occurrence of listed content fingerprints')
     # ARGUMENTS
     args = parser.parse_args(argv)
     try:
@@ -576,6 +590,8 @@ def main(argv=None):
         if args.output:
             args.markdown = True
         if args.locate:
+            args.hunks = True
+        if args.fingerprints:
             args.hunks = True
         # AFTER_SELECTION
         output = render_stats(files, args)

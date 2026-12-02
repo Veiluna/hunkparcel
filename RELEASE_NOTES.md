@@ -1,6 +1,6 @@
-# hunkparcel 1.7.0
+# hunkparcel 1.8.0
 
-Added: Stable hunk content fingerprints.
+Added: Filter by fingerprint list.
 
 Includes acceptance-tested fixes for strict path, range and EOF parsing.
 Later features include their applicable metadata, selector and integrity checks.
