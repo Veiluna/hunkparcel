@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "1.4.0"
+__version__ = "1.5.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -382,6 +382,8 @@ def unit_text(unit, args):
     if hunk is None:
         return 'File: ' + json.dumps(entry['path'], ensure_ascii=False) + '\nMetadata-only entry\n' + '\n'.join(entry['metadata']) + '\n'
     body = hunk['lines']
+    if args.context is not None:
+        body = trim_context(body, args.context)
     # TRIM_CONTEXT
     return ('File: ' + json.dumps(entry['path'], ensure_ascii=False) + '\n' +
             'Hunk: ' + hunk['id'] + ' old={},{} new={},{}\n'.format(
@@ -470,6 +472,36 @@ def validate_movement(entry):
         raise DiffError('incomplete rename/copy metadata')
 def group_key(unit, depth):
     return '/'.join(unit['path'].split('/')[:depth])
+def nonnegative(value):
+    number = int(value)
+    if number < 0:
+        raise argparse.ArgumentTypeError('must be nonnegative')
+    return number
+
+
+def trim_context(lines, count):
+    """Keep original changes and adjacent context; expose every omission."""
+    keep = set()
+    for index, line in enumerate(lines):
+        if line.startswith(('+', '-')):
+            keep.update(range(max(0, index - count), min(len(lines), index + count + 1)))
+        if line.startswith('\\'):
+            keep.add(index)
+            if index:
+                keep.add(index - 1)
+    result = []
+    omitted = 0
+    for index, line in enumerate(lines):
+        if index in keep:
+            if omitted:
+                result.append('[... {} context lines omitted ...]'.format(omitted))
+                omitted = 0
+            result.append(line)
+        else:
+            omitted += 1
+    if omitted:
+        result.append('[... {} context lines omitted ...]'.format(omitted))
+    return result
 
 def binary_end(lines, index):
     """Check Git base85 block framing without decoding or applying the delta."""
@@ -513,6 +545,7 @@ def main(argv=None):
     parser.add_argument('--markdown', action='store_true', help='emit fenced Markdown review parcels')
     parser.add_argument('--output', type=Path, metavar='NEW_DIR', help='export Markdown parcels and manifest into a new directory')
     parser.add_argument('--group-depth', type=positive, metavar='N', help='keep first N path components in separate parcel groups')
+    parser.add_argument('--context', type=nonnegative, metavar='N', help='retain N context lines around changes in review views')
     # ARGUMENTS
     args = parser.parse_args(argv)
     try:

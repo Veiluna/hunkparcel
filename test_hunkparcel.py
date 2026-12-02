@@ -180,6 +180,14 @@ class Acceptance(unittest.TestCase):
         self.assertEqual(data['parcels'][0]['group'], 'src')
         self.assertEqual(data['parcels'][1]['group'], 'docs')
         self.assertEqual(data['parcels'][0]['hunks'], ['1:1', '1:2'])
+    def test_context_view_omission_is_explicit(self):
+        body = '--- a/x\n+++ b/x\n@@ -1,7 +1,7 @@\n a\n b\n c\n-old\n+new\n d\n e\n f\n'
+        self.diff.write_text(body, encoding='utf-8')
+        out = self.run_cli(self.diff, '--markdown', '--context', '1')
+        self.assertEqual(out.count('2 context lines omitted'), 2)
+        self.assertIn(' c\n-old\n+new\n d', out)
+        self.assertIn('@@ -1,7 +1,7 @@', out)
+        self.run_cli(self.diff, '--context', '-1', ok=2)
     def test_review_bare_paths_and_quoted_separator(self):
         self.diff.write_text('--- a/file.txt\n+++ b/file.txt\n@@ -1 +1 @@\n-old\n+new\n', encoding='utf-8')
         self.assertIn('b/file.txt\t+1\t-1', self.run_cli(self.diff))
@@ -279,6 +287,10 @@ class Acceptance(unittest.TestCase):
             self.assertIsNone(entry[missing])
         self.diff.write_text('diff --git a/a b/b\nnew file mode 100644\nrename from a\nrename to b\n', encoding='utf-8')
         self.run_cli(self.diff, '--json', ok=2)
+
+    def test_review_context_zero_keeps_eof_owner(self):
+        self.diff.write_text('--- x\n+++ x\n@@ -1,2 +1,2 @@\n-old\n+new\n same\n\\ No newline at end of file\n', encoding='utf-8')
+        self.assertIn(' same\n\\ No newline', self.run_cli(self.diff, '--markdown', '--context', '0'))
     # TESTS
 
 
