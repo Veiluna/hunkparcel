@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "1.10.0"
+__version__ = "1.11.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -609,6 +609,23 @@ def coverage_report(files, text, path):
             'metadata_only_files': [f['path'] for f in files if not f['hunks']],
             'complete': not missing}
 
+def coverage_template(files, text):
+    """List every source occurrence for review without attesting any review."""
+    summary = []
+    for entry in files:
+        item = {key: value for key, value in entry.items() if key != 'hunks'}
+        item['hunks'] = []
+        for hunk in entry['hunks']:
+            occurrence = {key: value for key, value in hunk.items() if key != 'lines'}
+            occurrence['added'] = sum(line.startswith('+') for line in hunk['lines'])
+            occurrence['deleted'] = sum(line.startswith('-') for line in hunk['lines'])
+            item['hunks'].append(occurrence)
+        summary.append(item)
+    return {'schema': 1, 'source_sha256': source_hash(text), 'reviewed': [],
+            'source_summary': {'total_hunks': sum(len(f['hunks']) for f in files),
+                               'files': summary,
+                               'metadata_only_files': [f['path'] for f in files if not f['hunks']]}}
+
 def binary_end(lines, index):
     """Check Git base85 block framing without decoding or applying the delta."""
     blocks = payload_lines = 0
@@ -671,11 +688,12 @@ def main(argv=None):
     parser.add_argument('--fingerprints', type=Path, metavar='FILE', help='select every occurrence of listed content fingerprints')
     parser.add_argument('--verify', type=Path, metavar='DIR', help='verify exported manifest and parcel hashes without a diff')
     parser.add_argument('--coverage', type=Path, metavar='FILE', help='report unreviewed text hunk occurrences; exit 1 if incomplete')
+    parser.add_argument('--coverage-template', action='store_true', help='emit a full-source coverage ledger template as JSON to stdout; reviewed is empty')
     # ARGUMENTS
     args = parser.parse_args(argv)
     try:
         if args.verify:
-            if args.coverage or args.diff is not None or any((args.include, args.exclude, args.select, args.locate,
+            if args.coverage or args.coverage_template or args.diff is not None or any((args.include, args.exclude, args.select, args.locate,
                     args.fingerprints, args.output, args.json, args.markdown, args.hunks,
                     args.budget is not None, args.group_depth is not None, args.context is not None)):
                 raise DiffError('--verify is a standalone operation')
@@ -686,6 +704,13 @@ def main(argv=None):
         # PRE_READ
         text = (sys.stdin.buffer.read() if args.diff == '-' else Path(args.diff).read_bytes()).decode('utf-8')
         files = parse_diff(text)
+        if args.coverage_template:
+            if args.coverage or any((args.include, args.exclude, args.select, args.locate, args.fingerprints,
+                    args.output, args.markdown, args.hunks, args.budget is not None,
+                    args.group_depth is not None, args.context is not None)):
+                raise DiffError('--coverage-template cannot be combined with coverage, selectors or rendering options')
+            sys.stdout.write(json.dumps(coverage_template(files, text), ensure_ascii=False, indent=2) + '\n')
+            return 0
         if args.coverage:
             if any((args.include, args.exclude, args.select, args.locate, args.fingerprints,
                     args.output, args.markdown, args.hunks, args.budget is not None,

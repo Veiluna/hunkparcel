@@ -409,5 +409,60 @@ class Acceptance(unittest.TestCase):
     # TESTS
 
 
+
+    def test_coverage_template_is_complete_source_summary_without_review_claims(self):
+        metadata = 'diff --git a/mode b/mode\nold mode 100644\nnew mode 100755\n'
+        self.diff.write_text(SAMPLE + metadata, encoding='utf-8')
+        out = self.run_cli(self.diff, '--coverage-template')
+        value = json.loads(out)
+        self.assertEqual(value['reviewed'], [])
+        self.assertEqual(value['schema'], 1)
+        self.assertEqual(value['source_sha256'], hashlib.sha256((SAMPLE + metadata).encode()).hexdigest())
+        summary = value['source_summary']
+        self.assertEqual(summary['total_hunks'], 3)
+        self.assertEqual([f['file_index'] for f in summary['files']], [1, 2, 3])
+        self.assertEqual([h['id'] for f in summary['files'] for h in f['hunks']], ['1:1', '1:2', '2:1'])
+        self.assertEqual(summary['files'][0]['hunks'][0]['old_range'], [1, 2])
+        self.assertEqual(summary['files'][0]['hunks'][0]['added'], 1)
+        self.assertEqual(summary['files'][0]['hunks'][0]['deleted'], 1)
+        self.assertEqual(summary['files'][0]['hunks'][0]['header'], '@@ -1,2 +1,2 @@')
+        self.assertEqual(summary['files'][2]['metadata'], ['old mode 100644', 'new mode 100755'])
+        self.assertEqual(summary['metadata_only_files'], ['mode'])
+        self.assertEqual(len(list(self.root.iterdir())), 1)
+        ledger = self.root / 'coverage.json'
+        ledger.write_text(out, encoding='utf-8')
+        report = json.loads(self.run_cli(self.diff, '--coverage', ledger, ok=1))
+        self.assertEqual(report['unreviewed'], ['1:1', '1:2', '2:1'])
+        value['reviewed'] = ['1:1', '2:1']
+        ledger.write_text(json.dumps(value), encoding='utf-8')
+        self.assertEqual(json.loads(self.run_cli(self.diff, '--coverage', ledger, ok=1))['unreviewed'], ['1:2'])
+        value['reviewed'].append('1:2')
+        ledger.write_text(json.dumps(value), encoding='utf-8')
+        self.assertTrue(json.loads(self.run_cli(self.diff, '--coverage', ledger))['complete'])
+        self.diff.write_text(SAMPLE, encoding='utf-8')
+        self.run_cli(self.diff, '--coverage', ledger, ok=2)
+
+    def test_coverage_template_never_filters_source_and_matches_stdin(self):
+        value = json.loads(self.run_cli(self.diff, '--coverage-template'))
+        self.assertEqual(json.loads(self.run_cli('-', '--coverage-template', text=SAMPLE)), value)
+        for option in (('--include', 'src/*'), ('--exclude', 'docs/*'), ('--select', 'src/a.py:1'),
+                       ('--locate', 'src/a.py:old:1'), ('--fingerprints', self.root / 'ids'),
+                       ('--output', self.root / 'new'), ('--context', '0'), ('--budget', '100'),
+                       ('--group-depth', '1'), ('--markdown',), ('--hunks',),
+                       ('--coverage', self.root / 'ledger'), ('--verify', self.root / 'parcel')):
+            self.run_cli(self.diff, '--coverage-template', *option, ok=2)
+        self.assertFalse((self.root / 'new').exists())
+        self.diff.write_text(SAMPLE.replace('-first\n+last', '-again\n+next'), encoding='utf-8')
+        summary = json.loads(self.run_cli(self.diff, '--coverage-template'))['source_summary']
+        first, second = summary['files'][0]['hunks'][1], summary['files'][1]['hunks'][0]
+        self.assertEqual(first['fingerprint'], second['fingerprint'])
+        self.assertNotEqual(first['id'], second['id'])
+        self.diff.write_text('diff --git a/mode b/mode\nold mode 100644\nnew mode 100755\n', encoding='utf-8')
+        ledger = self.root / 'empty-ledger.json'
+        ledger.write_text(self.run_cli(self.diff, '--coverage-template'), encoding='utf-8')
+        report = json.loads(self.run_cli(self.diff, '--coverage', ledger))
+        self.assertTrue(report['complete'])
+        self.assertEqual(report['metadata_only_files'], ['mode'])
+
 if __name__ == '__main__':
     unittest.main()

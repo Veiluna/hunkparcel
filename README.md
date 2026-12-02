@@ -1,4 +1,4 @@
-# hunkparcel 1.10.0
+# hunkparcel 1.11.0
 
 Turn an existing unified diff into an offline review checklist. One file, no install,
 no network, no repository writes. Requires **Python 3.10+**; standard library only.
@@ -15,7 +15,7 @@ src/a.py  +2  -2
 docs/a.md +1  -1
 ```
 
-(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.10.0/hunkparcel.py)
+(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.11.0/hunkparcel.py)
 and run it directly.
 You can also create your input with `git diff --no-ext-diff --no-color > change.diff`.
 Check that the file is UTF-8; Windows PowerShell 5 redirection can emit UTF-16.
@@ -178,3 +178,16 @@ MIT licensed. See `LICENSE` and `RELEASE_NOTES.md`.
 先运行 `python hunkparcel.py example.diff`，再看 `--help`。
 严格校验文本 hunk 的双侧行数；未知格式与危险路径直接报错。
 输出是审阅视图，不代表代码已测试、已执行或已被人工审阅。
+
+## Coverage template (1.11.0)
+
+```sh
+python hunkparcel.py example.diff --coverage-template > review.json
+python hunkparcel.py example.diff --coverage review.json
+```
+
+`--coverage-template` writes JSON to stdout and creates no files itself. It includes the full source SHA-256, `schema: 1`, an empty `reviewed` array, and a `source_summary` containing every source file occurrence, original paths and metadata, hunk occurrence IDs, headers, old/new ranges, content fingerprints and addition/deletion counts. Repeated content retains distinct occurrence IDs. Binary payloads remain omitted metadata; their bytes are not reviewable through this summary.
+
+Review the source diff, then deliberately add only reviewed text-hunk occurrence IDs to `reviewed`. The untouched template passes directly to `--coverage`, which exits 1 when text hunks remain unreviewed, 0 when all are listed, and 2 for invalid ledgers or mismatched sources. No hunk is pre-marked reviewed. Metadata-only files are disclosed but do not count toward text-hunk completeness; an all-metadata diff has zero text hunks and can therefore report complete without a human-review claim.
+
+Template generation always covers the complete source and rejects include/exclude, selection, locate, fingerprint, context, budget, group, Markdown, hunk-view, export-directory, verify and coverage modes. `--json` is redundant but accepted. Reading the diff from `-` is supported. Redirect using UTF-8; Windows PowerShell 5 redirection can write UTF-16. For UTF-8 without shell-dependent redirection, use Python's `subprocess.run(..., stdout=...)` with a file opened in binary mode.
