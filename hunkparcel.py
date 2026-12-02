@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -228,6 +228,29 @@ def parse_diff(text):
             current['old_path' if operation == 'add' else 'new_path'] = None
             current['metadata'].append(line)
             i += 1
+        elif current is not None and re.fullmatch(r'(?:similarity|dissimilarity) index \d+%', line):
+            percentage = int(line.rsplit(' ', 1)[1][:-1])
+            if not 0 <= percentage <= 100:
+                raise DiffError('similarity percentage out of range')
+            current['metadata'].append(line)
+            i += 1
+        elif current is not None and re.fullmatch(r'(?:rename|copy) (?:from|to) .+', line):
+            operation, side, raw = line.split(' ', 2)
+            if current.get('file_operation'):
+                raise DiffError('conflicting rename/copy and add/delete metadata')
+            path = safe_path(decode_path(raw))
+            if current.get('operation', operation) != operation:
+                raise DiffError('mixed rename/copy metadata')
+            field = operation + '_' + side
+            if field in current:
+                raise DiffError('duplicate rename/copy field')
+            expected = current['old_path' if side == 'from' else 'new_path']
+            if path != expected:
+                raise DiffError('rename/copy path disagrees with Git header')
+            current.update(operation=operation)
+            current[field] = path
+            current['metadata'].append(line)
+            i += 1
         # PARSE_EXTENSIONS
         else:
             raise DiffError('unsupported diff line: ' + repr(line[:120]))
@@ -246,7 +269,10 @@ def parse_diff(text):
 
 
 def finish_file(entry):
+    validate_movement(entry)
     if not entry['hunks']:
+        if entry.get('operation'):
+            return
         # FINISH_METADATA
         raise DiffError('entry has no supported text hunks: ' + entry['path'])
 
@@ -310,12 +336,16 @@ def review_units(files, args):
     for entry in files:
         for hunk in entry['hunks']:
             units.append({'path': entry['path'], 'entry': entry, 'hunk': hunk})
+        if not entry['hunks']:
+            units.append({'path': entry['path'], 'entry': entry, 'hunk': None})
         # METADATA_UNITS
     return units
 
 
 def unit_text(unit, args):
     entry, hunk = unit['entry'], unit['hunk']
+    if hunk is None:
+        return 'File: ' + json.dumps(entry['path'], ensure_ascii=False) + '\nMetadata-only entry\n' + '\n'.join(entry['metadata']) + '\n'
     body = hunk['lines']
     # TRIM_CONTEXT
     return ('File: ' + json.dumps(entry['path'], ensure_ascii=False) + '\n' +
@@ -390,6 +420,10 @@ def export_parcels(directory, parcels, text):
         json.dump(manifest, stream, ensure_ascii=False, indent=2)
         stream.write('\n')
     return manifest
+def validate_movement(entry):
+    operation = entry.get('operation')
+    if operation and not all(operation + '_' + side in entry for side in ('from', 'to')):
+        raise DiffError('incomplete rename/copy metadata')
 # HELPERS
 
 

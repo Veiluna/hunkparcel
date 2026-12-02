@@ -1,6 +1,6 @@
-# hunkparcel 1.0.0
+# hunkparcel 1.1.0
 
-Added: Export parcel directory with manifest.
+Added: Rename and copy metadata.
 
 Includes acceptance-tested fixes for strict path, range and EOF parsing.
 Later features include their applicable metadata, selector and integrity checks.

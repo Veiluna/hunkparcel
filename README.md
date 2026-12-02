@@ -1,4 +1,4 @@
-# hunkparcel 1.0.0
+# hunkparcel 1.1.0
 
 Turn an existing unified diff into an offline review checklist. One file, no install,
 no network, no repository writes. Requires **Python 3.10+**; standard library only.
@@ -15,7 +15,7 @@ src/a.py  +2  -2
 docs/a.md +1  -1
 ```
 
-(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.0.0/hunkparcel.py)
+(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.1.0/hunkparcel.py)
 and run it directly.
 You can also create your input with `git diff --no-ext-diff --no-color > change.diff`.
 Check that the file is UTF-8; Windows PowerShell 5 redirection can emit UTF-16.
@@ -32,6 +32,7 @@ Check that the file is UTF-8; Windows PowerShell 5 redirection can emit UTF-16.
 - Markdown review parcels.
 - Read diff from stdin.
 - Export parcel directory with manifest.
+- Rename and copy metadata.
 
 ## Commands
 
@@ -90,6 +91,8 @@ in the diff are labels only; parcel filenames are generated. Failed exports can
 leave a partial new directory; choose a fresh output path after checking it.
 The source hash covers the normalized UTF-8 input; keep your original diff.
 `--json` and `--markdown` choose stdout formats; `--output` writes Markdown.
+
+Rename/copy headers preserve old/new paths and similarity metadata.
 
 ## Development
 

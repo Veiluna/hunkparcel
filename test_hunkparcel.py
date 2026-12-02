@@ -141,6 +141,19 @@ class Acceptance(unittest.TestCase):
         empty.mkdir()
         self.run_cli(self.diff, '--output', empty, ok=2)
         self.assertEqual(list(empty.iterdir()), [])
+    def test_rename_and_copy_metadata(self):
+        for operation in ('rename', 'copy'):
+            self.diff.write_text('diff --git a/old.txt b/new.txt\nsimilarity index 100%\n'
+                                 + operation + ' from old.txt\n' + operation + ' to new.txt\n', encoding='utf-8')
+            data = json.loads(self.run_cli(self.diff, '--json'))
+            entry = data['files'][0]
+            self.assertEqual(entry['operation'], operation)
+            self.assertEqual((entry['old_path'], entry['new_path']), ('old.txt', 'new.txt'))
+            self.assertEqual(entry['added'], 0)
+            view = self.run_cli(self.diff, '--markdown')
+            self.assertIn(operation + ' from old.txt', view)
+        self.diff.write_text('diff --git a/a b/b\nrename from a\n', encoding='utf-8')
+        self.run_cli(self.diff, '--json', ok=2)
     def test_review_bare_paths_and_quoted_separator(self):
         self.diff.write_text('--- a/file.txt\n+++ b/file.txt\n@@ -1 +1 @@\n-old\n+new\n', encoding='utf-8')
         self.assertIn('b/file.txt\t+1\t-1', self.run_cli(self.diff))
