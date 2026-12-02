@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "1.3.0"
+__version__ = "1.4.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -405,6 +405,11 @@ def render_parcel(units, args, oversized=False):
 
 def make_parcels(files, args):
     units = review_units(files, args)
+    if args.group_depth:
+        groups = {}
+        for unit in units:
+            groups.setdefault(group_key(unit, args.group_depth), []).append(unit)
+        units = [unit for group in groups.values() for unit in group]
     # GROUP_UNITS
     parcels = []
     pending = []
@@ -417,10 +422,14 @@ def make_parcels(files, args):
         parcels.append({'number': len(parcels) + 1, 'content': content,
                         'bytes': len(content.encode('utf-8')), 'oversized': oversized,
                         'hunks': [u['hunk']['id'] for u in items if u['hunk'] is not None]})
+        if args.group_depth:
+            parcels[-1]['group'] = group_key(items[0], args.group_depth)
         # PARCEL_GROUP
 
     for unit in units:
         group_changed = False
+        if pending and args.group_depth:
+            group_changed = group_key(pending[0], args.group_depth) != group_key(unit, args.group_depth)
         # GROUP_CHANGED
         candidate = pending + [unit]
         if pending and (group_changed or (args.budget is not None and
@@ -459,6 +468,8 @@ def validate_movement(entry):
     operation = entry.get('operation')
     if operation and not all(operation + '_' + side in entry for side in ('from', 'to')):
         raise DiffError('incomplete rename/copy metadata')
+def group_key(unit, depth):
+    return '/'.join(unit['path'].split('/')[:depth])
 
 def binary_end(lines, index):
     """Check Git base85 block framing without decoding or applying the delta."""
@@ -501,6 +512,7 @@ def main(argv=None):
     parser.add_argument('--json', action='store_true', help='emit JSON index with parcel details')
     parser.add_argument('--markdown', action='store_true', help='emit fenced Markdown review parcels')
     parser.add_argument('--output', type=Path, metavar='NEW_DIR', help='export Markdown parcels and manifest into a new directory')
+    parser.add_argument('--group-depth', type=positive, metavar='N', help='keep first N path components in separate parcel groups')
     # ARGUMENTS
     args = parser.parse_args(argv)
     try:

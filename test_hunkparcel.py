@@ -174,6 +174,12 @@ class Acceptance(unittest.TestCase):
         self.run_cli(self.diff, ok=2)
         self.diff.write_text('diff --git a/empty b/empty\nnew file mode 100644\nindex 000..e69\n', encoding='utf-8')
         self.assertTrue(json.loads(self.run_cli(self.diff, '--json'))['files'][0]['empty_file'])
+    def test_path_prefix_groups(self):
+        data = json.loads(self.run_cli(self.diff, '--json', '--group-depth', '1'))
+        self.assertEqual(len(data['parcels']), 2)
+        self.assertEqual(data['parcels'][0]['group'], 'src')
+        self.assertEqual(data['parcels'][1]['group'], 'docs')
+        self.assertEqual(data['parcels'][0]['hunks'], ['1:1', '1:2'])
     def test_review_bare_paths_and_quoted_separator(self):
         self.diff.write_text('--- a/file.txt\n+++ b/file.txt\n@@ -1 +1 @@\n-old\n+new\n', encoding='utf-8')
         self.assertIn('b/file.txt\t+1\t-1', self.run_cli(self.diff))
