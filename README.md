@@ -1,12 +1,12 @@
-# HunkParcel v1.25.0
+# HunkParcel v1.26.0
 
-[下载单文件 / Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.25.0/hunkparcel.py)
+[下载单文件 / Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.26.0/hunkparcel.py)
 
 Python 3.10+，仅标准库，离线运行。将单个文件放入空目录即可运行内置合成示例。
 Python 3.10+, standard library only, offline. Place just the downloaded file in an empty directory:
 
 ```sh
-python hunkparcel.py --demo --analyze changed-lines
+python hunkparcel.py --demo --analyze duplicate-hunks
 ```
 
 **实际核对的合成结果 / Verified synthetic result:** 6 file occurrences, 4 text hunks,
@@ -14,69 +14,45 @@ python hunkparcel.py --demo --analyze changed-lines
 
 ## 本版分析 / Analysis added in this release
 
-`--analyze changed-lines` 的实际合成结果 / Actual synthetic result:
+`--analyze duplicate-hunks` 的实际合成结果 / Actual synthetic result:
 
 ```json
 {
-  "locations": [
+  "groups": [
     {
-      "id": "1:1",
-      "file_index": 1,
-      "path": "src/app.py",
-      "side": "old",
-      "line": 1
-    },
-    {
-      "id": "1:1",
-      "file_index": 1,
-      "path": "src/app.py",
-      "side": "new",
-      "line": 1
-    },
-    {
-      "id": "1:2",
-      "file_index": 1,
-      "path": "src/app.py",
-      "side": "new",
-      "line": 10
-    },
-    {
-      "id": "1:2",
-      "file_index": 1,
-      "path": "src/app.py",
-      "side": "new",
-      "line": 11
-    },
-    {
-      "id": "2:1",
-      "file_index": 2,
-      "path": "src/helper.py",
-      "side": "old",
-      "line": 1
-    },
-    {
-      "id": "2:1",
-      "file_index": 2,
-      "path": "src/helper.py",
-      "side": "new",
-      "line": 1
-    },
-    {
-      "id": "3:1",
-      "file_index": 3,
-      "path": "docs/old.md",
-      "side": "old",
-      "line": 1
-    },
-    {
-      "id": "3:1",
-      "file_index": 3,
-      "path": "docs/old.md",
-      "side": "old",
-      "line": 2
+      "fingerprint": "f5f969782916f665330c1ed10fe68630a15da92dbc8bafc37271b283e931077a",
+      "occurrences": [
+        {
+          "id": "1:1",
+          "file_index": 1,
+          "path": "src/app.py",
+          "old_range": [
+            1,
+            2
+          ],
+          "new_range": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "2:1",
+          "file_index": 2,
+          "path": "src/helper.py",
+          "old_range": [
+            1,
+            2
+          ],
+          "new_range": [
+            1,
+            2
+          ]
+        }
+      ]
     }
   ],
-  "contains_line_text": false
+  "fingerprint_basis": "UTF-8-hunk-body-with-CRLF-normalized-to-LF-and-final-LF",
+  "meaning": "equal-normalized-hunk-body-not-semantic-equivalence-or-reviewed-status"
 }
 ```
 
@@ -84,8 +60,8 @@ python hunkparcel.py --demo --analyze changed-lines
 
 ```sh
 git diff --no-ext-diff --no-color --no-textconv > change.diff
-python hunkparcel.py change.diff --analyze file-workload --analyze changed-lines
-python hunkparcel.py change.diff --include 'src/*' --analyze changed-lines
+python hunkparcel.py change.diff --analyze file-workload --analyze duplicate-hunks
+python hunkparcel.py change.diff --include 'src/*' --analyze duplicate-hunks
 python hunkparcel.py change.diff --select src/app.py:1 --hunks
 python hunkparcel.py change.diff --coverage-template > review.json
 ```
@@ -123,7 +99,7 @@ coverage or export operations fail explicitly. Old entry points remain available
 
 ## 已有分析 / Available analyses
 
-`file-workload`, `directory-workload`, `extension-workload`, `change-types`, `hunk-sizes`, `hunk-bias`, `context-share`, `largest-hunks`, `mixed-hunks`, `addition-hunks`, `deletion-hunks`, `large-hunks`, `path-depths`, `changed-lines`
+`file-workload`, `directory-workload`, `extension-workload`, `change-types`, `hunk-sizes`, `hunk-bias`, `context-share`, `largest-hunks`, `mixed-hunks`, `addition-hunks`, `deletion-hunks`, `large-hunks`, `path-depths`, `changed-lines`, `duplicate-hunks`
 
 目录按直接父目录聚合，根目录记为 `.`。 / Directory grouping uses the immediate parent (`.` for root files).
 
@@ -138,6 +114,8 @@ Hunk 大小为新增加删除行数。 / Hunk size means added plus deleted line
 路径深度为父目录组件数，根目录文件为0。 / Path depth counts parent directory components; root files have depth zero.
 
 Rename 的旧侧 `--locate` 仍使用展示的新路径，例如 `--locate new.py:old:1`；改动行索引的 old 记录保留旧侧路径。 / For a rename, use the displayed destination path even for an old-side locator (`new.py:old:1`); changed-line old-side records retain the old path.
+
+Hunk 指纹基于正文（保留 +/-/空格前缀），将 CRLF 规范化为 LF，并以最后一个 LF 结尾后计算 UTF-8 SHA256；不包括 hunk 标题。重复组表示规范化正文相等，不能证明语义等价或人工已审。 / Hunk fingerprints hash the UTF-8 body including prefixes, with CRLF normalized to LF and a final LF; section headers are excluded. Equality does not certify semantics or review.
 
 <details>
 <summary>旧入口参考 / Legacy CLI reference</summary>
@@ -159,7 +137,7 @@ src/a.py  +2  -2
 docs/a.md +1  -1
 ```
 
-(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.25.0/hunkparcel.py)
+(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.26.0/hunkparcel.py)
 and run it directly.
 You can also create your input with `git diff --no-ext-diff --no-color > change.diff`.
 Check that the file is UTF-8; Windows PowerShell 5 redirection can emit UTF-16.

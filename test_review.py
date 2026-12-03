@@ -74,3 +74,15 @@ class ReviewAcceptance(unittest.TestCase):
         self.assertEqual(result['scope']['hunk_occurrence_ids'], ['1:1'])
         self.assertEqual(result['analyses']['changed-lines']['locations'][0]['path'], 'old.py')
         self.cli(source, '--analyze', 'changed-lines', '--locate', 'old.py:old:1', ok=2)
+
+    def test_duplicate_fingerprints_normalize_crlf_body(self):
+        source = self.root / 'duplicate.diff'
+        patch = '--- x\n+++ x\n@@ -1 +1 @@\n-a\n+b\n--- y\n+++ y\n@@ -1 +1 @@\n-a\n+b\n'.replace('\n', '\n')
+        reports = []
+        for value in (patch, patch.replace('\n', '\r\n')):
+            source.write_bytes(value.encode('utf-8'))
+            reports.append(json.loads(self.cli(source, '--analyze', 'duplicate-hunks').stdout))
+        self.assertEqual(reports[0]['source_sha256'], reports[1]['source_sha256'])
+        self.assertEqual(reports[0]['analyses'], reports[1]['analyses'])
+        self.assertEqual(reports[0]['analyses']['duplicate-hunks']['fingerprint_basis'],
+                         'UTF-8-hunk-body-with-CRLF-normalized-to-LF-and-final-LF')

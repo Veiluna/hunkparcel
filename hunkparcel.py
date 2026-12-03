@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "1.25.0"
+__version__ = "1.26.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -877,6 +877,21 @@ def analyze_changed_lines(files, args):
     return {'locations': locations, 'contains_line_text': False}
 
 
+
+def analyze_duplicate_hunks(files, args):
+    groups = {}
+    for entry in files:
+        for hunk in entry['hunks']:
+            groups.setdefault(hunk['fingerprint'], []).append(
+                {'id': hunk['id'], 'file_index': entry['file_index'], 'path': entry['path'],
+                 'old_range': hunk['old_range'], 'new_range': hunk['new_range']})
+    return {'groups': [{'fingerprint': fingerprint, 'occurrences': rows}
+                       for fingerprint, rows in sorted(groups.items())
+                       if len({row['path'] for row in rows}) > 1],
+            'fingerprint_basis': 'UTF-8-hunk-body-with-CRLF-normalized-to-LF-and-final-LF',
+            'meaning': 'equal-normalized-hunk-body-not-semantic-equivalence-or-reviewed-status'}
+
+
 # GROWTH_HELPERS
 ANALYZERS = {
     'file-workload': analyze_file_workload,
@@ -893,6 +908,7 @@ ANALYZERS = {
     'large-hunks': analyze_large_hunks,
     'path-depths': analyze_path_depths,
     'changed-lines': analyze_changed_lines,
+    'duplicate-hunks': analyze_duplicate_hunks,
 }
 
 # HELPERS

@@ -145,3 +145,11 @@ class GrowthAcceptance(unittest.TestCase):
         self.assertEqual([r['id'] for r in rows[-2:]], ['3:1', '3:1'])
         self.assertFalse(result['contains_line_text'])
         self.assertNotIn('old_synthetic', json.dumps(rows))
+
+    def test_duplicate_hunks(self):
+        groups = self.demo('duplicate-hunks')['analyses']['duplicate-hunks']['groups']
+        self.assertEqual(len(groups), 1)
+        self.assertEqual([r['id'] for r in groups[0]['occurrences']], ['1:1', '2:1'])
+        self.diff.write_text('--- x\n+++ x\n@@ -1 +1 @@\n-a\n+b\n' * 2, encoding='utf-8')
+        result = json.loads(self.cli(self.diff, '--analyze', 'duplicate-hunks').stdout)
+        self.assertEqual(result['analyses']['duplicate-hunks']['groups'], [])
