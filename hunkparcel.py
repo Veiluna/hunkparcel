@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "2.1.0"
+__version__ = "2.2.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -967,7 +967,7 @@ ANALYZERS = {
 }
 
 # Saved named grouping policies; grouping is not a review assertion.
-POLICY_FIELDS = {'path', 'prefix'}
+POLICY_FIELDS = {'suffix', 'path', 'prefix'}
 POLICY_DEMO_GROUPS = [{'name': 'source', 'prefix': 'src/'},
                       {'name': 'overlap', 'prefix': 'src/app'}]
 
@@ -997,6 +997,8 @@ def policy_validate(policy):
             policy_path(rule['prefix'], prefix=True)
         if 'path' in rule:
             policy_path(rule['path'])
+        if 'suffix' in rule and (not isinstance(rule['suffix'], str) or not rule['suffix'] or any(ord(c) < 32 for c in rule['suffix'])):
+            raise DiffError('suffix must be nonempty printable text')
         # POLICY_VALIDATE
     return policy
 
@@ -1018,6 +1020,8 @@ def policy_match(row, rule):
         checks.append(row['path'].startswith(rule['prefix']))
     if 'path' in rule:
         checks.append(row['path'] == rule['path'])
+    if 'suffix' in rule:
+        checks.append(row['path'].endswith(rule['suffix']))
     # POLICY_MATCH
     if False in checks:
         return False
@@ -1094,6 +1098,8 @@ def major_run(args):
 
 
 POLICY_DEMO_GROUPS.append({'name': 'exact', 'path': 'src/app.py'})
+
+POLICY_DEMO_GROUPS.append({'name': 'python', 'suffix': '.py'})
 
 # MAJOR_HELPERS
 

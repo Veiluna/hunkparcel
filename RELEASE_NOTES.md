@@ -1,5 +1,5 @@
-# v2.1.0
+# v2.2.0
 
-完整路径精确匹配。 / Exact whole-path matching.
+路径后缀匹配，区分大小写。 / Case-sensitive suffix matching.
 
 Cumulative CLI; no human review inference. Standard library only.

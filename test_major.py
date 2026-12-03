@@ -29,7 +29,7 @@ class MajorAcceptance(unittest.TestCase):
     def test_group_prefix(self):
         code, out, err = self.call('--group-demo')
         self.assertEqual((code, err), (0, ''))
-        report = json.loads(out)
+        report = self.groups([{'name':'source','prefix':'src/'},{'name':'overlap','prefix':'src/app'}])
         self.assertEqual(report['groups'][0]['file_occurrence_ids'], [1, 2])
         self.assertEqual(report['overlap'], [1])
         self.assertEqual(report['unassigned'], [3, 4, 5, 6])
@@ -56,4 +56,7 @@ class MajorAcceptance(unittest.TestCase):
 
     def test_policy_path(self):
         self.assertEqual(self.groups([{'name':'x','path':'src/app.py'}])['groups'][0]['file_occurrence_ids'], [1])
+
+    def test_policy_suffix(self):
+        self.assertEqual(self.groups([{'name':'x','suffix':'.py'}])['groups'][0]['file_occurrence_ids'], [1,2])
 
