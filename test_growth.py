@@ -118,3 +118,8 @@ class GrowthAcceptance(unittest.TestCase):
         rows = self.demo('addition-hunks')['analyses']['addition-hunks']['hunks']
         self.assertEqual([r['id'] for r in rows], ['1:2'])
         self.assertEqual(rows[0]['old_range'], [9, 0])
+
+    def test_deletion_hunks(self):
+        rows = self.demo('deletion-hunks')['analyses']['deletion-hunks']['hunks']
+        self.assertEqual([r['id'] for r in rows], ['3:1'])
+        self.assertEqual(rows[0]['new_range'], [0, 0])
