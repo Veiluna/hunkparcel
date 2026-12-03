@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "2.6.0"
+__version__ = "2.7.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -967,7 +967,7 @@ ANALYZERS = {
 }
 
 # Saved named grouping policies; grouping is not a review assertion.
-POLICY_FIELDS = {'min_hunks', 'max_changed', 'min_changed', 'kind', 'suffix', 'path', 'prefix'}
+POLICY_FIELDS = {'exclude_prefix', 'min_hunks', 'max_changed', 'min_changed', 'kind', 'suffix', 'path', 'prefix'}
 POLICY_DEMO_GROUPS = [{'name': 'source', 'prefix': 'src/'},
                       {'name': 'overlap', 'prefix': 'src/app'}]
 
@@ -1009,6 +1009,8 @@ def policy_validate(policy):
             raise DiffError('minimum changed lines exceeds maximum')
         if 'min_hunks' in rule:
             policy_limit(rule['min_hunks'])
+        if 'exclude_prefix' in rule:
+            policy_path(rule['exclude_prefix'], prefix=True)
         # POLICY_VALIDATE
     return policy
 
@@ -1040,6 +1042,8 @@ def policy_match(row, rule):
         checks.append(None if row['changed'] is None else row['changed'] <= rule['max_changed'])
     if 'min_hunks' in rule:
         checks.append(row['hunks'] >= rule['min_hunks'])
+    if 'exclude_prefix' in rule:
+        checks.append(not row['path'].startswith(rule['exclude_prefix']))
     # POLICY_MATCH
     if False in checks:
         return False
@@ -1126,6 +1130,8 @@ POLICY_DEMO_GROUPS.append({'name': 'large', 'min_changed': 3})
 POLICY_DEMO_GROUPS.append({'name': 'small', 'prefix': 'src/', 'max_changed': 2})
 
 POLICY_DEMO_GROUPS.append({'name': 'multi', 'min_hunks': 2})
+
+POLICY_DEMO_GROUPS.append({'name': 'source-except-helper', 'prefix': 'src/', 'exclude_prefix': 'src/helper'})
 
 # MAJOR_HELPERS
 

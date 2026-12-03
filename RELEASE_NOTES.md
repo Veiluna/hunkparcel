@@ -1,5 +1,5 @@
-# v2.6.0
+# v2.7.0
 
-每个文件 occurrence 的 hunk 数下限。 / Minimum hunk count per file occurrence.
+组内排除指定路径前缀。 / Exclude a path prefix within a group.
 
 Cumulative CLI; no human review inference. Standard library only.

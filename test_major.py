@@ -82,3 +82,6 @@ class MajorAcceptance(unittest.TestCase):
     def test_policy_min_hunks(self):
         self.assertEqual(self.groups([{'name':'x','min_hunks':2}])['groups'][0]['file_occurrence_ids'], [1])
 
+    def test_policy_exclude_prefix(self):
+        self.assertEqual(self.groups([{'name':'x','prefix':'src/','exclude_prefix':'src/helper'}])['groups'][0]['file_occurrence_ids'], [1])
+

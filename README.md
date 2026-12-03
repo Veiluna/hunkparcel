@@ -1,6 +1,6 @@
-# HunkParcel v2.6.0
+# HunkParcel v2.7.0
 
-[下载单文件 / Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v2.6.0/hunkparcel.py)
+[下载单文件 / Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v2.7.0/hunkparcel.py)
 
 Python 3.10+，仅标准库，离线。把单个文件放入空目录即可运行本版合成演示。
 Python 3.10+, standard library only, offline. Put only this file in an empty directory:
@@ -9,7 +9,7 @@ Python 3.10+, standard library only, offline. Put only this file in an empty dir
 python hunkparcel.py --group-demo
 ```
 
-**实际合成结果 / Actual synthetic result:** 8 groups; 3 unassigned file occurrences; 2 overlapping file occurrences; exit 0.
+**实际合成结果 / Actual synthetic result:** 9 groups; 3 unassigned file occurrences; 2 overlapping file occurrences; exit 0.
 
 ## 真实补丁入口 / Real patch input
 
@@ -25,7 +25,7 @@ python hunkparcel.py change.diff --policy policy.json
 
 ## 本版行为 / Added behavior
 
-每个文件 occurrence 的 hunk 数下限。 / Minimum hunk count per file occurrence.
+组内排除指定路径前缀。 / Exclude a path prefix within a group.
 
 <details>
 <summary>完整合成输出 / Complete synthetic output</summary>
@@ -34,7 +34,7 @@ python hunkparcel.py change.diff --policy policy.json
 {
   "schema": 1,
   "artifact_kind": "hunkparcel-groups",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "source_sha256": "1ec094b4f4eb82f56c80e334235e7e43e58dbb306a6068b7f42559878772611f",
   "input_kind": "synthetic-demo",
   "scope": "full-source",
@@ -73,6 +73,11 @@ python hunkparcel.py change.diff --policy policy.json
       {
         "name": "multi",
         "min_hunks": 2
+      },
+      {
+        "name": "source-except-helper",
+        "prefix": "src/",
+        "exclude_prefix": "src/helper"
       }
     ]
   },
@@ -91,7 +96,8 @@ python hunkparcel.py change.diff --policy policy.json
         "exact",
         "python",
         "large",
-        "multi"
+        "multi",
+        "source-except-helper"
       ],
       "unknown_groups": []
     },
@@ -219,6 +225,13 @@ python hunkparcel.py change.diff --policy policy.json
         1
       ],
       "unknown_occurrence_ids": []
+    },
+    {
+      "name": "source-except-helper",
+      "file_occurrence_ids": [
+        1
+      ],
+      "unknown_occurrence_ids": []
     }
   ],
   "unassigned": [
@@ -338,7 +351,7 @@ src/a.py  +2  -2
 docs/a.md +1  -1
 ```
 
-(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v2.6.0/hunkparcel.py)
+(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v2.7.0/hunkparcel.py)
 and run it directly.
 You can also create your input with `git diff --no-ext-diff --no-color > change.diff`.
 Check that the file is UTF-8; Windows PowerShell 5 redirection can emit UTF-16.
