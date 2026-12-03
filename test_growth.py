@@ -123,3 +123,12 @@ class GrowthAcceptance(unittest.TestCase):
         rows = self.demo('deletion-hunks')['analyses']['deletion-hunks']['hunks']
         self.assertEqual([r['id'] for r in rows], ['3:1'])
         self.assertEqual(rows[0]['new_range'], [0, 0])
+
+    def test_large_hunks(self):
+        self.assertEqual(self.demo('large-hunks')['analyses']['large-hunks']['hunks'], [])
+        strict = json.loads(self.cli('--demo', '--analyze', 'large-hunks', '--hunk-threshold', '2').stdout)
+        self.assertEqual(strict['analyses']['large-hunks']['hunks'], [])
+        below = json.loads(self.cli('--demo', '--analyze', 'large-hunks', '--hunk-threshold', '1').stdout)
+        self.assertEqual(len(below['analyses']['large-hunks']['hunks']), 4)
+        self.cli('--demo', '--analyze', 'large-hunks', '--hunk-threshold', '-1', ok=2)
+        self.cli('--demo', '--hunk-threshold', '1', ok=2)

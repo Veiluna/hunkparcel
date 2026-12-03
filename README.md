@@ -1,12 +1,12 @@
-# HunkParcel v1.22.0
+# HunkParcel v1.23.0
 
-[下载单文件 / Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.22.0/hunkparcel.py)
+[下载单文件 / Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.23.0/hunkparcel.py)
 
 Python 3.10+，仅标准库，离线运行。将单个文件放入空目录即可运行内置合成示例。
 Python 3.10+, standard library only, offline. Place just the downloaded file in an empty directory:
 
 ```sh
-python hunkparcel.py --demo --analyze deletion-hunks
+python hunkparcel.py --demo --analyze large-hunks
 ```
 
 **实际核对的合成结果 / Verified synthetic result:** 6 file occurrences, 4 text hunks,
@@ -14,30 +14,13 @@ python hunkparcel.py --demo --analyze deletion-hunks
 
 ## 本版分析 / Analysis added in this release
 
-`--analyze deletion-hunks` 的实际合成结果 / Actual synthetic result:
+`--analyze large-hunks` 的实际合成结果 / Actual synthetic result:
 
 ```json
 {
-  "hunks": [
-    {
-      "id": "3:1",
-      "file_index": 3,
-      "path": "docs/old.md",
-      "hunk_index": 1,
-      "added": 0,
-      "deleted": 2,
-      "changed": 2,
-      "context": 0,
-      "old_range": [
-        1,
-        2
-      ],
-      "new_range": [
-        0,
-        0
-      ]
-    }
-  ]
+  "threshold": 20,
+  "comparison": "strictly-greater-than",
+  "hunks": []
 }
 ```
 
@@ -45,8 +28,8 @@ python hunkparcel.py --demo --analyze deletion-hunks
 
 ```sh
 git diff --no-ext-diff --no-color --no-textconv > change.diff
-python hunkparcel.py change.diff --analyze file-workload --analyze deletion-hunks
-python hunkparcel.py change.diff --include 'src/*' --analyze deletion-hunks
+python hunkparcel.py change.diff --analyze file-workload --analyze large-hunks
+python hunkparcel.py change.diff --include 'src/*' --analyze large-hunks
 python hunkparcel.py change.diff --select src/app.py:1 --hunks
 python hunkparcel.py change.diff --coverage-template > review.json
 ```
@@ -84,7 +67,7 @@ coverage or export operations fail explicitly. Old entry points remain available
 
 ## 已有分析 / Available analyses
 
-`file-workload`, `directory-workload`, `extension-workload`, `change-types`, `hunk-sizes`, `hunk-bias`, `context-share`, `largest-hunks`, `mixed-hunks`, `addition-hunks`, `deletion-hunks`
+`file-workload`, `directory-workload`, `extension-workload`, `change-types`, `hunk-sizes`, `hunk-bias`, `context-share`, `largest-hunks`, `mixed-hunks`, `addition-hunks`, `deletion-hunks`, `large-hunks`
 
 目录按直接父目录聚合，根目录记为 `.`。 / Directory grouping uses the immediate parent (`.` for root files).
 
@@ -93,6 +76,8 @@ coverage or export operations fail explicitly. Old entry points remain available
 Hunk 大小为新增加删除行数。 / Hunk size means added plus deleted lines.
 
 上下文占比分母只包含正文行，不含标题和 no-newline markers；零分母返回 `null`。 / Context share excludes headers and no-newline markers; zero denominator gives `null`.
+
+`--analyze large-hunks --hunk-threshold 20` 严格筛选大于20改动行的 hunk，阈值非负且必须配合该分析。 / The nonnegative threshold is strictly greater-than, defaults to 20 and requires large-hunks.
 
 <details>
 <summary>旧入口参考 / Legacy CLI reference</summary>
@@ -114,7 +99,7 @@ src/a.py  +2  -2
 docs/a.md +1  -1
 ```
 
-(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.22.0/hunkparcel.py)
+(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.23.0/hunkparcel.py)
 and run it directly.
 You can also create your input with `git diff --no-ext-diff --no-color > change.diff`.
 Check that the file is UTF-8; Windows PowerShell 5 redirection can emit UTF-16.

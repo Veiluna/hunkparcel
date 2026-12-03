@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "1.22.0"
+__version__ = "1.23.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -842,6 +842,13 @@ def analyze_deletion_hunks(files, args):
     return {'hunks': [row for row in hunk_rows(files) if row['deleted'] and not row['added']]}
 
 
+
+def analyze_large_hunks(files, args):
+    threshold = 20 if args.hunk_threshold is None else args.hunk_threshold
+    return {'threshold': threshold, 'comparison': 'strictly-greater-than',
+            'hunks': [row for row in hunk_rows(files) if row['changed'] > threshold]}
+
+
 # GROWTH_HELPERS
 ANALYZERS = {
     'file-workload': analyze_file_workload,
@@ -855,6 +862,7 @@ ANALYZERS = {
     'mixed-hunks': analyze_mixed_hunks,
     'addition-hunks': analyze_addition_hunks,
     'deletion-hunks': analyze_deletion_hunks,
+    'large-hunks': analyze_large_hunks,
 }
 
 # HELPERS
@@ -881,6 +889,7 @@ def main(argv=None):
     parser.add_argument('--coverage-template', action='store_true', help='emit a full-source coverage ledger template as JSON to stdout; reviewed is empty')
     parser.add_argument('--demo', action='store_true', help='use the built-in synthetic patch; no files required')
     parser.add_argument('--analyze', action='append', choices=sorted(ANALYZERS), default=[], help='JSON analysis mode; repeat to combine')
+    parser.add_argument('--hunk-threshold', type=nonnegative, metavar='LINES', help='strict changed-line threshold for large-hunks (default 20)')
     # ARGUMENTS
     args = parser.parse_args(argv)
     try:
@@ -891,6 +900,8 @@ def main(argv=None):
             raise DiffError('--analyze combines with selectors, not legacy coverage/export/rendering operations')
         if args.verify and args.demo:
             raise DiffError('--verify is a standalone operation')
+        if args.hunk_threshold is not None and 'large-hunks' not in args.analyze:
+            raise DiffError('--hunk-threshold requires --analyze large-hunks')
         # ANALYSIS_VALIDATION
         if args.verify:
             if args.coverage or args.coverage_template or args.diff is not None or any((args.include, args.exclude, args.select, args.locate,
