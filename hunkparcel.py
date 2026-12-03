@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "1.14.0"
+__version__ = "1.15.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -747,11 +747,37 @@ def analyze_extension_workload(files, args):
     return grouped_workload(files, extension)
 
 
+
+def change_type(entry):
+    if entry.get('operation'):
+        return entry['operation']
+    if entry['old_path'] is None:
+        return 'add'
+    if entry['new_path'] is None:
+        return 'delete'
+    if entry.get('binary'):
+        return 'binary'
+    if not entry['hunks']:
+        return 'mode'
+    return 'modify'
+
+
+def analyze_change_types(files, args):
+    counts = {}
+    for entry in files:
+        kind = change_type(entry)
+        counts[kind] = counts.get(kind, 0) + 1
+    return {'counts': counts, 'denominator': len(files),
+            'files': [{'file_index': f['file_index'], 'path': f['path'],
+                       'type': change_type(f), 'binary': bool(f.get('binary'))} for f in files]}
+
+
 # GROWTH_HELPERS
 ANALYZERS = {
     'file-workload': analyze_file_workload,
     'directory-workload': analyze_directory_workload,
     'extension-workload': analyze_extension_workload,
+    'change-types': analyze_change_types,
 }
 
 # HELPERS

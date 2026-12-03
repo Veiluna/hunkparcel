@@ -74,3 +74,11 @@ class GrowthAcceptance(unittest.TestCase):
         self.diff.write_text('--- .gitignore\n+++ .gitignore\n@@ -1 +1 @@\n-a\n+b\n', encoding='utf-8')
         rows = json.loads(self.cli(self.diff, '--analyze', 'extension-workload').stdout)['analyses']['extension-workload']['groups']
         self.assertEqual(rows[0]['group'], '(none)')
+
+    def test_change_types(self):
+        analysis = self.demo('change-types')['analyses']['change-types']
+        self.assertEqual(analysis['counts'], {'modify': 2, 'delete': 1, 'binary': 1, 'mode': 1, 'add': 1})
+        self.assertEqual(sum(analysis['counts'].values()), analysis['denominator'])
+        self.diff.write_text('diff --git a/old b/new\nsimilarity index 100%\nrename from old\nrename to new\n', encoding='utf-8')
+        result = json.loads(self.cli(self.diff, '--analyze', 'change-types').stdout)
+        self.assertEqual(result['analyses']['change-types']['counts'], {'rename': 1})
