@@ -1,12 +1,12 @@
-# HunkParcel v1.15.0
+# HunkParcel v1.16.0
 
-[下载单文件 / Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.15.0/hunkparcel.py)
+[下载单文件 / Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.16.0/hunkparcel.py)
 
 Python 3.10+，仅标准库，离线运行。将单个文件放入空目录即可运行内置合成示例。
 Python 3.10+, standard library only, offline. Place just the downloaded file in an empty directory:
 
 ```sh
-python hunkparcel.py --demo --analyze change-types
+python hunkparcel.py --demo --analyze hunk-sizes
 ```
 
 **实际核对的合成结果 / Verified synthetic result:** 6 file occurrences, 4 text hunks,
@@ -14,54 +14,15 @@ python hunkparcel.py --demo --analyze change-types
 
 ## 本版分析 / Analysis added in this release
 
-`--analyze change-types` 的实际合成结果 / Actual synthetic result:
+`--analyze hunk-sizes` 的实际合成结果 / Actual synthetic result:
 
 ```json
 {
-  "counts": {
-    "modify": 2,
-    "delete": 1,
-    "binary": 1,
-    "mode": 1,
-    "add": 1
-  },
-  "denominator": 6,
-  "files": [
+  "unit": "added-plus-deleted-lines",
+  "buckets": [
     {
-      "file_index": 1,
-      "path": "src/app.py",
-      "type": "modify",
-      "binary": false
-    },
-    {
-      "file_index": 2,
-      "path": "src/helper.py",
-      "type": "modify",
-      "binary": false
-    },
-    {
-      "file_index": 3,
-      "path": "docs/old.md",
-      "type": "delete",
-      "binary": false
-    },
-    {
-      "file_index": 4,
-      "path": "assets/icon.bin",
-      "type": "binary",
-      "binary": true
-    },
-    {
-      "file_index": 5,
-      "path": "scripts/run",
-      "type": "mode",
-      "binary": false
-    },
-    {
-      "file_index": 6,
-      "path": "empty.txt",
-      "type": "add",
-      "binary": false
+      "changed": 2,
+      "hunks": 4
     }
   ]
 }
@@ -71,8 +32,8 @@ python hunkparcel.py --demo --analyze change-types
 
 ```sh
 git diff --no-ext-diff --no-color --no-textconv > change.diff
-python hunkparcel.py change.diff --analyze file-workload --analyze change-types
-python hunkparcel.py change.diff --include 'src/*' --analyze change-types
+python hunkparcel.py change.diff --analyze file-workload --analyze hunk-sizes
+python hunkparcel.py change.diff --include 'src/*' --analyze hunk-sizes
 python hunkparcel.py change.diff --select src/app.py:1 --hunks
 python hunkparcel.py change.diff --coverage-template > review.json
 ```
@@ -110,11 +71,13 @@ coverage or export operations fail explicitly. Old entry points remain available
 
 ## 已有分析 / Available analyses
 
-`file-workload`, `directory-workload`, `extension-workload`, `change-types`
+`file-workload`, `directory-workload`, `extension-workload`, `change-types`, `hunk-sizes`
 
 目录按直接父目录聚合，根目录记为 `.`。 / Directory grouping uses the immediate parent (`.` for root files).
 
 扩展名保留大小写，`.gitignore` 无扩展名。 / Extensions are case-sensitive; `.gitignore` has none.
+
+Hunk 大小为新增加删除行数。 / Hunk size means added plus deleted lines.
 
 <details>
 <summary>旧入口参考 / Legacy CLI reference</summary>
@@ -136,7 +99,7 @@ src/a.py  +2  -2
 docs/a.md +1  -1
 ```
 
-(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.15.0/hunkparcel.py)
+(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.16.0/hunkparcel.py)
 and run it directly.
 You can also create your input with `git diff --no-ext-diff --no-color > change.diff`.
 Check that the file is UTF-8; Windows PowerShell 5 redirection can emit UTF-16.

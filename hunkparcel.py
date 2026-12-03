@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "1.15.0"
+__version__ = "1.16.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -772,12 +772,38 @@ def analyze_change_types(files, args):
                        'type': change_type(f), 'binary': bool(f.get('binary'))} for f in files]}
 
 
+
+def hunk_rows(files):
+    rows = []
+    for entry in files:
+        for hunk in entry['hunks']:
+            added = sum(line.startswith('+') for line in hunk['lines'])
+            deleted = sum(line.startswith('-') for line in hunk['lines'])
+            context = sum(line.startswith(' ') for line in hunk['lines'])
+            rows.append({'id': hunk['id'], 'file_index': entry['file_index'],
+                         'path': entry['path'], 'hunk_index': hunk['index'],
+                         'added': added, 'deleted': deleted, 'changed': added + deleted,
+                         'context': context, 'old_range': hunk['old_range'],
+                         'new_range': hunk['new_range']})
+    return rows
+
+
+def analyze_hunk_sizes(files, args):
+    counts = {}
+    for row in hunk_rows(files):
+        size = row['changed']
+        counts[size] = counts.get(size, 0) + 1
+    return {'unit': 'added-plus-deleted-lines',
+            'buckets': [{'changed': size, 'hunks': counts[size]} for size in sorted(counts)]}
+
+
 # GROWTH_HELPERS
 ANALYZERS = {
     'file-workload': analyze_file_workload,
     'directory-workload': analyze_directory_workload,
     'extension-workload': analyze_extension_workload,
     'change-types': analyze_change_types,
+    'hunk-sizes': analyze_hunk_sizes,
 }
 
 # HELPERS

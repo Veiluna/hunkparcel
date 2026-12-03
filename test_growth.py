@@ -82,3 +82,8 @@ class GrowthAcceptance(unittest.TestCase):
         self.diff.write_text('diff --git a/old b/new\nsimilarity index 100%\nrename from old\nrename to new\n', encoding='utf-8')
         result = json.loads(self.cli(self.diff, '--analyze', 'change-types').stdout)
         self.assertEqual(result['analyses']['change-types']['counts'], {'rename': 1})
+
+    def test_hunk_sizes(self):
+        self.assertEqual(self.demo('hunk-sizes')['analyses']['hunk-sizes']['buckets'], [{'changed': 2, 'hunks': 4}])
+        empty = json.loads(self.cli('--demo', '--analyze', 'hunk-sizes', '--include', 'missing').stdout)
+        self.assertEqual(empty['analyses']['hunk-sizes']['buckets'], [])
