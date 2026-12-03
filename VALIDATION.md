@@ -1,7 +1,7 @@
-# Validation v2.5.0
+# Validation v2.6.0
 
 - New acceptance test failed before implementation; red transcript is retained in private receipts.
-- Python 3.14 and 3.10.22 each passed 71 cumulative tests with no skips.
+- Python 3.14 and 3.10.22 each passed 72 cumulative tests with no skips.
 - Ruff E4/E7/E9/F passed. Source parsed with Python 3.10 grammar.
 - Only hunkparcel.py was copied to a clean temporary directory; this release's README demo ran identically on both runtimes.
 - README embeds the full actual synthetic output. No source values or credentials are read from a repository.

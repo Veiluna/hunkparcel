@@ -79,3 +79,6 @@ class MajorAcceptance(unittest.TestCase):
         with self.assertRaises(hp.DiffError):
             self.groups([{'name':'x','min_changed':4,'max_changed':2}])
 
+    def test_policy_min_hunks(self):
+        self.assertEqual(self.groups([{'name':'x','min_hunks':2}])['groups'][0]['file_occurrence_ids'], [1])
+

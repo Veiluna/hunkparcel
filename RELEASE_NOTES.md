@@ -1,5 +1,5 @@
-# v2.5.0
+# v2.6.0
 
-已知改动行数上限。 / Maximum known changed lines.
+每个文件 occurrence 的 hunk 数下限。 / Minimum hunk count per file occurrence.
 
 Cumulative CLI; no human review inference. Standard library only.
