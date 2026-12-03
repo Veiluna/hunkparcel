@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "1.16.0"
+__version__ = "1.17.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -797,6 +797,16 @@ def analyze_hunk_sizes(files, args):
             'buckets': [{'changed': size, 'hunks': counts[size]} for size in sorted(counts)]}
 
 
+
+def analyze_hunk_bias(files, args):
+    rows = hunk_rows(files)
+    for row in rows:
+        row['bias'] = ('balanced' if row['added'] == row['deleted'] else
+                       'addition-heavy' if row['added'] > row['deleted'] else 'deletion-heavy')
+        row['addition_share'] = row['added'] / row['changed']
+    return {'hunks': rows, 'denominator': 'added-plus-deleted-lines'}
+
+
 # GROWTH_HELPERS
 ANALYZERS = {
     'file-workload': analyze_file_workload,
@@ -804,6 +814,7 @@ ANALYZERS = {
     'extension-workload': analyze_extension_workload,
     'change-types': analyze_change_types,
     'hunk-sizes': analyze_hunk_sizes,
+    'hunk-bias': analyze_hunk_bias,
 }
 
 # HELPERS

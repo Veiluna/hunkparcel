@@ -87,3 +87,8 @@ class GrowthAcceptance(unittest.TestCase):
         self.assertEqual(self.demo('hunk-sizes')['analyses']['hunk-sizes']['buckets'], [{'changed': 2, 'hunks': 4}])
         empty = json.loads(self.cli('--demo', '--analyze', 'hunk-sizes', '--include', 'missing').stdout)
         self.assertEqual(empty['analyses']['hunk-sizes']['buckets'], [])
+
+    def test_hunk_bias(self):
+        rows = self.demo('hunk-bias')['analyses']['hunk-bias']['hunks']
+        self.assertEqual([r['bias'] for r in rows], ['balanced', 'addition-heavy', 'balanced', 'deletion-heavy'])
+        self.assertEqual([r['addition_share'] for r in rows], [0.5, 1, 0.5, 0])
