@@ -1,3 +1,124 @@
+# HunkParcel v1.12.0
+
+[下载单文件 / Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.12.0/hunkparcel.py)
+
+Python 3.10+，仅标准库，离线运行。将单个文件放入空目录即可运行内置合成示例。
+Python 3.10+, standard library only, offline. Place just the downloaded file in an empty directory:
+
+```sh
+python hunkparcel.py --demo --analyze file-workload
+```
+
+**实际核对的合成结果 / Verified synthetic result:** 6 file occurrences, 4 text hunks,
+4 known added lines, 4 known deleted lines, 1 binary file with unknown line counts.
+
+## 本版分析 / Analysis added in this release
+
+`--analyze file-workload` 的实际合成结果 / Actual synthetic result:
+
+```json
+{
+  "files": [
+    {
+      "file_index": 1,
+      "path": "src/app.py",
+      "added": 3,
+      "deleted": 1,
+      "changed": 4,
+      "hunks": 2
+    },
+    {
+      "file_index": 2,
+      "path": "src/helper.py",
+      "added": 1,
+      "deleted": 1,
+      "changed": 2,
+      "hunks": 1
+    },
+    {
+      "file_index": 3,
+      "path": "docs/old.md",
+      "added": 0,
+      "deleted": 2,
+      "changed": 2,
+      "hunks": 1
+    },
+    {
+      "file_index": 4,
+      "path": "assets/icon.bin",
+      "added": null,
+      "deleted": null,
+      "changed": null,
+      "hunks": 0
+    },
+    {
+      "file_index": 5,
+      "path": "scripts/run",
+      "added": 0,
+      "deleted": 0,
+      "changed": 0,
+      "hunks": 0
+    },
+    {
+      "file_index": 6,
+      "path": "empty.txt",
+      "added": 0,
+      "deleted": 0,
+      "changed": 0,
+      "hunks": 0
+    }
+  ]
+}
+```
+
+## Git 审阅流程 / Git review workflow
+
+```sh
+git diff --no-ext-diff --no-color --no-textconv > change.diff
+python hunkparcel.py change.diff --analyze file-workload --analyze file-workload
+python hunkparcel.py change.diff --include 'src/*' --analyze file-workload
+python hunkparcel.py change.diff --select src/app.py:1 --hunks
+python hunkparcel.py change.diff --coverage-template > review.json
+```
+
+分析仅提供审阅线索；人工查看真实补丁后，才能在完整 source ledger 的 `reviewed` 中记录 occurrence ID。
+Analysis supplies review leads. Inspect the actual patch, record human review explicitly in the full-source
+ledger, then use `--coverage review.json`. Fingerprints, exports and generated summaries do not attest review.
+
+## 范围与来源 / Scope and provenance
+
+分析 JSON 的 `scope` 同时记录范围与实际 file/hunk occurrence IDs。
+没有传任何筛选参数时为 `full-source`；只要传了 include/exclude/select/locate/fingerprints，
+就为 `filtered-selected`，即使命中了全部源内容。不会在 JSON 保留筛选词或指纹文件路径。
+Analysis JSON records scope and actual file/hunk occurrence IDs. No selector means `full-source`;
+any supplied selector means `filtered-selected`, even when it matches the entire source.
+Equal-size hunk selections remain distinguishable by occurrence IDs. Raw selector text is omitted.
+Selectors use source occurrence identities; repeated paths remain distinct and ambiguous `--select` fails.
+
+只有分析 JSON 总是带 `input_kind`：`synthetic-demo` 或 `user-diff`。
+真实 diff 的旧入口保持原有输出格式，不自动添加来源字段。
+`--demo --json`、`--demo --coverage-template`、`--demo --coverage FILE` 的 JSON 和 `--demo --output DIR`
+的 manifest 额外标记 `input_kind: synthetic-demo`。普通 demo 文本/Markdown 没有机器来源字段，始终是合成内容。
+Analysis JSON always includes `input_kind`; ordinary user-diff legacy output retains its existing schema.
+Demo legacy JSON, coverage JSON and export manifests carry an additive synthetic marker.
+Demo plain text and Markdown remain synthetic even though their legacy format has no provenance field.
+`--verify` checks bytes and metadata and does not certify provenance or human review.
+
+`source_sha256` 是完整 UTF-8 输入将 CRLF 规范化为 LF 后的 SHA256，筛选不改变它。
+The source hash covers the full UTF-8 input with CRLF normalized to LF; selection does not change it.
+二进制行数保持 `null`，汇总只加已知行数；未知二进制文件单独计数。
+Binary counts remain `null`; totals sum known lines and count unknown binary files separately.
+Empty selections produce empty rows; empty or malformed diffs fail explicitly.
+Repeat `--analyze` to combine modes. Analysis combines with selectors; incompatible legacy rendering,
+coverage or export operations fail explicitly. Old entry points remain available.
+
+## 已有分析 / Available analyses
+
+`file-workload`
+
+<details>
+<summary>旧入口参考 / Legacy CLI reference</summary>
+
 # hunkparcel 1.11.0
 
 Turn an existing unified diff into an offline review checklist. One file, no install,
@@ -15,7 +136,7 @@ src/a.py  +2  -2
 docs/a.md +1  -1
 ```
 
-(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.11.0/hunkparcel.py)
+(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.12.0/hunkparcel.py)
 and run it directly.
 You can also create your input with `git diff --no-ext-diff --no-color > change.diff`.
 Check that the file is UTF-8; Windows PowerShell 5 redirection can emit UTF-16.
@@ -191,3 +312,5 @@ python hunkparcel.py example.diff --coverage review.json
 Review the source diff, then deliberately add only reviewed text-hunk occurrence IDs to `reviewed`. The untouched template passes directly to `--coverage`, which exits 1 when text hunks remain unreviewed, 0 when all are listed, and 2 for invalid ledgers or mismatched sources. No hunk is pre-marked reviewed. Metadata-only files are disclosed but do not count toward text-hunk completeness; an all-metadata diff has zero text hunks and can therefore report complete without a human-review claim.
 
 Template generation always covers the complete source and rejects include/exclude, selection, locate, fingerprint, context, budget, group, Markdown, hunk-view, export-directory, verify and coverage modes. `--json` is redundant but accepted. Reading the diff from `-` is supported. Redirect using UTF-8; Windows PowerShell 5 redirection can write UTF-16. For UTF-8 without shell-dependent redirection, use Python's `subprocess.run(..., stdout=...)` with a file opened in binary mode.
+
+</details>

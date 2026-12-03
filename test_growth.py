@@ -1,0 +1,59 @@
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+CLI = Path(__file__).resolve().parent / 'hunkparcel.py'
+
+
+class GrowthAcceptance(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.diff = self.root / 'input.diff'
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def cli(self, *args, ok=0):
+        result = subprocess.run([sys.executable, str(CLI), *map(str, args)],
+                                cwd=self.root, capture_output=True, encoding='utf-8')
+        self.assertEqual(result.returncode, ok, result.stderr + result.stdout)
+        return result
+
+    def demo(self, *modes):
+        args = ['--demo']
+        for mode in modes:
+            args.extend(['--analyze', mode])
+        return json.loads(self.cli(*args).stdout)
+
+
+    def test_file_workload(self):
+        report = self.demo('file-workload')
+        rows = report['analyses']['file-workload']['files']
+        self.assertEqual((report['file_occurrences'], report['text_hunks']), (6, 4))
+        self.assertEqual((report['known_added'], report['known_deleted']), (4, 4))
+        self.assertEqual(rows[0]['changed'], 4)
+        self.assertIsNone(rows[3]['added'])
+        self.assertIsNone(rows[3]['changed'])
+        self.assertEqual(rows[4]['changed'], 0)
+        self.assertEqual(report['input_kind'], 'synthetic-demo')
+        self.assertEqual(report['human_review'], 'not_recorded')
+        self.assertTrue(report['next_steps'])
+        self.cli('--demo', 'other.diff', ok=2)
+        self.cli('--demo', '--analyze', 'file-workload', '--markdown', ok=2)
+        self.cli('--demo', '--verify', self.root, ok=2)
+        self.cli('--demo', '--analyze', 'file-workload', '--coverage-template', ok=2)
+        empty = self.cli('--demo', '--analyze', 'file-workload', '--include', 'absent/*')
+        self.assertEqual(json.loads(empty.stdout)['file_occurrences'], 0)
+        self.assertEqual(self.demo()['analyses'], report['analyses'])
+        self.assertIn('src/app.py', self.cli('--demo', '--hunks').stdout)
+        self.assertEqual(json.loads(self.cli('--demo', '--json').stdout)['schema'], 1)
+        self.diff.write_text('--- x\n+++ x\n@@ -1 +1 @@\n-a\n+b\n' * 2, encoding='utf-8')
+        repeated = json.loads(self.cli(self.diff, '--analyze', 'file-workload').stdout)
+        self.assertEqual([r['file_index'] for r in repeated['analyses']['file-workload']['files']], [1, 2])
+        self.assertEqual(repeated['input_kind'], 'user-diff')
+        self.diff.write_text('', encoding='utf-8')
+        self.cli(self.diff, '--analyze', 'file-workload', ok=2)

@@ -1,5 +1,6 @@
-# hunkparcel 1.11.0
+# v1.12.0
 
-Added --coverage-template: stdout JSON containing a complete source occurrence summary and an empty reviewed array. The template directly feeds --coverage; partial and full review remain deliberate edits to reviewed. Source identity, text occurrence IDs and metadata-only scope reuse existing coverage semantics. Filtering and rendering modes are rejected so the template cannot silently narrow review scope.
-
-Python 3.10+, standard library only, MIT licensed. The release attachment is the matching hunkparcel.py. Independent diff review required before publication.
+- 文件增删行工作量 / Per-file changed-line workload via `--analyze file-workload`.
+- Cumulative analyses remain available; the downloaded single script includes a synthetic `--demo`.
+- Unknown binary counts and occurrence identity are preserved.
+- Analysis records full/filtered scope and actual source occurrence IDs; demo legacy JSON and export manifests identify synthetic input.

@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "1.11.0"
+__version__ = "1.12.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -478,11 +478,13 @@ def source_hash(text):
 def json_index(files, parcels, text):
     return {'schema': 1, 'version': __version__, 'source_sha256': source_hash(text),
             'files': files, 'parcels': parcels}
-def export_parcels(directory, parcels, text):
+def export_parcels(directory, parcels, text, input_kind=None):
     # Exclusive mkdir protects all existing files, including empty directories.
     directory.mkdir(exist_ok=False)
     manifest = {'schema': 1, 'version': __version__, 'source_sha256': source_hash(text),
                 'parcels': []}
+    if input_kind is not None:
+        manifest['input_kind'] = input_kind
     for parcel in parcels:
         name = 'parcel-{:04d}.md'.format(parcel['number'])
         data = parcel['content'].encode('utf-8')
@@ -667,6 +669,60 @@ def strict_json(text):
 
     return json.loads(text, object_pairs_hook=unique_object, parse_constant=invalid_constant)
 
+
+# Built-in example is synthetic; it does not claim any real repository result.
+DEMO_DIFF = 'diff --git a/src/app.py b/src/app.py\n--- a/src/app.py\n+++ b/src/app.py\n@@ -1,2 +1,2 @@\n-old_synthetic\n+new_synthetic\n context_synthetic\n@@ -9,0 +10,2 @@\n+extra_synthetic\n+more_synthetic\ndiff --git a/src/helper.py b/src/helper.py\n--- a/src/helper.py\n+++ b/src/helper.py\n@@ -1,2 +1,2 @@\n-old_synthetic\n+new_synthetic\n context_synthetic\ndiff --git a/docs/old.md b/docs/old.md\n--- a/docs/old.md\n+++ /dev/null\n@@ -1,2 +0,0 @@\n-removed_synthetic\n-again_synthetic\ndiff --git a/assets/icon.bin b/assets/icon.bin\nBinary files a/assets/icon.bin and b/assets/icon.bin differ\ndiff --git a/scripts/run b/scripts/run\nold mode 100644\nnew mode 100755\ndiff --git a/empty.txt b/empty.txt\nnew file mode 100644\n'
+
+
+def workload_rows(files):
+    """Keep source occurrence identity; binary counts remain unknown."""
+    return [{'file_index': f['file_index'], 'path': f['path'],
+             'added': None if f.get('binary') else f['added'],
+             'deleted': None if f.get('binary') else f['deleted'],
+             'changed': None if f.get('binary') else f['added'] + f['deleted'],
+             'hunks': len(f['hunks'])} for f in files]
+
+
+def analyze_file_workload(files, args):
+    return {'files': workload_rows(files)}
+
+
+
+def analysis_scope(files, args):
+    filtered = bool(args.include or args.exclude or args.select or args.locate or args.fingerprints)
+    return {'kind': 'filtered-selected' if filtered else 'full-source',
+            'file_occurrence_ids': [entry['file_index'] for entry in files],
+            'hunk_occurrence_ids': [hunk['id'] for entry in files for hunk in entry['hunks']]}
+
+
+def analysis_report(files, args, text):
+    rows = workload_rows(files)
+    modes = list(dict.fromkeys(args.analyze or ['file-workload']))
+    report = {'schema': 1, 'version': __version__,
+              'input_kind': 'synthetic-demo' if args.demo else 'user-diff',
+              'source_sha256': source_hash(text),
+              'scope': analysis_scope(files, args),
+              'source_sha256_basis': 'UTF-8-input-with-CRLF-normalized-to-LF',
+              'file_occurrences': len(files),
+              'text_hunks': sum(len(f['hunks']) for f in files),
+              'known_added': sum(r['added'] for r in rows if r['added'] is not None),
+              'known_deleted': sum(r['deleted'] for r in rows if r['deleted'] is not None),
+              'unknown_binary_files': sum(r['changed'] is None for r in rows),
+              'human_review': 'not_recorded',
+              'analyses': {mode: ANALYZERS[mode](files, args) for mode in modes},
+              'next_steps': ['git diff --no-ext-diff --no-color --no-textconv > change.diff',
+                             'python hunkparcel.py change.diff --analyze file-workload',
+                             'python hunkparcel.py change.diff --coverage-template > review.json'],
+              'note': 'Analysis is not human review. Binary changed-line counts are unknown.'}
+    return report
+
+
+
+# GROWTH_HELPERS
+ANALYZERS = {
+    'file-workload': analyze_file_workload,
+}
+
 # HELPERS
 
 
@@ -689,9 +745,19 @@ def main(argv=None):
     parser.add_argument('--verify', type=Path, metavar='DIR', help='verify exported manifest and parcel hashes without a diff')
     parser.add_argument('--coverage', type=Path, metavar='FILE', help='report unreviewed text hunk occurrences; exit 1 if incomplete')
     parser.add_argument('--coverage-template', action='store_true', help='emit a full-source coverage ledger template as JSON to stdout; reviewed is empty')
+    parser.add_argument('--demo', action='store_true', help='use the built-in synthetic patch; no files required')
+    parser.add_argument('--analyze', action='append', choices=sorted(ANALYZERS), default=[], help='JSON analysis mode; repeat to combine')
     # ARGUMENTS
     args = parser.parse_args(argv)
     try:
+        if args.demo and args.diff is not None:
+            raise DiffError('--demo and a diff path are mutually exclusive')
+        if args.analyze and any((args.verify, args.coverage, args.coverage_template, args.output, args.json, args.markdown,
+                                     args.hunks, args.budget is not None, args.group_depth is not None, args.context is not None)):
+            raise DiffError('--analyze combines with selectors, not legacy coverage/export/rendering operations')
+        if args.verify and args.demo:
+            raise DiffError('--verify is a standalone operation')
+        # ANALYSIS_VALIDATION
         if args.verify:
             if args.coverage or args.coverage_template or args.diff is not None or any((args.include, args.exclude, args.select, args.locate,
                     args.fingerprints, args.output, args.json, args.markdown, args.hunks,
@@ -699,17 +765,20 @@ def main(argv=None):
                 raise DiffError('--verify is a standalone operation')
             sys.stdout.write(json.dumps(verify_export(args.verify), indent=2) + '\n')
             return 0
-        if args.diff is None:
+        if args.diff is None and not args.demo:
             raise DiffError('diff file or --verify is required')
         # PRE_READ
-        text = (sys.stdin.buffer.read() if args.diff == '-' else Path(args.diff).read_bytes()).decode('utf-8')
+        text = DEMO_DIFF if args.demo else (sys.stdin.buffer.read() if args.diff == '-' else Path(args.diff).read_bytes()).decode('utf-8')
         files = parse_diff(text)
         if args.coverage_template:
             if args.coverage or any((args.include, args.exclude, args.select, args.locate, args.fingerprints,
                     args.output, args.markdown, args.hunks, args.budget is not None,
                     args.group_depth is not None, args.context is not None)):
                 raise DiffError('--coverage-template cannot be combined with coverage, selectors or rendering options')
-            sys.stdout.write(json.dumps(coverage_template(files, text), ensure_ascii=False, indent=2) + '\n')
+            template = coverage_template(files, text)
+            if args.demo:
+                template['input_kind'] = 'synthetic-demo'
+            sys.stdout.write(json.dumps(template, ensure_ascii=False, indent=2) + '\n')
             return 0
         if args.coverage:
             if any((args.include, args.exclude, args.select, args.locate, args.fingerprints,
@@ -717,6 +786,8 @@ def main(argv=None):
                     args.group_depth is not None, args.context is not None)):
                 raise DiffError('--coverage cannot be combined with selectors or rendering options')
             report = coverage_report(files, text, args.coverage)
+            if args.demo:
+                report['input_kind'] = 'synthetic-demo'
             sys.stdout.write(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
             return 0 if report['complete'] else 1
         # BEFORE_SELECTION
@@ -729,6 +800,13 @@ def main(argv=None):
             args.hunks = True
         if args.fingerprints:
             args.hunks = True
+        if args.analyze or (args.demo and not any((args.hunks, args.json, args.markdown, args.output, args.select,
+                                                   args.locate, args.fingerprints, args.budget is not None,
+                                                   args.group_depth is not None, args.context is not None))):
+            report = analysis_report(files, args, text)
+            sys.stdout.write(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
+            # ANALYSIS_EXIT
+            return 0
         # AFTER_SELECTION
         output = render_stats(files, args)
         if args.select:
@@ -740,11 +818,15 @@ def main(argv=None):
         if args.budget is not None:
             output = '\n'.join(p['content'] for p in make_parcels(files, args))
         if args.json:
-            output = json.dumps(json_index(files, make_parcels(files, args), text), ensure_ascii=False, indent=2) + '\n'
+            index = json_index(files, make_parcels(files, args), text)
+            if args.demo:
+                index['input_kind'] = 'synthetic-demo'
+            output = json.dumps(index, ensure_ascii=False, indent=2) + '\n'
         if args.markdown and not args.json:
             output = '\n'.join(p['content'] for p in make_parcels(files, args))
         if args.output:
-            manifest = export_parcels(args.output, make_parcels(files, args), text)
+            manifest = export_parcels(args.output, make_parcels(files, args), text,
+                                      input_kind='synthetic-demo' if args.demo else None)
             output = json.dumps(manifest, ensure_ascii=False, indent=2) + '\n'
         # OUTPUT
         sys.stdout.write(output)

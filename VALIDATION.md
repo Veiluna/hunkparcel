@@ -1,9 +1,10 @@
-# Validation 1.11.0
+# Validation v1.12.0
 
-- Actual Python 3.10.22: all 39 cumulative tests passed, no skips. Two new behavior tests failed before implementation.
-- New tests exercise a complete, unfiltered source summary, empty reviewed array, every occurrence and range, original metadata, unchanged fingerprints with distinct occurrence IDs, stdin, incompatible flags, metadata-only scope, direct coverage consumption, partial/full coverage and wrong-source rejection.
-- Minimum-runtime end-to-end run on the bundled example: empty review exit 1 (0/3); partial exit 1 (2/3); full exit 0 (3/3); wrong source hash exit 2. Version reports hunkparcel 1.11.0. Python AST and added-line whitespace checks passed.
-- No dependencies were added; MIT license retained unchanged. Template export creates no files itself and does not assert human review.
-- Independent fresh-session diff review is required before publication.
-
-Workspace evidence: .portfolio-qa/v1.11/hunkparcel-red.txt, hunkparcel-python310.txt, cli-e2e.json, hunkparcel-template.json and coverage ledger/report examples.
+- Python 3.10.22: 43 cumulative behavior tests passed, no skips.
+- Python 3.14: 43 cumulative behavior tests passed, no skips.
+- Ruff E4/E7/E9/F checks passed for hunkparcel.py and all test modules; source parsed with Python 3.10 grammar.
+- A standalone copy of only hunkparcel.py ran `--demo --analyze file-workload` in an empty directory on both runtimes.
+- The README JSON was copied from the actual synthetic demonstration output.
+- Regressions cover full/filtered scope, selected occurrence identities, synthetic provenance, legacy user-diff format and normalized source hashing.
+- Run the included checks: `python -m unittest -q` and `ruff check --select E4,E7,E9,F hunkparcel.py test_*.py`.
+- Analysis is not human review; byte verification is not provenance certification.
