@@ -92,3 +92,13 @@ class GrowthAcceptance(unittest.TestCase):
         rows = self.demo('hunk-bias')['analyses']['hunk-bias']['hunks']
         self.assertEqual([r['bias'] for r in rows], ['balanced', 'addition-heavy', 'balanced', 'deletion-heavy'])
         self.assertEqual([r['addition_share'] for r in rows], [0.5, 1, 0.5, 0])
+
+    def test_context_share(self):
+        result = self.demo('context-share')['analyses']['context-share']
+        self.assertEqual((result['context_lines'], result['body_lines']), (2, 10))
+        self.assertEqual(result['context_share'], 0.2)
+        empty = json.loads(self.cli('--demo', '--analyze', 'context-share', '--include', 'assets/*').stdout)
+        self.assertIsNone(empty['analyses']['context-share']['context_share'])
+        self.diff.write_text('--- x\n+++ x\n@@ -1 +1 @@\n-a\n\\ No newline at end of file\n+b\n\\ No newline at end of file\n', encoding='utf-8')
+        result = json.loads(self.cli(self.diff, '--analyze', 'context-share').stdout)['analyses']['context-share']
+        self.assertEqual(result['body_lines'], 2)

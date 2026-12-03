@@ -1,12 +1,12 @@
-# HunkParcel v1.17.0
+# HunkParcel v1.18.0
 
-[下载单文件 / Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.17.0/hunkparcel.py)
+[下载单文件 / Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.18.0/hunkparcel.py)
 
 Python 3.10+，仅标准库，离线运行。将单个文件放入空目录即可运行内置合成示例。
 Python 3.10+, standard library only, offline. Place just the downloaded file in an empty directory:
 
 ```sh
-python hunkparcel.py --demo --analyze hunk-bias
+python hunkparcel.py --demo --analyze context-share
 ```
 
 **实际核对的合成结果 / Verified synthetic result:** 6 file occurrences, 4 text hunks,
@@ -14,7 +14,7 @@ python hunkparcel.py --demo --analyze hunk-bias
 
 ## 本版分析 / Analysis added in this release
 
-`--analyze hunk-bias` 的实际合成结果 / Actual synthetic result:
+`--analyze context-share` 的实际合成结果 / Actual synthetic result:
 
 ```json
 {
@@ -36,8 +36,8 @@ python hunkparcel.py --demo --analyze hunk-bias
         1,
         2
       ],
-      "bias": "balanced",
-      "addition_share": 0.5
+      "body_lines": 3,
+      "context_share": 0.3333333333333333
     },
     {
       "id": "1:2",
@@ -56,8 +56,8 @@ python hunkparcel.py --demo --analyze hunk-bias
         10,
         2
       ],
-      "bias": "addition-heavy",
-      "addition_share": 1.0
+      "body_lines": 2,
+      "context_share": 0.0
     },
     {
       "id": "2:1",
@@ -76,8 +76,8 @@ python hunkparcel.py --demo --analyze hunk-bias
         1,
         2
       ],
-      "bias": "balanced",
-      "addition_share": 0.5
+      "body_lines": 3,
+      "context_share": 0.3333333333333333
     },
     {
       "id": "3:1",
@@ -96,11 +96,17 @@ python hunkparcel.py --demo --analyze hunk-bias
         0,
         0
       ],
-      "bias": "deletion-heavy",
-      "addition_share": 0.0
+      "body_lines": 2,
+      "context_share": 0.0
     }
   ],
-  "denominator": "added-plus-deleted-lines"
+  "context_lines": 2,
+  "body_lines": 10,
+  "context_share": 0.2,
+  "excludes": [
+    "headers",
+    "no-newline-markers"
+  ]
 }
 ```
 
@@ -108,8 +114,8 @@ python hunkparcel.py --demo --analyze hunk-bias
 
 ```sh
 git diff --no-ext-diff --no-color --no-textconv > change.diff
-python hunkparcel.py change.diff --analyze file-workload --analyze hunk-bias
-python hunkparcel.py change.diff --include 'src/*' --analyze hunk-bias
+python hunkparcel.py change.diff --analyze file-workload --analyze context-share
+python hunkparcel.py change.diff --include 'src/*' --analyze context-share
 python hunkparcel.py change.diff --select src/app.py:1 --hunks
 python hunkparcel.py change.diff --coverage-template > review.json
 ```
@@ -147,13 +153,15 @@ coverage or export operations fail explicitly. Old entry points remain available
 
 ## 已有分析 / Available analyses
 
-`file-workload`, `directory-workload`, `extension-workload`, `change-types`, `hunk-sizes`, `hunk-bias`
+`file-workload`, `directory-workload`, `extension-workload`, `change-types`, `hunk-sizes`, `hunk-bias`, `context-share`
 
 目录按直接父目录聚合，根目录记为 `.`。 / Directory grouping uses the immediate parent (`.` for root files).
 
 扩展名保留大小写，`.gitignore` 无扩展名。 / Extensions are case-sensitive; `.gitignore` has none.
 
 Hunk 大小为新增加删除行数。 / Hunk size means added plus deleted lines.
+
+上下文占比分母只包含正文行，不含标题和 no-newline markers；零分母返回 `null`。 / Context share excludes headers and no-newline markers; zero denominator gives `null`.
 
 <details>
 <summary>旧入口参考 / Legacy CLI reference</summary>
@@ -175,7 +183,7 @@ src/a.py  +2  -2
 docs/a.md +1  -1
 ```
 
-(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.17.0/hunkparcel.py)
+(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.18.0/hunkparcel.py)
 and run it directly.
 You can also create your input with `git diff --no-ext-diff --no-color > change.diff`.
 Check that the file is UTF-8; Windows PowerShell 5 redirection can emit UTF-16.

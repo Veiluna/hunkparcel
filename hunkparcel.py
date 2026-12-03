@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "1.17.0"
+__version__ = "1.18.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -807,6 +807,19 @@ def analyze_hunk_bias(files, args):
     return {'hunks': rows, 'denominator': 'added-plus-deleted-lines'}
 
 
+
+def analyze_context_share(files, args):
+    rows = hunk_rows(files)
+    for row in rows:
+        row['body_lines'] = row['changed'] + row['context']
+        row['context_share'] = row['context'] / row['body_lines']
+    total = sum(row['body_lines'] for row in rows)
+    context = sum(row['context'] for row in rows)
+    return {'hunks': rows, 'context_lines': context, 'body_lines': total,
+            'context_share': context / total if total else None,
+            'excludes': ['headers', 'no-newline-markers']}
+
+
 # GROWTH_HELPERS
 ANALYZERS = {
     'file-workload': analyze_file_workload,
@@ -815,6 +828,7 @@ ANALYZERS = {
     'change-types': analyze_change_types,
     'hunk-sizes': analyze_hunk_sizes,
     'hunk-bias': analyze_hunk_bias,
+    'context-share': analyze_context_share,
 }
 
 # HELPERS
