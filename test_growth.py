@@ -113,3 +113,8 @@ class GrowthAcceptance(unittest.TestCase):
     def test_mixed_hunks(self):
         rows = self.demo('mixed-hunks')['analyses']['mixed-hunks']['hunks']
         self.assertEqual([r['id'] for r in rows], ['1:1', '2:1'])
+
+    def test_addition_hunks(self):
+        rows = self.demo('addition-hunks')['analyses']['addition-hunks']['hunks']
+        self.assertEqual([r['id'] for r in rows], ['1:2'])
+        self.assertEqual(rows[0]['old_range'], [9, 0])

@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "1.20.0"
+__version__ = "1.21.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -832,6 +832,11 @@ def analyze_mixed_hunks(files, args):
     return {'hunks': [row for row in hunk_rows(files) if row['added'] and row['deleted']]}
 
 
+
+def analyze_addition_hunks(files, args):
+    return {'hunks': [row for row in hunk_rows(files) if row['added'] and not row['deleted']]}
+
+
 # GROWTH_HELPERS
 ANALYZERS = {
     'file-workload': analyze_file_workload,
@@ -843,6 +848,7 @@ ANALYZERS = {
     'context-share': analyze_context_share,
     'largest-hunks': analyze_largest_hunks,
     'mixed-hunks': analyze_mixed_hunks,
+    'addition-hunks': analyze_addition_hunks,
 }
 
 # HELPERS
