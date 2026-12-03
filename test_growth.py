@@ -159,3 +159,12 @@ class GrowthAcceptance(unittest.TestCase):
         self.assertEqual([r['file_index'] for r in rows], [4, 5, 6])
         self.assertEqual([r['type'] for r in rows], ['binary', 'mode', 'add'])
         self.assertIsNone(rows[0]['changed'])
+
+    def test_hunk_gaps(self):
+        gaps = self.demo('hunk-gaps')['analyses']['hunk-gaps']['gaps']
+        self.assertEqual(len(gaps), 1)
+        self.assertEqual((gaps[0]['old_gap'], gaps[0]['new_gap']), (7, 7))
+        self.diff.write_text('--- x\n+++ x\n@@ -1,0 +2 @@\n+a\n@@ -1,0 +3 @@\n+b\n', encoding='utf-8')
+        result = json.loads(self.cli(self.diff, '--analyze', 'hunk-gaps').stdout)
+        gap = result['analyses']['hunk-gaps']['gaps'][0]
+        self.assertEqual((gap['old_gap'], gap['new_gap']), (0, 0))

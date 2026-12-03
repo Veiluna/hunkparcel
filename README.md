@@ -1,12 +1,12 @@
-# HunkParcel v1.27.0
+# HunkParcel v1.28.0
 
-[下载单文件 / Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.27.0/hunkparcel.py)
+[下载单文件 / Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.28.0/hunkparcel.py)
 
 Python 3.10+，仅标准库，离线运行。将单个文件放入空目录即可运行内置合成示例。
 Python 3.10+, standard library only, offline. Place just the downloaded file in an empty directory:
 
 ```sh
-python hunkparcel.py --demo --analyze metadata-files
+python hunkparcel.py --demo --analyze hunk-gaps
 ```
 
 **实际核对的合成结果 / Verified synthetic result:** 6 file occurrences, 4 text hunks,
@@ -14,34 +14,21 @@ python hunkparcel.py --demo --analyze metadata-files
 
 ## 本版分析 / Analysis added in this release
 
-`--analyze metadata-files` 的实际合成结果 / Actual synthetic result:
+`--analyze hunk-gaps` 的实际合成结果 / Actual synthetic result:
 
 ```json
 {
-  "files": [
+  "gaps": [
     {
-      "file_index": 4,
-      "path": "assets/icon.bin",
-      "type": "binary",
-      "binary": true,
-      "changed": null
-    },
-    {
-      "file_index": 5,
-      "path": "scripts/run",
-      "type": "mode",
-      "binary": false,
-      "changed": 0
-    },
-    {
-      "file_index": 6,
-      "path": "empty.txt",
-      "type": "add",
-      "binary": false,
-      "changed": 0
+      "file_index": 1,
+      "path": "src/app.py",
+      "previous_id": "1:1",
+      "next_id": "1:2",
+      "old_gap": 7,
+      "new_gap": 7
     }
   ],
-  "note": "Metadata requires separate review; it is not a text hunk."
+  "meaning": "unrepresented-lines-between-hunk-ranges-not-verified-unchanged-content"
 }
 ```
 
@@ -49,8 +36,8 @@ python hunkparcel.py --demo --analyze metadata-files
 
 ```sh
 git diff --no-ext-diff --no-color --no-textconv > change.diff
-python hunkparcel.py change.diff --analyze file-workload --analyze metadata-files
-python hunkparcel.py change.diff --include 'src/*' --analyze metadata-files
+python hunkparcel.py change.diff --analyze file-workload --analyze hunk-gaps
+python hunkparcel.py change.diff --include 'src/*' --analyze hunk-gaps
 python hunkparcel.py change.diff --select src/app.py:1 --hunks
 python hunkparcel.py change.diff --coverage-template > review.json
 ```
@@ -88,7 +75,7 @@ coverage or export operations fail explicitly. Old entry points remain available
 
 ## 已有分析 / Available analyses
 
-`file-workload`, `directory-workload`, `extension-workload`, `change-types`, `hunk-sizes`, `hunk-bias`, `context-share`, `largest-hunks`, `mixed-hunks`, `addition-hunks`, `deletion-hunks`, `large-hunks`, `path-depths`, `changed-lines`, `duplicate-hunks`, `metadata-files`
+`file-workload`, `directory-workload`, `extension-workload`, `change-types`, `hunk-sizes`, `hunk-bias`, `context-share`, `largest-hunks`, `mixed-hunks`, `addition-hunks`, `deletion-hunks`, `large-hunks`, `path-depths`, `changed-lines`, `duplicate-hunks`, `metadata-files`, `hunk-gaps`
 
 目录按直接父目录聚合，根目录记为 `.`。 / Directory grouping uses the immediate parent (`.` for root files).
 
@@ -105,6 +92,8 @@ Hunk 大小为新增加删除行数。 / Hunk size means added plus deleted line
 Rename 的旧侧 `--locate` 仍使用展示的新路径，例如 `--locate new.py:old:1`；改动行索引的 old 记录保留旧侧路径。 / For a rename, use the displayed destination path even for an old-side locator (`new.py:old:1`); changed-line old-side records retain the old path.
 
 Hunk 指纹基于正文（保留 +/-/空格前缀），将 CRLF 规范化为 LF，并以最后一个 LF 结尾后计算 UTF-8 SHA256；不包括 hunk 标题。重复组表示规范化正文相等，不能证明语义等价或人工已审。 / Hunk fingerprints hash the UTF-8 body including prefixes, with CRLF normalized to LF and a final LF; section headers are excluded. Equality does not certify semantics or review.
+
+Hunk 间隙表示相邻范围之间未展示的行数，不能证明未改动内容。 / Gaps count unrepresented lines between hunk ranges; they do not verify unchanged content.
 
 <details>
 <summary>旧入口参考 / Legacy CLI reference</summary>
@@ -126,7 +115,7 @@ src/a.py  +2  -2
 docs/a.md +1  -1
 ```
 
-(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.27.0/hunkparcel.py)
+(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.28.0/hunkparcel.py)
 and run it directly.
 You can also create your input with `git diff --no-ext-diff --no-color > change.diff`.
 Check that the file is UTF-8; Windows PowerShell 5 redirection can emit UTF-16.

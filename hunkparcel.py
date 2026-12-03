@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "1.27.0"
+__version__ = "1.28.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -901,6 +901,21 @@ def analyze_metadata_files(files, args):
             'note': 'Metadata requires separate review; it is not a text hunk.'}
 
 
+
+def analyze_hunk_gaps(files, args):
+    gaps = []
+    for entry in files:
+        for prior, current in zip(entry['hunks'], entry['hunks'][1:]):
+            row = {'file_index': entry['file_index'], 'path': entry['path'],
+                   'previous_id': prior['id'], 'next_id': current['id']}
+            for side in ('old', 'new'):
+                start, count = prior[side + '_range']
+                next_start, next_count = current[side + '_range']
+                row[side + '_gap'] = range_offset(next_start, next_count) - range_offset(start, count) - count
+            gaps.append(row)
+    return {'gaps': gaps, 'meaning': 'unrepresented-lines-between-hunk-ranges-not-verified-unchanged-content'}
+
+
 # GROWTH_HELPERS
 ANALYZERS = {
     'file-workload': analyze_file_workload,
@@ -919,6 +934,7 @@ ANALYZERS = {
     'changed-lines': analyze_changed_lines,
     'duplicate-hunks': analyze_duplicate_hunks,
     'metadata-files': analyze_metadata_files,
+    'hunk-gaps': analyze_hunk_gaps,
 }
 
 # HELPERS
