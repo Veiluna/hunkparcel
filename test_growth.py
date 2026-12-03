@@ -153,3 +153,9 @@ class GrowthAcceptance(unittest.TestCase):
         self.diff.write_text('--- x\n+++ x\n@@ -1 +1 @@\n-a\n+b\n' * 2, encoding='utf-8')
         result = json.loads(self.cli(self.diff, '--analyze', 'duplicate-hunks').stdout)
         self.assertEqual(result['analyses']['duplicate-hunks']['groups'], [])
+
+    def test_metadata_files(self):
+        rows = self.demo('metadata-files')['analyses']['metadata-files']['files']
+        self.assertEqual([r['file_index'] for r in rows], [4, 5, 6])
+        self.assertEqual([r['type'] for r in rows], ['binary', 'mode', 'add'])
+        self.assertIsNone(rows[0]['changed'])

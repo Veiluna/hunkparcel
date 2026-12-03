@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "1.26.0"
+__version__ = "1.27.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -892,6 +892,15 @@ def analyze_duplicate_hunks(files, args):
             'meaning': 'equal-normalized-hunk-body-not-semantic-equivalence-or-reviewed-status'}
 
 
+
+def analyze_metadata_files(files, args):
+    return {'files': [{'file_index': f['file_index'], 'path': f['path'],
+                       'type': change_type(f), 'binary': bool(f.get('binary')),
+                       'changed': None if f.get('binary') else 0}
+                      for f in files if not f['hunks']],
+            'note': 'Metadata requires separate review; it is not a text hunk.'}
+
+
 # GROWTH_HELPERS
 ANALYZERS = {
     'file-workload': analyze_file_workload,
@@ -909,6 +918,7 @@ ANALYZERS = {
     'path-depths': analyze_path_depths,
     'changed-lines': analyze_changed_lines,
     'duplicate-hunks': analyze_duplicate_hunks,
+    'metadata-files': analyze_metadata_files,
 }
 
 # HELPERS

@@ -1,6 +1,6 @@
-# v1.26.0
+# v1.27.0
 
-- 跨文件重复指纹组 / Cross-file duplicate fingerprint groups via `--analyze duplicate-hunks`.
+- 仅有元数据的文件清单 / Metadata-only file occurrences via `--analyze metadata-files`.
 - Cumulative analyses remain available; the downloaded single script includes a synthetic `--demo`.
 - Unknown binary counts and occurrence identity are preserved.
 - Analysis records full/filtered scope and actual source occurrence IDs; demo legacy JSON and export manifests identify synthetic input.

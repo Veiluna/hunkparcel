@@ -1,12 +1,12 @@
-# HunkParcel v1.26.0
+# HunkParcel v1.27.0
 
-[下载单文件 / Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.26.0/hunkparcel.py)
+[下载单文件 / Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.27.0/hunkparcel.py)
 
 Python 3.10+，仅标准库，离线运行。将单个文件放入空目录即可运行内置合成示例。
 Python 3.10+, standard library only, offline. Place just the downloaded file in an empty directory:
 
 ```sh
-python hunkparcel.py --demo --analyze duplicate-hunks
+python hunkparcel.py --demo --analyze metadata-files
 ```
 
 **实际核对的合成结果 / Verified synthetic result:** 6 file occurrences, 4 text hunks,
@@ -14,45 +14,34 @@ python hunkparcel.py --demo --analyze duplicate-hunks
 
 ## 本版分析 / Analysis added in this release
 
-`--analyze duplicate-hunks` 的实际合成结果 / Actual synthetic result:
+`--analyze metadata-files` 的实际合成结果 / Actual synthetic result:
 
 ```json
 {
-  "groups": [
+  "files": [
     {
-      "fingerprint": "f5f969782916f665330c1ed10fe68630a15da92dbc8bafc37271b283e931077a",
-      "occurrences": [
-        {
-          "id": "1:1",
-          "file_index": 1,
-          "path": "src/app.py",
-          "old_range": [
-            1,
-            2
-          ],
-          "new_range": [
-            1,
-            2
-          ]
-        },
-        {
-          "id": "2:1",
-          "file_index": 2,
-          "path": "src/helper.py",
-          "old_range": [
-            1,
-            2
-          ],
-          "new_range": [
-            1,
-            2
-          ]
-        }
-      ]
+      "file_index": 4,
+      "path": "assets/icon.bin",
+      "type": "binary",
+      "binary": true,
+      "changed": null
+    },
+    {
+      "file_index": 5,
+      "path": "scripts/run",
+      "type": "mode",
+      "binary": false,
+      "changed": 0
+    },
+    {
+      "file_index": 6,
+      "path": "empty.txt",
+      "type": "add",
+      "binary": false,
+      "changed": 0
     }
   ],
-  "fingerprint_basis": "UTF-8-hunk-body-with-CRLF-normalized-to-LF-and-final-LF",
-  "meaning": "equal-normalized-hunk-body-not-semantic-equivalence-or-reviewed-status"
+  "note": "Metadata requires separate review; it is not a text hunk."
 }
 ```
 
@@ -60,8 +49,8 @@ python hunkparcel.py --demo --analyze duplicate-hunks
 
 ```sh
 git diff --no-ext-diff --no-color --no-textconv > change.diff
-python hunkparcel.py change.diff --analyze file-workload --analyze duplicate-hunks
-python hunkparcel.py change.diff --include 'src/*' --analyze duplicate-hunks
+python hunkparcel.py change.diff --analyze file-workload --analyze metadata-files
+python hunkparcel.py change.diff --include 'src/*' --analyze metadata-files
 python hunkparcel.py change.diff --select src/app.py:1 --hunks
 python hunkparcel.py change.diff --coverage-template > review.json
 ```
@@ -99,7 +88,7 @@ coverage or export operations fail explicitly. Old entry points remain available
 
 ## 已有分析 / Available analyses
 
-`file-workload`, `directory-workload`, `extension-workload`, `change-types`, `hunk-sizes`, `hunk-bias`, `context-share`, `largest-hunks`, `mixed-hunks`, `addition-hunks`, `deletion-hunks`, `large-hunks`, `path-depths`, `changed-lines`, `duplicate-hunks`
+`file-workload`, `directory-workload`, `extension-workload`, `change-types`, `hunk-sizes`, `hunk-bias`, `context-share`, `largest-hunks`, `mixed-hunks`, `addition-hunks`, `deletion-hunks`, `large-hunks`, `path-depths`, `changed-lines`, `duplicate-hunks`, `metadata-files`
 
 目录按直接父目录聚合，根目录记为 `.`。 / Directory grouping uses the immediate parent (`.` for root files).
 
@@ -137,7 +126,7 @@ src/a.py  +2  -2
 docs/a.md +1  -1
 ```
 
-(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.26.0/hunkparcel.py)
+(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.27.0/hunkparcel.py)
 and run it directly.
 You can also create your input with `git diff --no-ext-diff --no-color > change.diff`.
 Check that the file is UTF-8; Windows PowerShell 5 redirection can emit UTF-16.
