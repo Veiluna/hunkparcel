@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "1.23.0"
+__version__ = "1.24.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -849,6 +849,16 @@ def analyze_large_hunks(files, args):
             'hunks': [row for row in hunk_rows(files) if row['changed'] > threshold]}
 
 
+
+def analyze_path_depths(files, args):
+    groups = {}
+    for entry in files:
+        depth = entry['path'].count('/')
+        groups[depth] = groups.get(depth, 0) + 1
+    return {'definition': 'parent-directory-components; root-file-is-zero',
+            'buckets': [{'depth': depth, 'file_occurrences': groups[depth]} for depth in sorted(groups)]}
+
+
 # GROWTH_HELPERS
 ANALYZERS = {
     'file-workload': analyze_file_workload,
@@ -863,6 +873,7 @@ ANALYZERS = {
     'addition-hunks': analyze_addition_hunks,
     'deletion-hunks': analyze_deletion_hunks,
     'large-hunks': analyze_large_hunks,
+    'path-depths': analyze_path_depths,
 }
 
 # HELPERS

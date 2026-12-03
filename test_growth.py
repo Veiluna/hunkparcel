@@ -132,3 +132,7 @@ class GrowthAcceptance(unittest.TestCase):
         self.assertEqual(len(below['analyses']['large-hunks']['hunks']), 4)
         self.cli('--demo', '--analyze', 'large-hunks', '--hunk-threshold', '-1', ok=2)
         self.cli('--demo', '--hunk-threshold', '1', ok=2)
+
+    def test_path_depths(self):
+        result = self.demo('path-depths')['analyses']['path-depths']
+        self.assertEqual(result['buckets'], [{'depth': 0, 'file_occurrences': 1}, {'depth': 1, 'file_occurrences': 5}])
