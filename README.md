@@ -1,12 +1,12 @@
-# HunkParcel v1.19.0
+# HunkParcel v1.20.0
 
-[下载单文件 / Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.19.0/hunkparcel.py)
+[下载单文件 / Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.20.0/hunkparcel.py)
 
 Python 3.10+，仅标准库，离线运行。将单个文件放入空目录即可运行内置合成示例。
 Python 3.10+, standard library only, offline. Place just the downloaded file in an empty directory:
 
 ```sh
-python hunkparcel.py --demo --analyze largest-hunks
+python hunkparcel.py --demo --analyze mixed-hunks
 ```
 
 **实际核对的合成结果 / Verified synthetic result:** 6 file occurrences, 4 text hunks,
@@ -14,7 +14,7 @@ python hunkparcel.py --demo --analyze largest-hunks
 
 ## 本版分析 / Analysis added in this release
 
-`--analyze largest-hunks` 的实际合成结果 / Actual synthetic result:
+`--analyze mixed-hunks` 的实际合成结果 / Actual synthetic result:
 
 ```json
 {
@@ -35,27 +35,7 @@ python hunkparcel.py --demo --analyze largest-hunks
       "new_range": [
         1,
         2
-      ],
-      "rank": 1
-    },
-    {
-      "id": "1:2",
-      "file_index": 1,
-      "path": "src/app.py",
-      "hunk_index": 2,
-      "added": 2,
-      "deleted": 0,
-      "changed": 2,
-      "context": 0,
-      "old_range": [
-        9,
-        0
-      ],
-      "new_range": [
-        10,
-        2
-      ],
-      "rank": 2
+      ]
     },
     {
       "id": "2:1",
@@ -73,30 +53,9 @@ python hunkparcel.py --demo --analyze largest-hunks
       "new_range": [
         1,
         2
-      ],
-      "rank": 3
-    },
-    {
-      "id": "3:1",
-      "file_index": 3,
-      "path": "docs/old.md",
-      "hunk_index": 1,
-      "added": 0,
-      "deleted": 2,
-      "changed": 2,
-      "context": 0,
-      "old_range": [
-        1,
-        2
-      ],
-      "new_range": [
-        0,
-        0
-      ],
-      "rank": 4
+      ]
     }
-  ],
-  "ordering": "changed-descending-then-source-occurrence"
+  ]
 }
 ```
 
@@ -104,8 +63,8 @@ python hunkparcel.py --demo --analyze largest-hunks
 
 ```sh
 git diff --no-ext-diff --no-color --no-textconv > change.diff
-python hunkparcel.py change.diff --analyze file-workload --analyze largest-hunks
-python hunkparcel.py change.diff --include 'src/*' --analyze largest-hunks
+python hunkparcel.py change.diff --analyze file-workload --analyze mixed-hunks
+python hunkparcel.py change.diff --include 'src/*' --analyze mixed-hunks
 python hunkparcel.py change.diff --select src/app.py:1 --hunks
 python hunkparcel.py change.diff --coverage-template > review.json
 ```
@@ -143,7 +102,7 @@ coverage or export operations fail explicitly. Old entry points remain available
 
 ## 已有分析 / Available analyses
 
-`file-workload`, `directory-workload`, `extension-workload`, `change-types`, `hunk-sizes`, `hunk-bias`, `context-share`, `largest-hunks`
+`file-workload`, `directory-workload`, `extension-workload`, `change-types`, `hunk-sizes`, `hunk-bias`, `context-share`, `largest-hunks`, `mixed-hunks`
 
 目录按直接父目录聚合，根目录记为 `.`。 / Directory grouping uses the immediate parent (`.` for root files).
 
@@ -173,7 +132,7 @@ src/a.py  +2  -2
 docs/a.md +1  -1
 ```
 
-(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.19.0/hunkparcel.py)
+(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.20.0/hunkparcel.py)
 and run it directly.
 You can also create your input with `git diff --no-ext-diff --no-color > change.diff`.
 Check that the file is UTF-8; Windows PowerShell 5 redirection can emit UTF-16.

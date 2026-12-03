@@ -109,3 +109,7 @@ class GrowthAcceptance(unittest.TestCase):
         self.assertEqual([r['id'] for r in rows], ['1:1', '1:2', '2:1', '3:1'])
         selected = json.loads(self.cli('--demo', '--analyze', 'largest-hunks', '--locate', 'src/app.py:new:10').stdout)
         self.assertEqual([r['id'] for r in selected['analyses']['largest-hunks']['hunks']], ['1:2'])
+
+    def test_mixed_hunks(self):
+        rows = self.demo('mixed-hunks')['analyses']['mixed-hunks']['hunks']
+        self.assertEqual([r['id'] for r in rows], ['1:1', '2:1'])
