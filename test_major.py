@@ -54,3 +54,6 @@ class MajorAcceptance(unittest.TestCase):
             self.assertEqual(code, 2)
             self.assertNotIn('PRIVATE_INVALID_PATCH', err)
 
+    def test_policy_path(self):
+        self.assertEqual(self.groups([{'name':'x','path':'src/app.py'}])['groups'][0]['file_occurrence_ids'], [1])
+

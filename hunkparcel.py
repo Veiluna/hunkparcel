@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "2.0.0"
+__version__ = "2.1.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -967,7 +967,7 @@ ANALYZERS = {
 }
 
 # Saved named grouping policies; grouping is not a review assertion.
-POLICY_FIELDS = {'prefix'}
+POLICY_FIELDS = {'path', 'prefix'}
 POLICY_DEMO_GROUPS = [{'name': 'source', 'prefix': 'src/'},
                       {'name': 'overlap', 'prefix': 'src/app'}]
 
@@ -995,6 +995,8 @@ def policy_validate(policy):
         names.add(name)
         if 'prefix' in rule:
             policy_path(rule['prefix'], prefix=True)
+        if 'path' in rule:
+            policy_path(rule['path'])
         # POLICY_VALIDATE
     return policy
 
@@ -1014,6 +1016,8 @@ def policy_match(row, rule):
     checks = []
     if 'prefix' in rule:
         checks.append(row['path'].startswith(rule['prefix']))
+    if 'path' in rule:
+        checks.append(row['path'] == rule['path'])
     # POLICY_MATCH
     if False in checks:
         return False
@@ -1088,6 +1092,8 @@ def major_run(args):
     sys.stdout.write(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
     return code
 
+
+POLICY_DEMO_GROUPS.append({'name': 'exact', 'path': 'src/app.py'})
 
 # MAJOR_HELPERS
 

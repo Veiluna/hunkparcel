@@ -1,5 +1,5 @@
-# v2.0.0
+# v2.1.0
 
-按路径前缀保存具名分组；保留交叉命中与未分配项。 / Named prefix grouping retains overlaps and unassigned occurrences.
+完整路径精确匹配。 / Exact whole-path matching.
 
 Cumulative CLI; no human review inference. Standard library only.
