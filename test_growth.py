@@ -180,3 +180,21 @@ class GrowthAcceptance(unittest.TestCase):
         self.cli('--demo', '--analyze', 'change-budget', '--max-changed-lines', '-1', ok=2)
         empty = json.loads(self.cli('--demo', '--analyze', 'change-budget', '--include', 'absent', '--max-changed-lines', '0').stdout)
         self.assertEqual(empty['analyses']['change-budget']['status'], 'passed')
+
+    def test_handoff(self):
+        result = self.demo('handoff')
+        output = json.dumps(result)
+        self.assertNotIn('old_synthetic', output)
+        self.assertNotIn('new_synthetic', output)
+        self.assertNotIn('context_synthetic', output)
+        self.assertNotIn('old mode', output)
+        handoff = result['analyses']['handoff']
+        self.assertEqual([r['id'] for r in handoff['priority_hunks']], ['1:1', '1:2', '2:1', '3:1'])
+        self.assertEqual(handoff['human_review'], 'not_recorded')
+        self.assertFalse(handoff['contains_patch_body'])
+        self.assertEqual(len(handoff['duplicate_groups']), 1)
+        combined = self.demo('largest-hunks', 'changed-lines', 'handoff')
+        self.assertEqual(len(combined['analyses']), 3)
+        self.diff.write_text('--- private.py\n+++ private.py\n@@ -1 +1 @@ SECRET_HEADER\n-SECRET_OLD\n+SECRET_NEW\n', encoding='utf-8')
+        output = self.cli(self.diff, '--analyze', 'handoff').stdout
+        self.assertNotIn('SECRET', output)

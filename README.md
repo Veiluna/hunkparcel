@@ -1,48 +1,216 @@
-# HunkParcel v1.29.0
+# HunkParcel v1.30.0
 
-[下载单文件 / Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.29.0/hunkparcel.py)
+[下载单文件 / Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.30.0/hunkparcel.py)
 
 Python 3.10+，仅标准库，离线运行。将单个文件放入空目录即可运行内置合成示例。
 Python 3.10+, standard library only, offline. Place just the downloaded file in an empty directory:
 
 ```sh
-python hunkparcel.py --demo --analyze change-budget
+python hunkparcel.py --demo --analyze handoff
 ```
 
 **实际核对的合成结果 / Verified synthetic result:** 6 file occurrences, 4 text hunks,
 4 known added lines, 4 known deleted lines, 1 binary file with unknown line counts.
 
-此命令因二进制行数未知返回 **exit 1**；这就是预期门禁结果。 / This demo intentionally returns **exit 1** because binary workload is unknown.
-
 ## 本版分析 / Analysis added in this release
 
-`--analyze change-budget` 的实际合成结果 / Actual synthetic result:
+`--analyze handoff` 的实际合成结果 / Actual synthetic result:
 
 ```json
 {
-  "limit": 100,
-  "known_changed_lines": 8,
-  "unknown_binary_files": 1,
-  "status": "unknown",
-  "passed": false,
-  "gate_scope": {
-    "kind": "full-source",
-    "file_occurrence_ids": [
-      1,
-      2,
-      3,
-      4,
-      5,
-      6
-    ],
-    "hunk_occurrence_ids": [
-      "1:1",
-      "1:2",
-      "2:1",
-      "3:1"
-    ]
-  },
-  "note": "Unknown binary workload blocks a passing gate; selectors narrow scope."
+  "files": [
+    {
+      "file_index": 1,
+      "path": "src/app.py",
+      "added": 3,
+      "deleted": 1,
+      "changed": 4,
+      "hunks": 2
+    },
+    {
+      "file_index": 2,
+      "path": "src/helper.py",
+      "added": 1,
+      "deleted": 1,
+      "changed": 2,
+      "hunks": 1
+    },
+    {
+      "file_index": 3,
+      "path": "docs/old.md",
+      "added": 0,
+      "deleted": 2,
+      "changed": 2,
+      "hunks": 1
+    },
+    {
+      "file_index": 4,
+      "path": "assets/icon.bin",
+      "added": null,
+      "deleted": null,
+      "changed": null,
+      "hunks": 0
+    },
+    {
+      "file_index": 5,
+      "path": "scripts/run",
+      "added": 0,
+      "deleted": 0,
+      "changed": 0,
+      "hunks": 0
+    },
+    {
+      "file_index": 6,
+      "path": "empty.txt",
+      "added": 0,
+      "deleted": 0,
+      "changed": 0,
+      "hunks": 0
+    }
+  ],
+  "priority_hunks": [
+    {
+      "id": "1:1",
+      "file_index": 1,
+      "path": "src/app.py",
+      "hunk_index": 1,
+      "added": 1,
+      "deleted": 1,
+      "changed": 2,
+      "context": 1,
+      "old_range": [
+        1,
+        2
+      ],
+      "new_range": [
+        1,
+        2
+      ],
+      "rank": 1
+    },
+    {
+      "id": "1:2",
+      "file_index": 1,
+      "path": "src/app.py",
+      "hunk_index": 2,
+      "added": 2,
+      "deleted": 0,
+      "changed": 2,
+      "context": 0,
+      "old_range": [
+        9,
+        0
+      ],
+      "new_range": [
+        10,
+        2
+      ],
+      "rank": 2
+    },
+    {
+      "id": "2:1",
+      "file_index": 2,
+      "path": "src/helper.py",
+      "hunk_index": 1,
+      "added": 1,
+      "deleted": 1,
+      "changed": 2,
+      "context": 1,
+      "old_range": [
+        1,
+        2
+      ],
+      "new_range": [
+        1,
+        2
+      ],
+      "rank": 3
+    },
+    {
+      "id": "3:1",
+      "file_index": 3,
+      "path": "docs/old.md",
+      "hunk_index": 1,
+      "added": 0,
+      "deleted": 2,
+      "changed": 2,
+      "context": 0,
+      "old_range": [
+        1,
+        2
+      ],
+      "new_range": [
+        0,
+        0
+      ],
+      "rank": 4
+    }
+  ],
+  "metadata_only": [
+    {
+      "file_index": 4,
+      "path": "assets/icon.bin",
+      "type": "binary",
+      "binary": true,
+      "changed": null
+    },
+    {
+      "file_index": 5,
+      "path": "scripts/run",
+      "type": "mode",
+      "binary": false,
+      "changed": 0
+    },
+    {
+      "file_index": 6,
+      "path": "empty.txt",
+      "type": "add",
+      "binary": false,
+      "changed": 0
+    }
+  ],
+  "duplicate_groups": [
+    {
+      "fingerprint": "f5f969782916f665330c1ed10fe68630a15da92dbc8bafc37271b283e931077a",
+      "occurrences": [
+        {
+          "id": "1:1",
+          "file_index": 1,
+          "path": "src/app.py",
+          "old_range": [
+            1,
+            2
+          ],
+          "new_range": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "2:1",
+          "file_index": 2,
+          "path": "src/helper.py",
+          "old_range": [
+            1,
+            2
+          ],
+          "new_range": [
+            1,
+            2
+          ]
+        }
+      ]
+    }
+  ],
+  "human_review": "not_recorded",
+  "contains_patch_body": false,
+  "fingerprint_basis": "UTF-8-hunk-body-with-CRLF-normalized-to-LF-and-final-LF",
+  "reviewer_actions": [
+    "Inspect priority_hunks using source occurrence IDs and old/new ranges.",
+    "Inspect binary, mode, rename/copy and empty-file metadata separately.",
+    "Record actual review in the full-source coverage ledger."
+  ],
+  "privacy_scope": "omits-body-header-and-raw-metadata; retains-paths-counts-ranges-and-fingerprints"
 }
 ```
 
@@ -50,8 +218,8 @@ python hunkparcel.py --demo --analyze change-budget
 
 ```sh
 git diff --no-ext-diff --no-color --no-textconv > change.diff
-python hunkparcel.py change.diff --analyze file-workload --analyze change-budget
-python hunkparcel.py change.diff --include 'src/*' --analyze change-budget
+python hunkparcel.py change.diff --analyze file-workload --analyze handoff
+python hunkparcel.py change.diff --include 'src/*' --analyze handoff
 python hunkparcel.py change.diff --select src/app.py:1 --hunks
 python hunkparcel.py change.diff --coverage-template > review.json
 ```
@@ -89,7 +257,7 @@ coverage or export operations fail explicitly. Old entry points remain available
 
 ## 已有分析 / Available analyses
 
-`file-workload`, `directory-workload`, `extension-workload`, `change-types`, `hunk-sizes`, `hunk-bias`, `context-share`, `largest-hunks`, `mixed-hunks`, `addition-hunks`, `deletion-hunks`, `large-hunks`, `path-depths`, `changed-lines`, `duplicate-hunks`, `metadata-files`, `hunk-gaps`, `change-budget`
+`file-workload`, `directory-workload`, `extension-workload`, `change-types`, `hunk-sizes`, `hunk-bias`, `context-share`, `largest-hunks`, `mixed-hunks`, `addition-hunks`, `deletion-hunks`, `large-hunks`, `path-depths`, `changed-lines`, `duplicate-hunks`, `metadata-files`, `hunk-gaps`, `change-budget`, `handoff`
 
 目录按直接父目录聚合，根目录记为 `.`。 / Directory grouping uses the immediate parent (`.` for root files).
 
@@ -121,6 +289,18 @@ The default limit is 100. Equality passes only without unknown binary counts.
 `gate_scope` records scope and occurrence IDs. Exit 0 passes, 1 means exceeded or unknown, 2 means invalid input.
 `python hunkparcel.py --demo --analyze change-budget` intentionally exits 1 due to its binary example.
 
+## 交接 / Handoff
+
+```sh
+python hunkparcel.py change.diff --analyze handoff > handoff.json
+```
+
+成功 JSON 省略补丁正文、hunk 标题和原始元数据，保留路径、计数、范围、occurrence IDs 及规范化正文指纹。
+交接内的 fingerprint_basis 明确指出 CRLF→LF 和末尾 LF。分析入口遇到坏补丁只返回安全简短错误，不回显原始行。
+Successful handoff JSON omits patch body, section headers and raw metadata. Paths, counts, ranges,
+occurrence IDs and normalized-body fingerprints remain visible. Malformed analysis input produces
+a short diagnostic without echoing patch lines. Legacy diagnostic commands can echo input; keep their stderr local.
+
 <details>
 <summary>旧入口参考 / Legacy CLI reference</summary>
 
@@ -141,7 +321,7 @@ src/a.py  +2  -2
 docs/a.md +1  -1
 ```
 
-(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.29.0/hunkparcel.py)
+(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.30.0/hunkparcel.py)
 and run it directly.
 You can also create your input with `git diff --no-ext-diff --no-color > change.diff`.
 Check that the file is UTF-8; Windows PowerShell 5 redirection can emit UTF-16.

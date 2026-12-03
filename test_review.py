@@ -95,3 +95,14 @@ class ReviewAcceptance(unittest.TestCase):
         two = json.loads(self.cli('--demo', '--analyze', 'change-budget', '--select', 'src/app.py:2').stdout)
         self.assertEqual(one['analyses']['change-budget']['known_changed_lines'], two['analyses']['change-budget']['known_changed_lines'])
         self.assertNotEqual(one['analyses']['change-budget']['gate_scope'], two['analyses']['change-budget']['gate_scope'])
+
+    def test_analysis_error_omits_malformed_patch_text(self):
+        source = self.root / 'broken.diff'
+        source.write_text('--- x\n+++ x\n@@ -1 +1 @@\n-a\n+b\nSECRET_RAW_BODY_TOKEN\n'.replace('\n', '\n'), encoding='utf-8')
+        result = self.cli(source, '--analyze', 'handoff', ok=2)
+        self.assertEqual(result.stdout, '')
+        self.assertNotIn('SECRET_RAW_BODY_TOKEN', result.stderr)
+        self.assertIn('invalid analysis input', result.stderr)
+        result = json.loads(self.cli('--demo', '--analyze', 'handoff').stdout)
+        self.assertEqual(result['analyses']['handoff']['fingerprint_basis'],
+                         'UTF-8-hunk-body-with-CRLF-normalized-to-LF-and-final-LF')

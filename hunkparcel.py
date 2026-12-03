@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "1.29.0"
+__version__ = "1.30.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -929,6 +929,20 @@ def analyze_change_budget(files, args):
             'note': 'Unknown binary workload blocks a passing gate; selectors narrow scope.'}
 
 
+
+def analyze_handoff(files, args):
+    ranked = analyze_largest_hunks(files, args)['hunks']
+    return {'files': workload_rows(files), 'priority_hunks': ranked,
+            'metadata_only': analyze_metadata_files(files, args)['files'],
+            'duplicate_groups': analyze_duplicate_hunks(files, args)['groups'],
+            'human_review': 'not_recorded', 'contains_patch_body': False,
+            'fingerprint_basis': 'UTF-8-hunk-body-with-CRLF-normalized-to-LF-and-final-LF',
+            'reviewer_actions': ['Inspect priority_hunks using source occurrence IDs and old/new ranges.',
+                                 'Inspect binary, mode, rename/copy and empty-file metadata separately.',
+                                 'Record actual review in the full-source coverage ledger.'],
+            'privacy_scope': 'omits-body-header-and-raw-metadata; retains-paths-counts-ranges-and-fingerprints'}
+
+
 # GROWTH_HELPERS
 ANALYZERS = {
     'file-workload': analyze_file_workload,
@@ -949,6 +963,7 @@ ANALYZERS = {
     'metadata-files': analyze_metadata_files,
     'hunk-gaps': analyze_hunk_gaps,
     'change-budget': analyze_change_budget,
+    'handoff': analyze_handoff,
 }
 
 # HELPERS
@@ -1068,6 +1083,8 @@ def main(argv=None):
         sys.stdout.write(output)
         return 0
     except (OSError, UnicodeError, ValueError) as error:
+        if args.analyze:
+            parser.error('invalid analysis input or options; validate the diff locally with legacy commands')
         parser.error(str(error))
 
 
