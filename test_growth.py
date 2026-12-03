@@ -57,3 +57,11 @@ class GrowthAcceptance(unittest.TestCase):
         self.assertEqual(repeated['input_kind'], 'user-diff')
         self.diff.write_text('', encoding='utf-8')
         self.cli(self.diff, '--analyze', 'file-workload', ok=2)
+
+    def test_directory_workload(self):
+        groups = self.demo('directory-workload')['analyses']['directory-workload']['groups']
+        rows = {r['group']: r for r in groups}
+        self.assertEqual(rows['src']['known_added'], 4)
+        self.assertEqual(rows['assets']['unknown_binary_files'], 1)
+        self.assertEqual(rows['.']['file_occurrences'], 1)
+        self.assertEqual(self.demo('file-workload', 'directory-workload')['file_occurrences'], 6)

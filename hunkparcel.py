@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "1.12.0"
+__version__ = "1.13.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -718,9 +718,31 @@ def analysis_report(files, args, text):
 
 
 
+
+def analyze_directory_workload(files, args):
+    return grouped_workload(files, lambda path: path.rpartition('/')[0] or '.')
+
+
+def grouped_workload(files, key):
+    groups = {}
+    for row in workload_rows(files):
+        name = key(row['path'])
+        group = groups.setdefault(name, {'group': name, 'file_occurrences': 0,
+                                        'known_added': 0, 'known_deleted': 0,
+                                        'unknown_binary_files': 0})
+        group['file_occurrences'] += 1
+        if row['changed'] is None:
+            group['unknown_binary_files'] += 1
+        else:
+            group['known_added'] += row['added']
+            group['known_deleted'] += row['deleted']
+    return {'groups': [groups[name] for name in sorted(groups)]}
+
+
 # GROWTH_HELPERS
 ANALYZERS = {
     'file-workload': analyze_file_workload,
+    'directory-workload': analyze_directory_workload,
 }
 
 # HELPERS
