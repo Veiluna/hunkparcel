@@ -85,3 +85,10 @@ class MajorAcceptance(unittest.TestCase):
     def test_policy_exclude_prefix(self):
         self.assertEqual(self.groups([{'name':'x','prefix':'src/','exclude_prefix':'src/helper'}])['groups'][0]['file_occurrence_ids'], [1])
 
+    def test_group_summary(self):
+        r = self.groups([{'name':'x','prefix':'src/'}])
+        s = r['groups'][0]['summary']
+        self.assertEqual(s, {'file_occurrences':2, 'text_hunks':3, 'known_changed_lines':6, 'unknown_changed_occurrences':0})
+        r = self.groups([{'name':'x','kind':'binary'}])
+        self.assertEqual(r['groups'][0]['summary']['unknown_changed_occurrences'], 1)
+

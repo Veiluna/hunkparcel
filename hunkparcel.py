@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "2.7.0"
+__version__ = "2.8.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -1070,6 +1070,11 @@ def group_report(files, text, policy, input_kind):
                 row['unknown_groups'].append(rule['name'])
         group = {'name': rule['name'], 'file_occurrence_ids': hits,
                  'unknown_occurrence_ids': unknown}
+        selected = [r for r in rows if r['file_index'] in hits]
+        group['summary'] = {'file_occurrences': len(selected),
+                            'text_hunks': sum(r['hunks'] for r in selected),
+                            'known_changed_lines': sum(r['changed'] for r in selected if r['changed'] is not None),
+                            'unknown_changed_occurrences': sum(r['changed'] is None for r in selected)}
         # POLICY_GROUP
         groups.append(group)
     return {'schema': 1, 'artifact_kind': 'hunkparcel-groups', 'version': __version__,

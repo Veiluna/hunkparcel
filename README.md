@@ -1,6 +1,6 @@
-# HunkParcel v2.7.0
+# HunkParcel v2.8.0
 
-[下载单文件 / Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v2.7.0/hunkparcel.py)
+[下载单文件 / Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v2.8.0/hunkparcel.py)
 
 Python 3.10+，仅标准库，离线。把单个文件放入空目录即可运行本版合成演示。
 Python 3.10+, standard library only, offline. Put only this file in an empty directory:
@@ -25,7 +25,7 @@ python hunkparcel.py change.diff --policy policy.json
 
 ## 本版行为 / Added behavior
 
-组内排除指定路径前缀。 / Exclude a path prefix within a group.
+每组 occurrence、hunk、已知行数及未知计数摘要。 / Per-group occurrence, hunk and known/unknown workload summaries.
 
 <details>
 <summary>完整合成输出 / Complete synthetic output</summary>
@@ -34,7 +34,7 @@ python hunkparcel.py change.diff --policy policy.json
 {
   "schema": 1,
   "artifact_kind": "hunkparcel-groups",
-  "version": "2.7.0",
+  "version": "2.8.0",
   "source_sha256": "1ec094b4f4eb82f56c80e334235e7e43e58dbb306a6068b7f42559878772611f",
   "input_kind": "synthetic-demo",
   "scope": "full-source",
@@ -172,21 +172,39 @@ python hunkparcel.py change.diff --policy policy.json
         1,
         2
       ],
-      "unknown_occurrence_ids": []
+      "unknown_occurrence_ids": [],
+      "summary": {
+        "file_occurrences": 2,
+        "text_hunks": 3,
+        "known_changed_lines": 6,
+        "unknown_changed_occurrences": 0
+      }
     },
     {
       "name": "overlap",
       "file_occurrence_ids": [
         1
       ],
-      "unknown_occurrence_ids": []
+      "unknown_occurrence_ids": [],
+      "summary": {
+        "file_occurrences": 1,
+        "text_hunks": 2,
+        "known_changed_lines": 4,
+        "unknown_changed_occurrences": 0
+      }
     },
     {
       "name": "exact",
       "file_occurrence_ids": [
         1
       ],
-      "unknown_occurrence_ids": []
+      "unknown_occurrence_ids": [],
+      "summary": {
+        "file_occurrences": 1,
+        "text_hunks": 2,
+        "known_changed_lines": 4,
+        "unknown_changed_occurrences": 0
+      }
     },
     {
       "name": "python",
@@ -194,14 +212,26 @@ python hunkparcel.py change.diff --policy policy.json
         1,
         2
       ],
-      "unknown_occurrence_ids": []
+      "unknown_occurrence_ids": [],
+      "summary": {
+        "file_occurrences": 2,
+        "text_hunks": 3,
+        "known_changed_lines": 6,
+        "unknown_changed_occurrences": 0
+      }
     },
     {
       "name": "binary",
       "file_occurrence_ids": [
         4
       ],
-      "unknown_occurrence_ids": []
+      "unknown_occurrence_ids": [],
+      "summary": {
+        "file_occurrences": 1,
+        "text_hunks": 0,
+        "known_changed_lines": 0,
+        "unknown_changed_occurrences": 1
+      }
     },
     {
       "name": "large",
@@ -210,28 +240,52 @@ python hunkparcel.py change.diff --policy policy.json
       ],
       "unknown_occurrence_ids": [
         4
-      ]
+      ],
+      "summary": {
+        "file_occurrences": 1,
+        "text_hunks": 2,
+        "known_changed_lines": 4,
+        "unknown_changed_occurrences": 0
+      }
     },
     {
       "name": "small",
       "file_occurrence_ids": [
         2
       ],
-      "unknown_occurrence_ids": []
+      "unknown_occurrence_ids": [],
+      "summary": {
+        "file_occurrences": 1,
+        "text_hunks": 1,
+        "known_changed_lines": 2,
+        "unknown_changed_occurrences": 0
+      }
     },
     {
       "name": "multi",
       "file_occurrence_ids": [
         1
       ],
-      "unknown_occurrence_ids": []
+      "unknown_occurrence_ids": [],
+      "summary": {
+        "file_occurrences": 1,
+        "text_hunks": 2,
+        "known_changed_lines": 4,
+        "unknown_changed_occurrences": 0
+      }
     },
     {
       "name": "source-except-helper",
       "file_occurrence_ids": [
         1
       ],
-      "unknown_occurrence_ids": []
+      "unknown_occurrence_ids": [],
+      "summary": {
+        "file_occurrences": 1,
+        "text_hunks": 2,
+        "known_changed_lines": 4,
+        "unknown_changed_occurrences": 0
+      }
     }
   ],
   "unassigned": [
@@ -351,7 +405,7 @@ src/a.py  +2  -2
 docs/a.md +1  -1
 ```
 
-(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v2.7.0/hunkparcel.py)
+(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v2.8.0/hunkparcel.py)
 and run it directly.
 You can also create your input with `git diff --no-ext-diff --no-color > change.diff`.
 Check that the file is UTF-8; Windows PowerShell 5 redirection can emit UTF-16.
