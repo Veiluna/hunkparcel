@@ -102,3 +102,10 @@ class GrowthAcceptance(unittest.TestCase):
         self.diff.write_text('--- x\n+++ x\n@@ -1 +1 @@\n-a\n\\ No newline at end of file\n+b\n\\ No newline at end of file\n', encoding='utf-8')
         result = json.loads(self.cli(self.diff, '--analyze', 'context-share').stdout)['analyses']['context-share']
         self.assertEqual(result['body_lines'], 2)
+
+    def test_largest_hunks(self):
+        rows = self.demo('largest-hunks')['analyses']['largest-hunks']['hunks']
+        self.assertEqual([r['rank'] for r in rows], [1, 2, 3, 4])
+        self.assertEqual([r['id'] for r in rows], ['1:1', '1:2', '2:1', '3:1'])
+        selected = json.loads(self.cli('--demo', '--analyze', 'largest-hunks', '--locate', 'src/app.py:new:10').stdout)
+        self.assertEqual([r['id'] for r in selected['analyses']['largest-hunks']['hunks']], ['1:2'])
