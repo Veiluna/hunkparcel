@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "1.30.0"
+__version__ = "2.0.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -966,6 +966,131 @@ ANALYZERS = {
     'handoff': analyze_handoff,
 }
 
+# Saved named grouping policies; grouping is not a review assertion.
+POLICY_FIELDS = {'prefix'}
+POLICY_DEMO_GROUPS = [{'name': 'source', 'prefix': 'src/'},
+                      {'name': 'overlap', 'prefix': 'src/app'}]
+
+
+def load_document(path):
+    return strict_json(path.read_bytes().decode('utf-8'))
+
+
+def policy_validate(policy):
+    if not isinstance(policy, dict) or set(policy) != {'schema', 'groups'}:
+        raise DiffError('policy requires schema and groups only')
+    if type(policy['schema']) is not int or policy['schema'] != 1:
+        raise DiffError('unsupported policy schema')
+    if not isinstance(policy['groups'], list):
+        raise DiffError('policy groups must be an array')
+    names = set()
+    for rule in policy['groups']:
+        if not isinstance(rule, dict) or not {'name'} < set(rule) or set(rule) - POLICY_FIELDS - {'name'}:
+            raise DiffError('invalid policy group fields')
+        name = rule['name']
+        if not isinstance(name, str) or not name.strip() or any(ord(c) < 32 or ord(c) == 127 for c in name):
+            raise DiffError('group name must be nonempty printable text')
+        if name in names:
+            raise DiffError('duplicate group name')
+        names.add(name)
+        if 'prefix' in rule:
+            policy_path(rule['prefix'], prefix=True)
+        # POLICY_VALIDATE
+    return policy
+
+
+def policy_path(value, prefix=False):
+    if not isinstance(value, str):
+        raise DiffError('path selector must be a string')
+    safe_path(value[:-1] if prefix and value.endswith('/') else value)
+
+
+def policy_limit(value):
+    if type(value) is not int or value < 0:
+        raise DiffError('policy threshold must be a nonnegative integer')
+
+
+def policy_match(row, rule):
+    checks = []
+    if 'prefix' in rule:
+        checks.append(row['path'].startswith(rule['prefix']))
+    # POLICY_MATCH
+    if False in checks:
+        return False
+    return None if None in checks else True
+
+
+def group_report(files, text, policy, input_kind):
+    policy_validate(policy)
+    rows = workload_rows(files)
+    for row, entry in zip(rows, files):
+        row['kind'] = change_type(entry)
+        row['groups'] = []
+        row['unknown_groups'] = []
+    groups = []
+    for rule in policy['groups']:
+        hits, unknown = [], []
+        for row in rows:
+            result = policy_match(row, rule)
+            if result is True:
+                hits.append(row['file_index'])
+                row['groups'].append(rule['name'])
+            elif result is None:
+                unknown.append(row['file_index'])
+                row['unknown_groups'].append(rule['name'])
+        group = {'name': rule['name'], 'file_occurrence_ids': hits,
+                 'unknown_occurrence_ids': unknown}
+        # POLICY_GROUP
+        groups.append(group)
+    return {'schema': 1, 'artifact_kind': 'hunkparcel-groups', 'version': __version__,
+            'source_sha256': source_hash(text), 'input_kind': input_kind,
+            'scope': 'full-source', 'policy': policy, 'files': rows, 'groups': groups,
+            'unassigned': [r['file_index'] for r in rows if not r['groups']],
+            'overlap': [r['file_index'] for r in rows if len(r['groups']) > 1],
+            'human_review': 'not_recorded', 'contains_patch_body': False,
+            'privacy_scope': 'retains paths, group labels and counts; omits patch bodies'}
+
+
+def major_arguments(parser):
+    parser.add_argument('--policy', type=Path, help='JSON named grouping policy; full source only')
+    parser.add_argument('--group-demo', action='store_true', help='self-contained synthetic grouping example')
+    # MAJOR_ARGUMENTS
+
+
+def major_run(args):
+    active = args.policy is not None or args.group_demo
+    # MAJOR_ACTIVE
+    if not active:
+        return None
+    incompatible = any((args.demo, args.analyze, args.verify, args.coverage,
+                        args.coverage_template, args.output, args.json, args.markdown,
+                        args.hunks, args.include, args.exclude, args.select, args.locate,
+                        args.fingerprints, args.budget is not None,
+                        args.group_depth is not None, args.context is not None,
+                        args.hunk_threshold is not None, args.max_changed_lines is not None))
+    if incompatible:
+        raise DiffError('group/index operations cannot combine with legacy options')
+    # MAJOR_STANDALONE
+    if args.group_demo:
+        if args.diff is not None or args.policy is not None:
+            raise DiffError('--group-demo is standalone')
+        text = DEMO_DIFF
+        policy = {'schema': 1, 'groups': POLICY_DEMO_GROUPS}
+    else:
+        if args.diff is None or args.policy is None:
+            raise DiffError('grouping requires a diff and --policy')
+        text = (sys.stdin.buffer.read() if args.diff == '-' else Path(args.diff).read_bytes()).decode('utf-8')
+        policy = load_document(args.policy)
+    files = parse_diff(text)
+    report = group_report(files, text, policy, 'synthetic-demo' if args.group_demo else 'user-diff')
+    code = 0
+    # MAJOR_REPORT
+    sys.stdout.write(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
+    return code
+
+
+# MAJOR_HELPERS
+
 # HELPERS
 
 
@@ -992,9 +1117,13 @@ def main(argv=None):
     parser.add_argument('--analyze', action='append', choices=sorted(ANALYZERS), default=[], help='JSON analysis mode; repeat to combine')
     parser.add_argument('--hunk-threshold', type=nonnegative, metavar='LINES', help='strict changed-line threshold for large-hunks (default 20)')
     parser.add_argument('--max-changed-lines', type=nonnegative, metavar='LINES', help='change-budget limit (default 100); unknown binary workload fails closed')
+    major_arguments(parser)
     # ARGUMENTS
     args = parser.parse_args(argv)
     try:
+        major_result = major_run(args)
+        if major_result is not None:
+            return major_result
         if args.demo and args.diff is not None:
             raise DiffError('--demo and a diff path are mutually exclusive')
         if args.analyze and any((args.verify, args.coverage, args.coverage_template, args.output, args.json, args.markdown,
@@ -1083,7 +1212,7 @@ def main(argv=None):
         sys.stdout.write(output)
         return 0
     except (OSError, UnicodeError, ValueError) as error:
-        if args.analyze:
+        if args.policy is not None or args.group_demo or args.analyze:
             parser.error('invalid analysis input or options; validate the diff locally with legacy commands')
         parser.error(str(error))
 

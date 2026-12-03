@@ -1,0 +1,56 @@
+import contextlib
+import io
+import json
+from pathlib import Path
+import tempfile
+import unittest
+import hunkparcel as hp
+
+class MajorAcceptance(unittest.TestCase):
+    def call(self, *args):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                code = hp.main(list(args))
+            except SystemExit as e:
+                code = e.code
+        return code, out.getvalue(), err.getvalue()
+
+    def groups(self, rules):
+        return hp.group_report(hp.parse_diff(hp.DEMO_DIFF), hp.DEMO_DIFF,
+                               {'schema': 1, 'groups': rules}, 'synthetic-demo')
+
+    def indexes(self):
+        return hp.revision_demo()
+
+    def detail(self, report, path='src/app.py'):
+        return next(row for row in report['details'] if row['path'] == path)
+
+    def test_group_prefix(self):
+        code, out, err = self.call('--group-demo')
+        self.assertEqual((code, err), (0, ''))
+        report = json.loads(out)
+        self.assertEqual(report['groups'][0]['file_occurrence_ids'], [1, 2])
+        self.assertEqual(report['overlap'], [1])
+        self.assertEqual(report['unassigned'], [3, 4, 5, 6])
+        self.assertEqual(report['human_review'], 'not_recorded')
+        for bad in [{'schema': 1, 'groups': [{'name': 'x', 'prefix': 4}]},
+                    {'schema': 1, 'groups': [{'name': 'x', 'prefix': '../a'}]},
+                    {'schema': True, 'groups': []}]:
+            with self.assertRaises(hp.DiffError):
+                hp.policy_validate(bad)
+        with tempfile.TemporaryDirectory() as d:
+            folder = Path(d)
+            policy = folder / 'policy.json'
+            diff = folder / 'change.diff'
+            policy.write_text('{"schema":1,"groups":[{"name":"src","prefix":"src/"}]}', encoding='utf-8')
+            diff.write_text(hp.DEMO_DIFF, encoding='utf-8')
+            code, out, err = self.call(str(diff), '--policy', str(policy))
+            self.assertEqual((code, err), (0, ''))
+            self.assertEqual(json.loads(out)['input_kind'], 'user-diff')
+            self.assertEqual(self.call(str(diff), '--policy', str(policy), '--include', 'src/*')[0], 2)
+            diff.write_text('PRIVATE_INVALID_PATCH', encoding='utf-8')
+            code, out, err = self.call(str(diff), '--policy', str(policy))
+            self.assertEqual(code, 2)
+            self.assertNotIn('PRIVATE_INVALID_PATCH', err)
+

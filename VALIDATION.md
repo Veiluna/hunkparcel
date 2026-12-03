@@ -1,10 +1,9 @@
-# Validation v1.30.0
+# Validation v2.0.0
 
-- Python 3.10.22: 65 cumulative behavior tests passed, no skips.
-- Python 3.14: 65 cumulative behavior tests passed, no skips.
-- Ruff E4/E7/E9/F checks passed for hunkparcel.py and all test modules; source parsed with Python 3.10 grammar.
-- A standalone copy of only hunkparcel.py ran `--demo --analyze handoff` in an empty directory on both runtimes.
-- The README JSON was copied from the actual synthetic demonstration output.
-- Regressions cover full/filtered scope, selected occurrence identities, synthetic provenance, legacy user-diff format and normalized source hashing.
-- Run the included checks: `python -m unittest -q` and `ruff check --select E4,E7,E9,F hunkparcel.py test_*.py`.
-- Analysis is not human review; byte verification is not provenance certification.
+- New acceptance test failed before implementation; red transcript is retained in private receipts.
+- Python 3.14 and 3.10.22 each passed 66 cumulative tests with no skips.
+- Ruff E4/E7/E9/F passed. Source parsed with Python 3.10 grammar.
+- Only hunkparcel.py was copied to a clean temporary directory; this release's README demo ran identically on both runtimes.
+- README embeds the full actual synthetic output. No source values or credentials are read from a repository.
+- `python -m unittest -q`; `ruff check --no-cache --select E4,E7,E9,F hunkparcel.py test_*.py`.
+- Candidate only; no commit, tag, or publication performed. Independent diff review remains required.

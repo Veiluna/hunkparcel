@@ -1,23 +1,56 @@
-# HunkParcel v1.30.0
+# HunkParcel v2.0.0
 
-[下载单文件 / Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.30.0/hunkparcel.py)
+[下载单文件 / Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v2.0.0/hunkparcel.py)
 
-Python 3.10+，仅标准库，离线运行。将单个文件放入空目录即可运行内置合成示例。
-Python 3.10+, standard library only, offline. Place just the downloaded file in an empty directory:
+Python 3.10+，仅标准库，离线。把单个文件放入空目录即可运行本版合成演示。
+Python 3.10+, standard library only, offline. Put only this file in an empty directory:
 
 ```sh
-python hunkparcel.py --demo --analyze handoff
+python hunkparcel.py --group-demo
 ```
 
-**实际核对的合成结果 / Verified synthetic result:** 6 file occurrences, 4 text hunks,
-4 known added lines, 4 known deleted lines, 1 binary file with unknown line counts.
+**实际合成结果 / Actual synthetic result:** 2 groups; 4 unassigned file occurrences; 1 overlapping file occurrences; exit 0.
 
-## 本版分析 / Analysis added in this release
+## 真实补丁入口 / Real patch input
 
-`--analyze handoff` 的实际合成结果 / Actual synthetic result:
+保存为 `policy.json` / Save as `policy.json`:
+
+```json
+{"schema":1,"groups":[{"name":"source","prefix":"src/"}]}
+```
+
+```sh
+python hunkparcel.py change.diff --policy policy.json
+```
+
+## 本版行为 / Added behavior
+
+按路径前缀保存具名分组；保留交叉命中与未分配项。 / Named prefix grouping retains overlaps and unassigned occurrences.
+
+<details>
+<summary>完整合成输出 / Complete synthetic output</summary>
 
 ```json
 {
+  "schema": 1,
+  "artifact_kind": "hunkparcel-groups",
+  "version": "2.0.0",
+  "source_sha256": "1ec094b4f4eb82f56c80e334235e7e43e58dbb306a6068b7f42559878772611f",
+  "input_kind": "synthetic-demo",
+  "scope": "full-source",
+  "policy": {
+    "schema": 1,
+    "groups": [
+      {
+        "name": "source",
+        "prefix": "src/"
+      },
+      {
+        "name": "overlap",
+        "prefix": "src/app"
+      }
+    ]
+  },
   "files": [
     {
       "file_index": 1,
@@ -25,7 +58,13 @@ python hunkparcel.py --demo --analyze handoff
       "added": 3,
       "deleted": 1,
       "changed": 4,
-      "hunks": 2
+      "hunks": 2,
+      "kind": "modify",
+      "groups": [
+        "source",
+        "overlap"
+      ],
+      "unknown_groups": []
     },
     {
       "file_index": 2,
@@ -33,7 +72,12 @@ python hunkparcel.py --demo --analyze handoff
       "added": 1,
       "deleted": 1,
       "changed": 2,
-      "hunks": 1
+      "hunks": 1,
+      "kind": "modify",
+      "groups": [
+        "source"
+      ],
+      "unknown_groups": []
     },
     {
       "file_index": 3,
@@ -41,7 +85,10 @@ python hunkparcel.py --demo --analyze handoff
       "added": 0,
       "deleted": 2,
       "changed": 2,
-      "hunks": 1
+      "hunks": 1,
+      "kind": "delete",
+      "groups": [],
+      "unknown_groups": []
     },
     {
       "file_index": 4,
@@ -49,7 +96,10 @@ python hunkparcel.py --demo --analyze handoff
       "added": null,
       "deleted": null,
       "changed": null,
-      "hunks": 0
+      "hunks": 0,
+      "kind": "binary",
+      "groups": [],
+      "unknown_groups": []
     },
     {
       "file_index": 5,
@@ -57,7 +107,10 @@ python hunkparcel.py --demo --analyze handoff
       "added": 0,
       "deleted": 0,
       "changed": 0,
-      "hunks": 0
+      "hunks": 0,
+      "kind": "mode",
+      "groups": [],
+      "unknown_groups": []
     },
     {
       "file_index": 6,
@@ -65,195 +118,79 @@ python hunkparcel.py --demo --analyze handoff
       "added": 0,
       "deleted": 0,
       "changed": 0,
-      "hunks": 0
+      "hunks": 0,
+      "kind": "add",
+      "groups": [],
+      "unknown_groups": []
     }
   ],
-  "priority_hunks": [
+  "groups": [
     {
-      "id": "1:1",
-      "file_index": 1,
-      "path": "src/app.py",
-      "hunk_index": 1,
-      "added": 1,
-      "deleted": 1,
-      "changed": 2,
-      "context": 1,
-      "old_range": [
+      "name": "source",
+      "file_occurrence_ids": [
         1,
         2
       ],
-      "new_range": [
-        1,
-        2
-      ],
-      "rank": 1
+      "unknown_occurrence_ids": []
     },
     {
-      "id": "1:2",
-      "file_index": 1,
-      "path": "src/app.py",
-      "hunk_index": 2,
-      "added": 2,
-      "deleted": 0,
-      "changed": 2,
-      "context": 0,
-      "old_range": [
-        9,
-        0
+      "name": "overlap",
+      "file_occurrence_ids": [
+        1
       ],
-      "new_range": [
-        10,
-        2
-      ],
-      "rank": 2
-    },
-    {
-      "id": "2:1",
-      "file_index": 2,
-      "path": "src/helper.py",
-      "hunk_index": 1,
-      "added": 1,
-      "deleted": 1,
-      "changed": 2,
-      "context": 1,
-      "old_range": [
-        1,
-        2
-      ],
-      "new_range": [
-        1,
-        2
-      ],
-      "rank": 3
-    },
-    {
-      "id": "3:1",
-      "file_index": 3,
-      "path": "docs/old.md",
-      "hunk_index": 1,
-      "added": 0,
-      "deleted": 2,
-      "changed": 2,
-      "context": 0,
-      "old_range": [
-        1,
-        2
-      ],
-      "new_range": [
-        0,
-        0
-      ],
-      "rank": 4
+      "unknown_occurrence_ids": []
     }
   ],
-  "metadata_only": [
-    {
-      "file_index": 4,
-      "path": "assets/icon.bin",
-      "type": "binary",
-      "binary": true,
-      "changed": null
-    },
-    {
-      "file_index": 5,
-      "path": "scripts/run",
-      "type": "mode",
-      "binary": false,
-      "changed": 0
-    },
-    {
-      "file_index": 6,
-      "path": "empty.txt",
-      "type": "add",
-      "binary": false,
-      "changed": 0
-    }
+  "unassigned": [
+    3,
+    4,
+    5,
+    6
   ],
-  "duplicate_groups": [
-    {
-      "fingerprint": "f5f969782916f665330c1ed10fe68630a15da92dbc8bafc37271b283e931077a",
-      "occurrences": [
-        {
-          "id": "1:1",
-          "file_index": 1,
-          "path": "src/app.py",
-          "old_range": [
-            1,
-            2
-          ],
-          "new_range": [
-            1,
-            2
-          ]
-        },
-        {
-          "id": "2:1",
-          "file_index": 2,
-          "path": "src/helper.py",
-          "old_range": [
-            1,
-            2
-          ],
-          "new_range": [
-            1,
-            2
-          ]
-        }
-      ]
-    }
+  "overlap": [
+    1
   ],
   "human_review": "not_recorded",
   "contains_patch_body": false,
-  "fingerprint_basis": "UTF-8-hunk-body-with-CRLF-normalized-to-LF-and-final-LF",
-  "reviewer_actions": [
-    "Inspect priority_hunks using source occurrence IDs and old/new ranges.",
-    "Inspect binary, mode, rename/copy and empty-file metadata separately.",
-    "Record actual review in the full-source coverage ledger."
-  ],
-  "privacy_scope": "omits-body-header-and-raw-metadata; retains-paths-counts-ranges-and-fingerprints"
+  "privacy_scope": "retains paths, group labels and counts; omits patch bodies"
 }
 ```
 
-## Git 审阅流程 / Git review workflow
+</details>
+
+## 保存与运行 / Save and run
+
+从 v1.12.0 升级的用户可直接复制下面的正确命令；同一分析参数只写一次。
+Users upgrading from v1.12.0 can copy this corrected command; each analysis mode appears once:
 
 ```sh
-git diff --no-ext-diff --no-color --no-textconv > change.diff
-python hunkparcel.py change.diff --analyze file-workload --analyze handoff
-python hunkparcel.py change.diff --include 'src/*' --analyze handoff
-python hunkparcel.py change.diff --select src/app.py:1 --hunks
-python hunkparcel.py change.diff --coverage-template > review.json
+python hunkparcel.py --demo --analyze file-workload
+python hunkparcel.py change.diff --analyze file-workload
 ```
 
-分析仅提供审阅线索；人工查看真实补丁后，才能在完整 source ledger 的 `reviewed` 中记录 occurrence ID。
-Analysis supplies review leads. Inspect the actual patch, record human review explicitly in the full-source
-ledger, then use `--coverage review.json`. Fingerprints, exports and generated summaries do not attest review.
+保存 UTF-8 JSON 策略（`schema` 为 1，`groups` 为具名规则数组），运行：
+Save a UTF-8 JSON policy (`schema: 1`, named rule array `groups`), then run:
 
-## 范围与来源 / Scope and provenance
+```json
+{"schema":1,"groups":[{"name":"source","prefix":"src/"}]}
+```
 
-分析 JSON 的 `scope` 同时记录范围与实际 file/hunk occurrence IDs。
-没有传任何筛选参数时为 `full-source`；只要传了 include/exclude/select/locate/fingerprints，
-就为 `filtered-selected`，即使命中了全部源内容。不会在 JSON 保留筛选词或指纹文件路径。
-Analysis JSON records scope and actual file/hunk occurrence IDs. No selector means `full-source`;
-any supplied selector means `filtered-selected`, even when it matches the entire source.
-Equal-size hunk selections remain distinguishable by occurrence IDs. Raw selector text is omitted.
-Selectors use source occurrence identities; repeated paths remain distinct and ambiguous `--select` fails.
+```sh
+python hunkparcel.py change.diff --policy policy.json
+```
 
-只有分析 JSON 总是带 `input_kind`：`synthetic-demo` 或 `user-diff`。
-真实 diff 的旧入口保持原有输出格式，不自动添加来源字段。
-`--demo --json`、`--demo --coverage-template`、`--demo --coverage FILE` 的 JSON 和 `--demo --output DIR`
-的 manifest 额外标记 `input_kind: synthetic-demo`。普通 demo 文本/Markdown 没有机器来源字段，始终是合成内容。
-Analysis JSON always includes `input_kind`; ordinary user-diff legacy output retains its existing schema.
-Demo legacy JSON, coverage JSON and export manifests carry an additive synthetic marker.
-Demo plain text and Markdown remain synthetic even though their legacy format has no provenance field.
-`--verify` checks bytes and metadata and does not certify provenance or human review.
-
-`source_sha256` 是完整 UTF-8 输入将 CRLF 规范化为 LF 后的 SHA256，筛选不改变它。
-The source hash covers the full UTF-8 input with CRLF normalized to LF; selection does not change it.
-二进制行数保持 `null`，汇总只加已知行数；未知二进制文件单独计数。
-Binary counts remain `null`; totals sum known lines and count unknown binary files separately.
-Empty selections produce empty rows; empty or malformed diffs fail explicitly.
-Repeat `--analyze` to combine modes. Analysis combines with selectors; incompatible legacy rendering,
-coverage or export operations fail explicitly. Old entry points remain available.
+同组谓词取交集；不同组独立匹配，交叉命中不合并，未分配 occurrence 保留。
+Rule predicates intersect; groups match independently. Overlaps and unassigned occurrences remain visible.
+分组针对文件 occurrence（包含零 hunk 元数据），索引中的路径只是标签。二进制行数为 null。
+Grouping uses file occurrences, including metadata-only files. Paths are labels; binary line counts are null.
+阈值遇到未知计数时列入 `unknown_groups`，不会冒充不匹配或已分配。
+Unknown threshold inputs stay in `unknown_groups`; unknown is not a known non-match or assignment.
+分组、指纹一致或覆盖不等于人工已审。输出保留文件名与组名，不自动脱敏。
+Grouping, fingerprint equality and coverage never imply human review. Filenames and group names are retained.
+错误退出 2；普通成功退出 0；明确启用且未通过的门禁退出 1。
+Invalid input exits 2; success exits 0; an explicitly enabled failing gate exits 1.
+新入口错误不回显补丁或策略内容。历史诊断可能回显输入，请保存在本地。
+New-operation errors omit patch and policy content; legacy diagnostic errors may echo input.
 
 ## 已有分析 / Available analyses
 
@@ -304,7 +241,7 @@ a short diagnostic without echoing patch lines. Legacy diagnostic commands can e
 <details>
 <summary>旧入口参考 / Legacy CLI reference</summary>
 
-# hunkparcel 1.11.0
+# 旧入口 / Legacy entry points
 
 Turn an existing unified diff into an offline review checklist. One file, no install,
 no network, no repository writes. Requires **Python 3.10+**; standard library only.
@@ -321,7 +258,7 @@ src/a.py  +2  -2
 docs/a.md +1  -1
 ```
 
-(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v1.30.0/hunkparcel.py)
+(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v2.0.0/hunkparcel.py)
 and run it directly.
 You can also create your input with `git diff --no-ext-diff --no-color > change.diff`.
 Check that the file is UTF-8; Windows PowerShell 5 redirection can emit UTF-16.
@@ -485,7 +422,7 @@ MIT licensed. See `LICENSE` and `RELEASE_NOTES.md`.
 严格校验文本 hunk 的双侧行数；未知格式与危险路径直接报错。
 输出是审阅视图，不代表代码已测试、已执行或已被人工审阅。
 
-## Coverage template (1.11.0)
+## Coverage template
 
 ```sh
 python hunkparcel.py example.diff --coverage-template > review.json
