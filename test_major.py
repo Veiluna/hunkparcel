@@ -92,3 +92,12 @@ class MajorAcceptance(unittest.TestCase):
         r = self.groups([{'name':'x','kind':'binary'}])
         self.assertEqual(r['groups'][0]['summary']['unknown_changed_occurrences'], 1)
 
+    def test_unassigned_gate(self):
+        self.assertEqual(self.call('--group-demo', '--fail-unassigned')[0], 1)
+        self.assertEqual(self.call('--fail-unassigned')[0], 2)
+        with tempfile.TemporaryDirectory() as d:
+            p, f = Path(d)/'p.json', Path(d)/'c.diff'
+            p.write_text('{"schema":1,"groups":[{"name":"all","exclude_prefix":"unused/"}]}')
+            f.write_text(hp.DEMO_DIFF)
+            self.assertEqual(self.call(str(f), '--policy', str(p), '--fail-unassigned')[0], 0)
+

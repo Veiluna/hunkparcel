@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "2.8.0"
+__version__ = "2.9.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -1089,11 +1089,13 @@ def group_report(files, text, policy, input_kind):
 def major_arguments(parser):
     parser.add_argument('--policy', type=Path, help='JSON named grouping policy; full source only')
     parser.add_argument('--group-demo', action='store_true', help='self-contained synthetic grouping example')
+    parser.add_argument('--fail-unassigned', action='store_true', help='exit 1 if any file occurrence has no known group')
     # MAJOR_ARGUMENTS
 
 
 def major_run(args):
     active = args.policy is not None or args.group_demo
+    active = active or args.fail_unassigned
     # MAJOR_ACTIVE
     if not active:
         return None
@@ -1119,6 +1121,10 @@ def major_run(args):
     files = parse_diff(text)
     report = group_report(files, text, policy, 'synthetic-demo' if args.group_demo else 'user-diff')
     code = 0
+    if args.fail_unassigned:
+        report['unassigned_gate'] = {'passed': not report['unassigned'], 'scope': 'full-source',
+                                     'unknown_counts_as_unassigned': True}
+        code = 1 if report['unassigned'] else 0
     # MAJOR_REPORT
     sys.stdout.write(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
     return code
@@ -1261,7 +1267,7 @@ def main(argv=None):
         sys.stdout.write(output)
         return 0
     except (OSError, UnicodeError, ValueError) as error:
-        if args.policy is not None or args.group_demo or args.analyze:
+        if args.policy is not None or args.group_demo or args.fail_unassigned or args.analyze:
             parser.error('invalid analysis input or options; validate the diff locally with legacy commands')
         parser.error(str(error))
 
