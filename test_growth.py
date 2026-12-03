@@ -136,3 +136,12 @@ class GrowthAcceptance(unittest.TestCase):
     def test_path_depths(self):
         result = self.demo('path-depths')['analyses']['path-depths']
         self.assertEqual(result['buckets'], [{'depth': 0, 'file_occurrences': 1}, {'depth': 1, 'file_occurrences': 5}])
+
+    def test_changed_lines(self):
+        result = self.demo('changed-lines')['analyses']['changed-lines']
+        rows = result['locations']
+        self.assertEqual(len(rows), 8)
+        self.assertEqual([(r['side'], r['line']) for r in rows[:4]], [('old', 1), ('new', 1), ('new', 10), ('new', 11)])
+        self.assertEqual([r['id'] for r in rows[-2:]], ['3:1', '3:1'])
+        self.assertFalse(result['contains_line_text'])
+        self.assertNotIn('old_synthetic', json.dumps(rows))

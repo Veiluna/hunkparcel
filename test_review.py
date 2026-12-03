@@ -66,3 +66,11 @@ class ReviewAcceptance(unittest.TestCase):
             reports.append(json.loads(self.cli(source, '--analyze', 'file-workload').stdout))
         self.assertEqual(reports[0]['source_sha256'], reports[1]['source_sha256'])
         self.assertEqual(reports[0]['source_sha256_basis'], 'UTF-8-input-with-CRLF-normalized-to-LF')
+
+    def test_rename_old_locator_uses_displayed_destination(self):
+        source = self.root / 'rename.diff'
+        source.write_text('diff --git a/old.py b/new.py\nsimilarity index 50%\nrename from old.py\nrename to new.py\n--- a/old.py\n+++ b/new.py\n@@ -1 +1 @@\n-a\n+b\n'.replace('\n', '\n'), encoding='utf-8')
+        result = json.loads(self.cli(source, '--analyze', 'changed-lines', '--locate', 'new.py:old:1').stdout)
+        self.assertEqual(result['scope']['hunk_occurrence_ids'], ['1:1'])
+        self.assertEqual(result['analyses']['changed-lines']['locations'][0]['path'], 'old.py')
+        self.cli(source, '--analyze', 'changed-lines', '--locate', 'old.py:old:1', ok=2)

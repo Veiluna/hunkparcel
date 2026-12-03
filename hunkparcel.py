@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "1.24.0"
+__version__ = "1.25.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -859,6 +859,24 @@ def analyze_path_depths(files, args):
             'buckets': [{'depth': depth, 'file_occurrences': groups[depth]} for depth in sorted(groups)]}
 
 
+
+def analyze_changed_lines(files, args):
+    locations = []
+    for entry in files:
+        for hunk in entry['hunks']:
+            old, new = hunk['old_range'][0], hunk['new_range'][0]
+            for line in hunk['lines']:
+                if line.startswith('-'):
+                    locations.append({'id': hunk['id'], 'file_index': entry['file_index'],
+                                      'path': entry['old_path'], 'side': 'old', 'line': old})
+                elif line.startswith('+'):
+                    locations.append({'id': hunk['id'], 'file_index': entry['file_index'],
+                                      'path': entry['new_path'], 'side': 'new', 'line': new})
+                old += line.startswith((' ', '-'))
+                new += line.startswith((' ', '+'))
+    return {'locations': locations, 'contains_line_text': False}
+
+
 # GROWTH_HELPERS
 ANALYZERS = {
     'file-workload': analyze_file_workload,
@@ -874,6 +892,7 @@ ANALYZERS = {
     'deletion-hunks': analyze_deletion_hunks,
     'large-hunks': analyze_large_hunks,
     'path-depths': analyze_path_depths,
+    'changed-lines': analyze_changed_lines,
 }
 
 # HELPERS
