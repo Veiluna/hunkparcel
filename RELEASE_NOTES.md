@@ -1,5 +1,5 @@
-# v2.4.0
+# v2.5.0
 
-已知改动行数下限；未知二进制计数保持未知。 / Minimum known changed lines; binary counts stay unknown.
+已知改动行数上限。 / Maximum known changed lines.
 
 Cumulative CLI; no human review inference. Standard library only.
