@@ -168,3 +168,15 @@ class GrowthAcceptance(unittest.TestCase):
         result = json.loads(self.cli(self.diff, '--analyze', 'hunk-gaps').stdout)
         gap = result['analyses']['hunk-gaps']['gaps'][0]
         self.assertEqual((gap['old_gap'], gap['new_gap']), (0, 0))
+
+    def test_change_budget(self):
+        unknown = json.loads(self.cli('--demo', '--analyze', 'change-budget', '--max-changed-lines', '8', ok=1).stdout)
+        self.assertEqual(unknown['analyses']['change-budget']['status'], 'unknown')
+        passed = json.loads(self.cli('--demo', '--analyze', 'change-budget', '--exclude', 'assets/*', '--max-changed-lines', '8').stdout)
+        self.assertEqual(passed['analyses']['change-budget']['status'], 'passed')
+        exceeded = json.loads(self.cli('--demo', '--analyze', 'change-budget', '--max-changed-lines', '7', ok=1).stdout)
+        self.assertEqual(exceeded['analyses']['change-budget']['status'], 'exceeded')
+        self.cli('--demo', '--max-changed-lines', '1', ok=2)
+        self.cli('--demo', '--analyze', 'change-budget', '--max-changed-lines', '-1', ok=2)
+        empty = json.loads(self.cli('--demo', '--analyze', 'change-budget', '--include', 'absent', '--max-changed-lines', '0').stdout)
+        self.assertEqual(empty['analyses']['change-budget']['status'], 'passed')

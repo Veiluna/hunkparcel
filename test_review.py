@@ -86,3 +86,12 @@ class ReviewAcceptance(unittest.TestCase):
         self.assertEqual(reports[0]['analyses'], reports[1]['analyses'])
         self.assertEqual(reports[0]['analyses']['duplicate-hunks']['fingerprint_basis'],
                          'UTF-8-hunk-body-with-CRLF-normalized-to-LF-and-final-LF')
+
+    def test_budget_gate_scope_records_actual_occurrences(self):
+        full = json.loads(self.cli('--demo', '--analyze', 'change-budget', ok=1).stdout)
+        self.assertEqual(full['analyses']['change-budget']['gate_scope'], full['scope'])
+        self.assertEqual(full['scope']['kind'], 'full-source')
+        one = json.loads(self.cli('--demo', '--analyze', 'change-budget', '--select', 'src/app.py:1').stdout)
+        two = json.loads(self.cli('--demo', '--analyze', 'change-budget', '--select', 'src/app.py:2').stdout)
+        self.assertEqual(one['analyses']['change-budget']['known_changed_lines'], two['analyses']['change-budget']['known_changed_lines'])
+        self.assertNotEqual(one['analyses']['change-budget']['gate_scope'], two['analyses']['change-budget']['gate_scope'])

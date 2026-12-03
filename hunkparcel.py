@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "1.28.0"
+__version__ = "1.29.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -916,6 +916,19 @@ def analyze_hunk_gaps(files, args):
     return {'gaps': gaps, 'meaning': 'unrepresented-lines-between-hunk-ranges-not-verified-unchanged-content'}
 
 
+
+def analyze_change_budget(files, args):
+    limit = 100 if args.max_changed_lines is None else args.max_changed_lines
+    rows = workload_rows(files)
+    known = sum(row['changed'] for row in rows if row['changed'] is not None)
+    unknown = sum(row['changed'] is None for row in rows)
+    status = 'exceeded' if known > limit else 'unknown' if unknown else 'passed'
+    return {'limit': limit, 'known_changed_lines': known, 'unknown_binary_files': unknown,
+            'status': status, 'passed': status == 'passed',
+            'gate_scope': analysis_scope(files, args),
+            'note': 'Unknown binary workload blocks a passing gate; selectors narrow scope.'}
+
+
 # GROWTH_HELPERS
 ANALYZERS = {
     'file-workload': analyze_file_workload,
@@ -935,6 +948,7 @@ ANALYZERS = {
     'duplicate-hunks': analyze_duplicate_hunks,
     'metadata-files': analyze_metadata_files,
     'hunk-gaps': analyze_hunk_gaps,
+    'change-budget': analyze_change_budget,
 }
 
 # HELPERS
@@ -962,6 +976,7 @@ def main(argv=None):
     parser.add_argument('--demo', action='store_true', help='use the built-in synthetic patch; no files required')
     parser.add_argument('--analyze', action='append', choices=sorted(ANALYZERS), default=[], help='JSON analysis mode; repeat to combine')
     parser.add_argument('--hunk-threshold', type=nonnegative, metavar='LINES', help='strict changed-line threshold for large-hunks (default 20)')
+    parser.add_argument('--max-changed-lines', type=nonnegative, metavar='LINES', help='change-budget limit (default 100); unknown binary workload fails closed')
     # ARGUMENTS
     args = parser.parse_args(argv)
     try:
@@ -974,6 +989,8 @@ def main(argv=None):
             raise DiffError('--verify is a standalone operation')
         if args.hunk_threshold is not None and 'large-hunks' not in args.analyze:
             raise DiffError('--hunk-threshold requires --analyze large-hunks')
+        if args.max_changed_lines is not None and 'change-budget' not in args.analyze:
+            raise DiffError('--max-changed-lines requires --analyze change-budget')
         # ANALYSIS_VALIDATION
         if args.verify:
             if args.coverage or args.coverage_template or args.diff is not None or any((args.include, args.exclude, args.select, args.locate,
@@ -1022,6 +1039,8 @@ def main(argv=None):
                                                    args.group_depth is not None, args.context is not None))):
             report = analysis_report(files, args, text)
             sys.stdout.write(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
+            if 'change-budget' in report['analyses'] and not report['analyses']['change-budget']['passed']:
+                return 1
             # ANALYSIS_EXIT
             return 0
         # AFTER_SELECTION
