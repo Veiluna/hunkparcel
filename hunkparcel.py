@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "2.3.0"
+__version__ = "2.4.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -967,7 +967,7 @@ ANALYZERS = {
 }
 
 # Saved named grouping policies; grouping is not a review assertion.
-POLICY_FIELDS = {'kind', 'suffix', 'path', 'prefix'}
+POLICY_FIELDS = {'min_changed', 'kind', 'suffix', 'path', 'prefix'}
 POLICY_DEMO_GROUPS = [{'name': 'source', 'prefix': 'src/'},
                       {'name': 'overlap', 'prefix': 'src/app'}]
 
@@ -1001,6 +1001,8 @@ def policy_validate(policy):
             raise DiffError('suffix must be nonempty printable text')
         if 'kind' in rule and rule['kind'] not in ['binary', 'rename', 'copy', 'mode', 'add', 'delete', 'modify']:
             raise DiffError('unsupported file kind')
+        if 'min_changed' in rule:
+            policy_limit(rule['min_changed'])
         # POLICY_VALIDATE
     return policy
 
@@ -1026,6 +1028,8 @@ def policy_match(row, rule):
         checks.append(row['path'].endswith(rule['suffix']))
     if 'kind' in rule:
         checks.append(row['kind'] == rule['kind'])
+    if 'min_changed' in rule:
+        checks.append(None if row['changed'] is None else row['changed'] >= rule['min_changed'])
     # POLICY_MATCH
     if False in checks:
         return False
@@ -1106,6 +1110,8 @@ POLICY_DEMO_GROUPS.append({'name': 'exact', 'path': 'src/app.py'})
 POLICY_DEMO_GROUPS.append({'name': 'python', 'suffix': '.py'})
 
 POLICY_DEMO_GROUPS.append({'name': 'binary', 'kind': 'binary'})
+
+POLICY_DEMO_GROUPS.append({'name': 'large', 'min_changed': 3})
 
 # MAJOR_HELPERS
 

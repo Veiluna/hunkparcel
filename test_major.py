@@ -65,3 +65,10 @@ class MajorAcceptance(unittest.TestCase):
         with self.assertRaises(hp.DiffError):
             self.groups([{'name':'x','kind':'unknown'}])
 
+    def test_policy_min_changed(self):
+        r = self.groups([{'name':'x','min_changed':3}])
+        self.assertEqual(r['groups'][0]['file_occurrence_ids'], [1])
+        self.assertEqual(r['groups'][0]['unknown_occurrence_ids'], [4])
+        with self.assertRaises(hp.DiffError):
+            self.groups([{'name':'x','min_changed':True}])
+
