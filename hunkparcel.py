@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "2.2.0"
+__version__ = "2.3.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -967,7 +967,7 @@ ANALYZERS = {
 }
 
 # Saved named grouping policies; grouping is not a review assertion.
-POLICY_FIELDS = {'suffix', 'path', 'prefix'}
+POLICY_FIELDS = {'kind', 'suffix', 'path', 'prefix'}
 POLICY_DEMO_GROUPS = [{'name': 'source', 'prefix': 'src/'},
                       {'name': 'overlap', 'prefix': 'src/app'}]
 
@@ -999,6 +999,8 @@ def policy_validate(policy):
             policy_path(rule['path'])
         if 'suffix' in rule and (not isinstance(rule['suffix'], str) or not rule['suffix'] or any(ord(c) < 32 for c in rule['suffix'])):
             raise DiffError('suffix must be nonempty printable text')
+        if 'kind' in rule and rule['kind'] not in ['binary', 'rename', 'copy', 'mode', 'add', 'delete', 'modify']:
+            raise DiffError('unsupported file kind')
         # POLICY_VALIDATE
     return policy
 
@@ -1022,6 +1024,8 @@ def policy_match(row, rule):
         checks.append(row['path'] == rule['path'])
     if 'suffix' in rule:
         checks.append(row['path'].endswith(rule['suffix']))
+    if 'kind' in rule:
+        checks.append(row['kind'] == rule['kind'])
     # POLICY_MATCH
     if False in checks:
         return False
@@ -1100,6 +1104,8 @@ def major_run(args):
 POLICY_DEMO_GROUPS.append({'name': 'exact', 'path': 'src/app.py'})
 
 POLICY_DEMO_GROUPS.append({'name': 'python', 'suffix': '.py'})
+
+POLICY_DEMO_GROUPS.append({'name': 'binary', 'kind': 'binary'})
 
 # MAJOR_HELPERS
 

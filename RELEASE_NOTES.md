@@ -1,5 +1,5 @@
-# v2.2.0
+# v2.3.0
 
-路径后缀匹配，区分大小写。 / Case-sensitive suffix matching.
+按文件类别分组。 / File change-category grouping.
 
 Cumulative CLI; no human review inference. Standard library only.

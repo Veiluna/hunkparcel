@@ -60,3 +60,8 @@ class MajorAcceptance(unittest.TestCase):
     def test_policy_suffix(self):
         self.assertEqual(self.groups([{'name':'x','suffix':'.py'}])['groups'][0]['file_occurrence_ids'], [1,2])
 
+    def test_policy_kind(self):
+        self.assertEqual(self.groups([{'name':'x','kind':'binary'}])['groups'][0]['file_occurrence_ids'], [4])
+        with self.assertRaises(hp.DiffError):
+            self.groups([{'name':'x','kind':'unknown'}])
+
