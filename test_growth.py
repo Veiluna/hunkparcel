@@ -65,3 +65,12 @@ class GrowthAcceptance(unittest.TestCase):
         self.assertEqual(rows['assets']['unknown_binary_files'], 1)
         self.assertEqual(rows['.']['file_occurrences'], 1)
         self.assertEqual(self.demo('file-workload', 'directory-workload')['file_occurrences'], 6)
+
+    def test_extension_workload(self):
+        rows = {r['group']: r for r in self.demo('extension-workload')['analyses']['extension-workload']['groups']}
+        self.assertEqual(rows['.py']['known_added'], 4)
+        self.assertEqual(rows['.bin']['unknown_binary_files'], 1)
+        self.assertEqual(rows['(none)']['file_occurrences'], 1)
+        self.diff.write_text('--- .gitignore\n+++ .gitignore\n@@ -1 +1 @@\n-a\n+b\n', encoding='utf-8')
+        rows = json.loads(self.cli(self.diff, '--analyze', 'extension-workload').stdout)['analyses']['extension-workload']['groups']
+        self.assertEqual(rows[0]['group'], '(none)')

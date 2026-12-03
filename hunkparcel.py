@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "1.13.0"
+__version__ = "1.14.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -739,10 +739,19 @@ def grouped_workload(files, key):
     return {'groups': [groups[name] for name in sorted(groups)]}
 
 
+
+def analyze_extension_workload(files, args):
+    def extension(path):
+        name = path.rsplit('/', 1)[-1]
+        return '.' + name.rsplit('.', 1)[-1] if '.' in name[1:] else '(none)'
+    return grouped_workload(files, extension)
+
+
 # GROWTH_HELPERS
 ANALYZERS = {
     'file-workload': analyze_file_workload,
     'directory-workload': analyze_directory_workload,
+    'extension-workload': analyze_extension_workload,
 }
 
 # HELPERS
