@@ -161,3 +161,12 @@ class MajorAcceptance(unittest.TestCase):
         a['files'][0].pop('hunks')
         self.assertIsNone(self.detail(hp.compare_indexes(a,b))['hunks_delta'])
 
+    def test_duplicate_paths(self):
+        a,b=self.indexes()
+        extra=json.loads(json.dumps(a['files'][0]))
+        extra['file_index']=90
+        a['files'].append(extra)
+        r=hp.compare_indexes(a,b)
+        self.assertEqual(r['ambiguities'][0], {'path':'src/app.py','before_occurrences':[1,90],'after_occurrences':[1]})
+        self.assertNotIn('src/app.py', [x['path'] for x in r['details']])
+

@@ -1,6 +1,6 @@
-# HunkParcel v3.5.0
+# HunkParcel v3.6.0
 
-[下载单文件 / Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v3.5.0/hunkparcel.py)
+[下载单文件 / Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v3.6.0/hunkparcel.py)
 
 Python 3.10+，仅标准库，离线。把单个文件放入空目录即可运行本版合成演示。
 Python 3.10+, standard library only, offline. Put only this file in an empty directory:
@@ -9,7 +9,7 @@ Python 3.10+, standard library only, offline. Put only this file in an empty dir
 python hunkparcel.py --revision-demo
 ```
 
-**实际合成结果 / Actual synthetic result:** 1 added paths; 1 removed paths; 3 changed fingerprints; 0 ambiguous paths; exit 0.
+**实际合成结果 / Actual synthetic result:** 1 added paths; 1 removed paths; 2 changed fingerprints; 1 ambiguous paths; exit 0.
 
 ## 真实补丁入口 / Real patch input
 
@@ -30,7 +30,7 @@ After saving the index, the CLI writes the result to stdout. A closed pipe can p
 
 ## 本版行为 / Added behavior
 
-跨修订 hunk 数差。 / Hunk count delta across revisions.
+列出重复路径两侧 occurrence IDs，拒绝假配对。 / Explain duplicate-path ambiguity with occurrence IDs; never guess pairing.
 
 <details>
 <summary>完整合成输出 / Complete synthetic output</summary>
@@ -39,8 +39,8 @@ After saving the index, the CLI writes the result to stdout. A closed pipe can p
 {
   "schema": 1,
   "artifact_kind": "hunkparcel-index-diff",
-  "version": "3.5.0",
-  "left_source_sha256": "1ec094b4f4eb82f56c80e334235e7e43e58dbb306a6068b7f42559878772611f",
+  "version": "3.6.0",
+  "left_source_sha256": "856145d51d0313a022b066951df9a1f3293884f034cf524ddd5e8bf226624808",
   "right_source_sha256": "f0a5114109888dee26b898ee7bdaafdef34f43fbed74ea155fac191386241c73",
   "input_kinds": [
     "synthetic-demo",
@@ -54,14 +54,15 @@ After saving the index, the CLI writes the result to stdout. A closed pipe can p
   ],
   "fingerprint_changed_paths": [
     "empty.txt",
-    "src/app.py",
-    "src/helper.py"
+    "src/app.py"
   ],
   "fingerprint_unchanged_paths": [
     "assets/icon.bin",
     "scripts/run"
   ],
-  "ambiguous_paths": [],
+  "ambiguous_paths": [
+    "src/helper.py"
+  ],
   "details": [
     {
       "path": "assets/icon.bin",
@@ -162,38 +163,24 @@ After saving the index, the CLI writes the result to stdout. A closed pipe can p
       "added_delta": 3,
       "deleted_delta": 2,
       "hunks_delta": 1
-    },
-    {
-      "path": "src/helper.py",
-      "before_occurrence": 2,
-      "after_occurrence": 2,
-      "groups_change": {
-        "status": "changed",
-        "added": [
-          "handoff"
-        ],
-        "removed": [
-          "python",
-          "small",
-          "source"
-        ],
-        "uncertain_transitions": [],
-        "unknown_groups": []
-      },
-      "kind_change": {
-        "status": "unchanged",
-        "before": "modify",
-        "after": "modify"
-      },
-      "added_delta": 0,
-      "deleted_delta": 0,
-      "hunks_delta": 0
     }
   ],
   "human_review": "not_recorded",
   "contains_patch_body": false,
   "identity_basis": "unique-exact-path-only; duplicate paths are not paired; renames are add/remove",
-  "privacy_scope": "retains filenames and groups; no patch body; hashes do not prove review"
+  "privacy_scope": "retains filenames and groups; no patch body; hashes do not prove review",
+  "ambiguities": [
+    {
+      "path": "src/helper.py",
+      "before_occurrences": [
+        2,
+        7
+      ],
+      "after_occurrences": [
+        2
+      ]
+    }
+  ]
 }
 ```
 
@@ -325,7 +312,7 @@ src/a.py  +2  -2
 docs/a.md +1  -1
 ```
 
-(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v3.5.0/hunkparcel.py)
+(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v3.6.0/hunkparcel.py)
 and run it directly.
 You can also create your input with `git diff --no-ext-diff --no-color > change.diff`.
 Check that the file is UTF-8; Windows PowerShell 5 redirection can emit UTF-16.

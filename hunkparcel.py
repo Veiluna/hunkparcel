@@ -10,7 +10,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "3.5.0"
+__version__ = "3.6.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -1266,6 +1266,7 @@ def membership_changes(before, after):
 def compare_indexes(left, right):
     index_validate(left)
     index_validate(right)
+    ambiguities = []
     old, new = {}, {}
     for row in left['files']:
         old.setdefault(row['path'], []).append(row)
@@ -1277,6 +1278,8 @@ def compare_indexes(left, right):
         before, after = old.get(path, []), new.get(path, [])
         if len(before) > 1 or len(after) > 1:
             ambiguous.append(path)
+            ambiguities.append({'path': path, 'before_occurrences': [r['file_index'] for r in before],
+                                'after_occurrences': [r['file_index'] for r in after]})
             # COMPARE_AMBIGUOUS
             continue
         if not before:
@@ -1309,6 +1312,7 @@ def compare_indexes(left, right):
               'details': details, 'human_review': 'not_recorded', 'contains_patch_body': False,
               'identity_basis': 'unique-exact-path-only; duplicate paths are not paired; renames are add/remove',
               'privacy_scope': 'retains filenames and groups; no patch body; hashes do not prove review'}
+    report['ambiguities'] = ambiguities
     # COMPARE_REPORT
     return report
 
@@ -1326,6 +1330,8 @@ def revision_demo():
     after_text = after_text.replace('@@ -1,2 +1,4 @@', '@@ -1,3 +1,4 @@', 1)
     after_text = after_text.replace('-old_synthetic\n', '-old_synthetic\n-extra_removed\n', 1)
     after_text = after_text.replace('diff --git a/src/helper.py', '@@ -20 +22 @@\n-old_third\n+new_third\ndiff --git a/src/helper.py', 1)
+    helper = before_text[before_text.index('diff --git a/src/helper.py'):before_text.index('diff --git a/docs/old.md')]
+    before_text += helper
     # REVISION_INPUT
     before_files, after_files = parse_diff(before_text), parse_diff(after_text)
     left = build_index(before_files, group_report(before_files, before_text, policy, 'synthetic-demo'))
