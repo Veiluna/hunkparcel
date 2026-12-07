@@ -1,16 +1,16 @@
 {
   "product": "hunkparcel",
-  "version": "3.16.0",
-  "parent": "3.15.0",
-  "feature": "Large-file threshold",
+  "version": "3.17.0",
+  "parent": "3.16.0",
+  "feature": "Metadata-only inspection",
   "checks": {
     "minimum": {
       "returncode": 0,
-      "tail": "----------------------------------------------------------------------\nRan 104 tests in 40.249s\n\nOK\n"
+      "tail": "----------------------------------------------------------------------\nRan 104 tests in 40.237s\n\nOK\n"
     },
     "current": {
       "returncode": 0,
-      "tail": "----------------------------------------------------------------------\nRan 104 tests in 54.785s\n\nOK\n"
+      "tail": "----------------------------------------------------------------------\nRan 104 tests in 54.548s\n\nOK\n"
     },
     "lint": "All checks passed!",
     "demo": {
@@ -34,5 +34,5 @@
       "stdout": "\u5df2\u4fdd\u5b58\u79bb\u7ebf\u5de5\u4f5c\u53f0\uff1b\u8bf7\u5728\u672c\u5730\u6253\u5f00\u65b0 HTML\u3002\u4eba\u5de5\u5ba1\u9605\uff1anot_recorded\u3002"
     }
   },
-  "source_sha256": "f7ce81d40fa5b5a3d81baa372949d5ac7c313940dab0fbd421aec3052ead1d47"
+  "source_sha256": "fd268336574119242cd64ae55ed224453855b5a23b4a3907a6b69fad64e75c18"
 }
