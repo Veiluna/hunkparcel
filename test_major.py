@@ -155,3 +155,9 @@ class MajorAcceptance(unittest.TestCase):
         a['files'][0].pop('deleted')
         self.assertIsNone(self.detail(hp.compare_indexes(a,b))['deleted_delta'])
 
+    def test_compare_hunks(self):
+        a,b=self.indexes()
+        self.assertEqual(self.detail(hp.compare_indexes(a,b))['hunks_delta'], 1)
+        a['files'][0].pop('hunks')
+        self.assertIsNone(self.detail(hp.compare_indexes(a,b))['hunks_delta'])
+

@@ -1,6 +1,6 @@
-# v3.4.0
+# v3.5.0
 
-已知删除行差。 / Known deleted-line delta.
+跨修订 hunk 数差。 / Hunk count delta across revisions.
 
 Cumulative CLI; no human review inference. Standard library only.
 

@@ -1,6 +1,6 @@
-# HunkParcel v3.4.0
+# HunkParcel v3.5.0
 
-[下载单文件 / Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v3.4.0/hunkparcel.py)
+[下载单文件 / Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v3.5.0/hunkparcel.py)
 
 Python 3.10+，仅标准库，离线。把单个文件放入空目录即可运行本版合成演示。
 Python 3.10+, standard library only, offline. Put only this file in an empty directory:
@@ -30,7 +30,7 @@ After saving the index, the CLI writes the result to stdout. A closed pipe can p
 
 ## 本版行为 / Added behavior
 
-已知删除行差。 / Known deleted-line delta.
+跨修订 hunk 数差。 / Hunk count delta across revisions.
 
 <details>
 <summary>完整合成输出 / Complete synthetic output</summary>
@@ -39,9 +39,9 @@ After saving the index, the CLI writes the result to stdout. A closed pipe can p
 {
   "schema": 1,
   "artifact_kind": "hunkparcel-index-diff",
-  "version": "3.4.0",
+  "version": "3.5.0",
   "left_source_sha256": "1ec094b4f4eb82f56c80e334235e7e43e58dbb306a6068b7f42559878772611f",
-  "right_source_sha256": "2116339b45e57cfd4d5425b792d4f2574403464a5e7162c4b97d486a25bb9e5e",
+  "right_source_sha256": "f0a5114109888dee26b898ee7bdaafdef34f43fbed74ea155fac191386241c73",
   "input_kinds": [
     "synthetic-demo",
     "synthetic-demo"
@@ -90,7 +90,8 @@ After saving the index, the CLI writes the result to stdout. A closed pipe can p
         "after": "binary"
       },
       "added_delta": null,
-      "deleted_delta": null
+      "deleted_delta": null,
+      "hunks_delta": 0
     },
     {
       "path": "empty.txt",
@@ -109,7 +110,8 @@ After saving the index, the CLI writes the result to stdout. A closed pipe can p
         "after": "mode"
       },
       "added_delta": 0,
-      "deleted_delta": 0
+      "deleted_delta": 0,
+      "hunks_delta": 0
     },
     {
       "path": "scripts/run",
@@ -128,7 +130,8 @@ After saving the index, the CLI writes the result to stdout. A closed pipe can p
         "after": "mode"
       },
       "added_delta": 0,
-      "deleted_delta": 0
+      "deleted_delta": 0,
+      "hunks_delta": 0
     },
     {
       "path": "src/app.py",
@@ -156,8 +159,9 @@ After saving the index, the CLI writes the result to stdout. A closed pipe can p
         "before": "modify",
         "after": "modify"
       },
-      "added_delta": 2,
-      "deleted_delta": 1
+      "added_delta": 3,
+      "deleted_delta": 2,
+      "hunks_delta": 1
     },
     {
       "path": "src/helper.py",
@@ -182,7 +186,8 @@ After saving the index, the CLI writes the result to stdout. A closed pipe can p
         "after": "modify"
       },
       "added_delta": 0,
-      "deleted_delta": 0
+      "deleted_delta": 0,
+      "hunks_delta": 0
     }
   ],
   "human_review": "not_recorded",
@@ -320,7 +325,7 @@ src/a.py  +2  -2
 docs/a.md +1  -1
 ```
 
-(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v3.4.0/hunkparcel.py)
+(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v3.5.0/hunkparcel.py)
 and run it directly.
 You can also create your input with `git diff --no-ext-diff --no-color > change.diff`.
 Check that the file is UTF-8; Windows PowerShell 5 redirection can emit UTF-16.

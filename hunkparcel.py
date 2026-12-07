@@ -10,7 +10,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "3.4.0"
+__version__ = "3.5.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -1180,6 +1180,7 @@ def build_index(files, report):
         row['kind'] = grouped['kind']
         row['added'] = grouped['added']
         row['deleted'] = grouped['deleted']
+        row['hunks'] = grouped['hunks']
         # INDEX_ROW
         rows.append(row)
     return {'schema': 1, 'artifact_kind': 'hunkparcel-index', 'version': __version__,
@@ -1223,6 +1224,8 @@ def index_validate(document):
             policy_limit(row['added'])
         if 'deleted' in row and row['deleted'] is not None:
             policy_limit(row['deleted'])
+        if 'hunks' in row and row['hunks'] is not None:
+            policy_limit(row['hunks'])
         # INDEX_VALIDATE
     return document
 
@@ -1294,6 +1297,8 @@ def compare_indexes(left, right):
             if a.get('added') is not None and b.get('added') is not None else None)
         item['deleted_delta'] = (b['deleted'] - a['deleted']
             if a.get('deleted') is not None and b.get('deleted') is not None else None)
+        item['hunks_delta'] = (b['hunks'] - a['hunks']
+            if a.get('hunks') is not None and b.get('hunks') is not None else None)
         # COMPARE_DETAIL
         details.append(item)
     report = {'schema': 1, 'artifact_kind': 'hunkparcel-index-diff', 'version': __version__,
@@ -1320,6 +1325,7 @@ def revision_demo():
     after_text = after_text.replace('+changed_synthetic\n', '+changed_synthetic\n+extra_one\n+extra_two\n', 1)
     after_text = after_text.replace('@@ -1,2 +1,4 @@', '@@ -1,3 +1,4 @@', 1)
     after_text = after_text.replace('-old_synthetic\n', '-old_synthetic\n-extra_removed\n', 1)
+    after_text = after_text.replace('diff --git a/src/helper.py', '@@ -20 +22 @@\n-old_third\n+new_third\ndiff --git a/src/helper.py', 1)
     # REVISION_INPUT
     before_files, after_files = parse_diff(before_text), parse_diff(after_text)
     left = build_index(before_files, group_report(before_files, before_text, policy, 'synthetic-demo'))
@@ -1353,6 +1359,8 @@ def save_new_document(path, document):
 COMPARE_METRICS.append('added')
 
 COMPARE_METRICS.append('deleted')
+
+COMPARE_METRICS.append('hunks')
 
 # REVISION_HELPERS
 
