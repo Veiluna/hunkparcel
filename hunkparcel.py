@@ -10,7 +10,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "3.2.0"
+__version__ = "3.3.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -1178,6 +1178,7 @@ def build_index(files, report):
                'fingerprint': fingerprint, 'groups': grouped['groups'],
                'unknown_groups': grouped['unknown_groups']}
         row['kind'] = grouped['kind']
+        row['added'] = grouped['added']
         # INDEX_ROW
         rows.append(row)
     return {'schema': 1, 'artifact_kind': 'hunkparcel-index', 'version': __version__,
@@ -1217,6 +1218,8 @@ def index_validate(document):
             raise DiffError('invalid index unknown-group names')
         if 'kind' in row and row['kind'] not in ['binary', 'rename', 'copy', 'mode', 'add', 'delete', 'modify']:
             raise DiffError('invalid index file kind')
+        if 'added' in row and row['added'] is not None:
+            policy_limit(row['added'])
         # INDEX_VALIDATE
     return document
 
@@ -1284,6 +1287,8 @@ def compare_indexes(left, right):
         if 'kind' in a and 'kind' in b:
             item['kind_change'] = {'status': 'changed' if a['kind'] != b['kind'] else 'unchanged',
                                    'before': a['kind'], 'after': b['kind']}
+        item['added_delta'] = (b['added'] - a['added']
+            if a.get('added') is not None and b.get('added') is not None else None)
         # COMPARE_DETAIL
         details.append(item)
     report = {'schema': 1, 'artifact_kind': 'hunkparcel-index-diff', 'version': __version__,
@@ -1306,6 +1311,8 @@ def revision_demo():
     right_policy = policy
     right_policy = {'schema': 1, 'groups': [{'name': 'handoff', 'prefix': 'src/'}]}
     after_text = after_text.replace('diff --git a/empty.txt b/empty.txt\nnew file mode 100644', 'diff --git a/empty.txt b/empty.txt\nold mode 100644\nnew mode 100755')
+    after_text = after_text.replace('@@ -1,2 +1,2 @@', '@@ -1,2 +1,4 @@', 1)
+    after_text = after_text.replace('+changed_synthetic\n', '+changed_synthetic\n+extra_one\n+extra_two\n', 1)
     # REVISION_INPUT
     before_files, after_files = parse_diff(before_text), parse_diff(after_text)
     left = build_index(before_files, group_report(before_files, before_text, policy, 'synthetic-demo'))
@@ -1335,6 +1342,8 @@ def save_new_document(path, document):
             # Cleanup cannot reverse publication or replace a write/publication error.
             pass
 
+
+COMPARE_METRICS.append('added')
 
 # REVISION_HELPERS
 

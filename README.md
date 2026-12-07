@@ -1,6 +1,6 @@
-# HunkParcel v3.2.0
+# HunkParcel v3.3.0
 
-[下载单文件 / Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v3.2.0/hunkparcel.py)
+[下载单文件 / Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v3.3.0/hunkparcel.py)
 
 Python 3.10+，仅标准库，离线。把单个文件放入空目录即可运行本版合成演示。
 Python 3.10+, standard library only, offline. Put only this file in an empty directory:
@@ -30,7 +30,7 @@ After saving the index, the CLI writes the result to stdout. A closed pipe can p
 
 ## 本版行为 / Added behavior
 
-跨修订文件类别变化。 / File category changes across revisions.
+已知新增行差；缺失或二进制未知为 null。 / Known added-line delta; missing/binary counts remain null.
 
 <details>
 <summary>完整合成输出 / Complete synthetic output</summary>
@@ -39,9 +39,9 @@ After saving the index, the CLI writes the result to stdout. A closed pipe can p
 {
   "schema": 1,
   "artifact_kind": "hunkparcel-index-diff",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "left_source_sha256": "1ec094b4f4eb82f56c80e334235e7e43e58dbb306a6068b7f42559878772611f",
-  "right_source_sha256": "b7e05a9f9c4a345287af5b5ba84fe96307bd8a9d55633c36a3bcd2448c517ce0",
+  "right_source_sha256": "1d05c1cd11ab4eee4c78801c17f028dca0c5d76ec808206e52ee7212e1e7525c",
   "input_kinds": [
     "synthetic-demo",
     "synthetic-demo"
@@ -88,7 +88,8 @@ After saving the index, the CLI writes the result to stdout. A closed pipe can p
         "status": "unchanged",
         "before": "binary",
         "after": "binary"
-      }
+      },
+      "added_delta": null
     },
     {
       "path": "empty.txt",
@@ -105,7 +106,8 @@ After saving the index, the CLI writes the result to stdout. A closed pipe can p
         "status": "changed",
         "before": "add",
         "after": "mode"
-      }
+      },
+      "added_delta": 0
     },
     {
       "path": "scripts/run",
@@ -122,7 +124,8 @@ After saving the index, the CLI writes the result to stdout. A closed pipe can p
         "status": "unchanged",
         "before": "mode",
         "after": "mode"
-      }
+      },
+      "added_delta": 0
     },
     {
       "path": "src/app.py",
@@ -149,7 +152,8 @@ After saving the index, the CLI writes the result to stdout. A closed pipe can p
         "status": "unchanged",
         "before": "modify",
         "after": "modify"
-      }
+      },
+      "added_delta": 2
     },
     {
       "path": "src/helper.py",
@@ -172,7 +176,8 @@ After saving the index, the CLI writes the result to stdout. A closed pipe can p
         "status": "unchanged",
         "before": "modify",
         "after": "modify"
-      }
+      },
+      "added_delta": 0
     }
   ],
   "human_review": "not_recorded",
@@ -310,7 +315,7 @@ src/a.py  +2  -2
 docs/a.md +1  -1
 ```
 
-(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v3.2.0/hunkparcel.py)
+(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v3.3.0/hunkparcel.py)
 and run it directly.
 You can also create your input with `git diff --no-ext-diff --no-color > change.diff`.
 Check that the file is UTF-8; Windows PowerShell 5 redirection can emit UTF-16.

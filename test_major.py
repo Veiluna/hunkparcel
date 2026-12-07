@@ -142,3 +142,10 @@ class MajorAcceptance(unittest.TestCase):
         a['files'][0].pop('kind')
         self.assertEqual(self.detail(hp.compare_indexes(a,b))['kind_change']['status'], 'unknown')
 
+    def test_compare_added(self):
+        a,b=self.indexes()
+        self.assertGreaterEqual(self.detail(hp.compare_indexes(a,b))['added_delta'], 2)
+        a['files'][0].pop('added')
+        self.assertIsNone(self.detail(hp.compare_indexes(a,b))['added_delta'])
+        self.assertIsNone(hp.compare_indexes(*self.indexes())['details'][0]['added_delta'])
+
