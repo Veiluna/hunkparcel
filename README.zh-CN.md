@@ -1,8 +1,8 @@
-# HunkParcel v3.10.0
+# HunkParcel v3.11.0
 
-[下载本版单文件](https://github.com/Veiluna/hunkparcel/releases/download/v3.10.0/hunkparcel.py) · Python 3.10+
+[下载本版单文件](https://github.com/Veiluna/hunkparcel/releases/download/v3.11.0/hunkparcel.py) · Python 3.10+
 
-**补丁工作量工作台。** 从自己的本地补丁生成简体中文离线工作台。仅使用 Python 标准库，无需安装依赖、服务器或网络。
+**路径即时搜索。** 从自己的本地补丁生成简体中文离线工作台。仅使用 Python 标准库，无需安装依赖、服务器或网络。
 
 ```sh
 python hunkparcel.py --demo --workbench review.html
@@ -26,11 +26,12 @@ python hunkparcel.py example.diff --workbench external.html
 
 ## 本版新增操作
 
-补丁工作量工作台。在默认中文页面中操作，并核对结果区随操作更新。
+路径即时搜索。在默认中文页面中操作，并核对结果区随操作更新。
 
 ## 累积交互能力
 
 - 补丁工作量工作台
+- 路径即时搜索
 
 ## 证据边界
 

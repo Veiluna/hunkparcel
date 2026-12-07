@@ -1,8 +1,8 @@
-# HunkParcel 3.10.0
+# HunkParcel 3.11.0
 
-[Download HunkParcel v3.10.0 single file](https://github.com/Veiluna/hunkparcel/releases/download/v3.10.0/hunkparcel.py) · Python 3.10+
+[Download HunkParcel v3.11.0 single file](https://github.com/Veiluna/hunkparcel/releases/download/v3.11.0/hunkparcel.py) · Python 3.10+
 
-**Patch workload workbench.** Generate a local interactive HTML workbench from your own patch. Standard library only; no server, dependencies or network required.
+**Instant path search.** Generate a local interactive HTML workbench from your own patch. Standard library only; no server, dependencies or network required.
 
 ```sh
 python hunkparcel.py --demo --workbench WORKBENCH_DEMO.html
@@ -26,11 +26,12 @@ Each destination must be new. Input parsing and output encoding finish before pu
 
 ## This release
 
-Patch workload workbench. See [browser acceptance and validation](VALIDATION.md).
+Instant path search. See [browser acceptance and validation](VALIDATION.md).
 
 ## Cumulative workbench operations
 
 - Patch workload workbench
+- Instant path search
 
 ## Historical v3.9.0 CLI reference
 
