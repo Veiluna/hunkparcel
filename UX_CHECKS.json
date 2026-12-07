@@ -1,16 +1,16 @@
 {
   "product": "hunkparcel",
-  "version": "3.21.0",
-  "parent": "3.20.0",
-  "feature": "Hunk navigation",
+  "version": "3.22.0",
+  "parent": "3.21.0",
+  "feature": "Patch physical-line locations",
   "checks": {
     "minimum": {
       "returncode": 0,
-      "tail": "----------------------------------------------------------------------\nRan 104 tests in 34.145s\n\nOK\n"
+      "tail": "----------------------------------------------------------------------\nRan 104 tests in 25.956s\n\nOK\n"
     },
     "current": {
       "returncode": 0,
-      "tail": "----------------------------------------------------------------------\nRan 104 tests in 35.969s\n\nOK\n"
+      "tail": "----------------------------------------------------------------------\nRan 104 tests in 35.493s\n\nOK\n"
     },
     "lint": "All checks passed!",
     "demo": {
@@ -34,5 +34,5 @@
       "stdout": "\u5df2\u4fdd\u5b58\u79bb\u7ebf\u5de5\u4f5c\u53f0\uff1b\u8bf7\u5728\u672c\u5730\u6253\u5f00\u65b0 HTML\u3002\u4eba\u5de5\u5ba1\u9605\uff1anot_recorded\u3002"
     }
   },
-  "source_sha256": "1f124e72817d70ecba74e46daaa68ddb0f82e0b0acfa6c30ed6348040b119e98"
+  "source_sha256": "94d89f1b2ddc16555c1a858e7af880444da6320168a082075d2a2e3f8cc3f3b3"
 }
