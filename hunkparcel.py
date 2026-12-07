@@ -10,7 +10,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "3.7.0"
+__version__ = "3.8.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -1095,6 +1095,7 @@ def major_arguments(parser):
     parser.add_argument('--save-index', type=Path, metavar='NEW_FILE', help='save a body-free grouping revision index; refuses existing files')
     parser.add_argument('--compare-index', nargs=2, type=Path, metavar=('BEFORE', 'AFTER'), help='compare independent full-source indexes offline')
     parser.add_argument('--revision-demo', action='store_true', help='synthetic cross-revision index comparison')
+    parser.add_argument('--fail-new-unassigned', action='store_true', help='comparison gate: new or unknown unassigned status exits 1')
     # MAJOR_ARGUMENTS
 
 
@@ -1102,6 +1103,7 @@ def major_run(args):
     active = args.policy is not None or args.group_demo
     active = active or args.fail_unassigned
     active = active or args.save_index is not None or args.compare_index is not None or args.revision_demo
+    active = active or args.fail_new_unassigned
     # MAJOR_ACTIVE
     if not active:
         return None
@@ -1119,9 +1121,15 @@ def major_run(args):
         left, right = revision_demo() if args.revision_demo else [load_document(p) for p in args.compare_index]
         report = compare_indexes(left, right)
         code = 0
+        if args.fail_new_unassigned:
+            passed = not report['new_unassigned_paths'] and not report['unknown_assignment_paths']
+            report['new_unassigned_gate'] = {'passed': passed, 'unknown_blocks': True}
+            code = 0 if passed else 1
         # COMPARE_CLI
         sys.stdout.write(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
         return code
+    if args.fail_new_unassigned and not (args.compare_index is not None or args.revision_demo):
+        raise DiffError('--fail-new-unassigned requires index comparison')
     # MAJOR_STANDALONE
     if args.group_demo:
         if args.diff is not None or args.policy is not None:
@@ -1320,6 +1328,16 @@ def group_change_summaries(left, right, details, old, new):
     return summaries
 
 
+def path_assignment_status(rows):
+    # The gate is path-level: any known unassigned occurrence makes the path unassigned.
+    states = [assignment_status(row) for row in rows]
+    if False in states:
+        return False
+    if all(state is True for state in states):
+        return True
+    return None
+
+
 def compare_indexes(left, right):
     index_validate(left)
     index_validate(right)
@@ -1372,6 +1390,22 @@ def compare_indexes(left, right):
     report['ambiguities'] = ambiguities
     report['group_changes'] = group_change_summaries(left, right, details, old, new)
     report['group_summary_scope'] = 'same-predicate groups only; unique-path pairs with known memberships; unknown members are counted separately; positive workload is not a behavioral regression'
+    newly_unassigned, unknown_assignment = [], []
+    for path in sorted(set(new)):
+        before, after = old.get(path, []), new[path]
+        current = path_assignment_status(after)
+        if current is True:
+            continue
+        previous = path_assignment_status(before) if before else True
+        if previous is False:
+            continue
+        if current is False and previous is True:
+            newly_unassigned.append(path)
+        else:
+            unknown_assignment.append(path)
+    report['new_unassigned_paths'] = newly_unassigned
+    report['unknown_assignment_paths'] = unknown_assignment
+    report['new_unassigned_scope'] = 'paths present after: any known unassigned occurrence; only newly or possibly newly unassigned paths block'
     # COMPARE_REPORT
     return report
 
@@ -1391,6 +1425,7 @@ def revision_demo():
     after_text = after_text.replace('diff --git a/src/helper.py', '@@ -20 +22 @@\n-old_third\n+new_third\ndiff --git a/src/helper.py', 1)
     helper = before_text[before_text.index('diff --git a/src/helper.py'):before_text.index('diff --git a/docs/old.md')]
     before_text += helper
+    right_policy = {'schema': 1, 'groups': [{'name': 'handoff', 'prefix': 'missing/'}]}
     # REVISION_INPUT
     before_files, after_files = parse_diff(before_text), parse_diff(after_text)
     left = build_index(before_files, group_report(before_files, before_text, policy, 'synthetic-demo'))
@@ -1426,6 +1461,15 @@ COMPARE_METRICS.append('added')
 COMPARE_METRICS.append('deleted')
 
 COMPARE_METRICS.append('hunks')
+
+def assignment_status(row):
+    if 'groups' not in row:
+        return None
+    if row['groups']:
+        return True
+    if 'unknown_groups' not in row or row['unknown_groups']:
+        return None
+    return False
 
 # REVISION_HELPERS
 
@@ -1552,7 +1596,7 @@ def main(argv=None):
         sys.stdout.write(output)
         return 0
     except (OSError, UnicodeError, ValueError) as error:
-        if args.policy is not None or args.group_demo or args.fail_unassigned or args.save_index is not None or args.compare_index is not None or args.revision_demo or args.analyze:
+        if args.policy is not None or args.group_demo or args.fail_unassigned or args.save_index is not None or args.compare_index is not None or args.revision_demo or args.fail_new_unassigned or args.analyze:
             parser.error('invalid analysis input or options; validate the diff locally with legacy commands')
         parser.error(str(error))
 

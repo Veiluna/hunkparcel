@@ -1,7 +1,7 @@
-# Validation v3.7.0
+# Validation v3.8.0
 
 - Approved review findings reproduced by new behavior tests before implementation; private red transcript retained.
-- Before the cleanup correction, Python 3.10.22 and Python 3.14 each passed 87 cumulative tests, no skips.
+- Before the cleanup correction, Python 3.10.22 and Python 3.14 each passed 89 cumulative tests, no skips.
 - Both runtimes ran this version's exact README demo from a clean directory containing only hunkparcel.py, with matching stdout/exit code.
 - Both runtimes saved independent same-version indexes in separate directories and compared them offline successfully.
 - Ruff E4/E7/E9/F passed for source and all test modules; source parses with Python 3.10 grammar.

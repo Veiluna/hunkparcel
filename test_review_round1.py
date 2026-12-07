@@ -94,3 +94,39 @@ class ReviewRoundOne(unittest.TestCase):
         self.assertFalse(summary['comparable'])
         self.assertIsNone(summary['paired_files'])
 
+
+    def test_gate_only_blocks_possible_new_unassigned_paths(self):
+        def row(state, occurrence):
+            item = json.loads(json.dumps(self.index([{'name': 'team', 'prefix': 'src/'}])['files'][0]))
+            item['file_index'] = occurrence
+            item['groups'] = ['team'] if state == 'assigned' else []
+            item['unknown_groups'] = ['team'] if state == 'unknown' else []
+            return item
+        cases = [
+            ('resolved assigned', ['unknown'], ['assigned'], 0, [], []),
+            ('old duplicate removed', ['assigned', 'unknown'], [], 0, [], []),
+            ('new duplicates all assigned', ['unknown'], ['assigned', 'assigned'], 0, [], []),
+            ('newly unassigned', ['assigned'], ['unassigned'], 1, ['src/app.py'], []),
+            ('old unknown unresolved', ['unknown'], ['unassigned'], 1, [], ['src/app.py']),
+            ('new unknown path', [], ['unknown'], 1, [], ['src/app.py']),
+            ('current unknown', ['assigned'], ['unknown'], 1, [], ['src/app.py']),
+            ('already unassigned', ['unassigned'], ['unknown'], 0, [], []),
+            ('old duplicates all assigned', ['assigned', 'assigned'], ['unassigned'], 1, ['src/app.py'], []),
+            ('path already contains unassigned', ['assigned', 'unassigned'], ['unassigned'], 0, [], []),
+        ]
+        for label, old_states, new_states, expected, newly, unknown in cases:
+            with self.subTest(label=label), tempfile.TemporaryDirectory() as folder:
+                left = self.index([{'name': 'team', 'prefix': 'src/'}])
+                right = json.loads(json.dumps(left))
+                left['files'] = [row(state, i+1) for i, state in enumerate(old_states)]
+                right['files'] = [row(state, i+1) for i, state in enumerate(new_states)]
+                before, after = Path(folder)/'before.json', Path(folder)/'after.json'
+                before.write_text(json.dumps(left), encoding='utf-8')
+                after.write_text(json.dumps(right), encoding='utf-8')
+                code, output, errors = self.cli('--compare-index', before, after, '--fail-new-unassigned')
+                self.assertEqual(errors, '')
+                self.assertEqual(code, expected)
+                report = json.loads(output)
+                self.assertEqual(report['new_unassigned_paths'], newly)
+                self.assertEqual(report['unknown_assignment_paths'], unknown)
+

@@ -181,3 +181,20 @@ class MajorAcceptance(unittest.TestCase):
         self.assertGreaterEqual(r['group_changes']['source']['fingerprint_changes'], 1)
         self.assertIn('known_positive_added_delta', r['group_changes']['source'])
 
+    def test_new_unassigned_gate(self):
+        a,b=self.indexes()
+        b['files'][0]['groups']=[]
+        r=hp.compare_indexes(a,b)
+        self.assertIn('src/app.py',r['new_unassigned_paths'])
+        b['files'][0].pop('groups')
+        r=hp.compare_indexes(a,b)
+        self.assertIn('src/app.py',r['unknown_assignment_paths'])
+        a,b=self.indexes()
+        b['files'][0]['groups']=[]
+        b['files'][0]['unknown_groups']=['possible']
+        self.assertIn('src/app.py',hp.compare_indexes(a,b)['unknown_assignment_paths'])
+        b['files'][0].pop('unknown_groups')
+        self.assertIn('src/app.py',hp.compare_indexes(a,b)['unknown_assignment_paths'])
+        self.assertEqual(self.call('--revision-demo', '--fail-new-unassigned')[0],1)
+        self.assertEqual(self.call('--fail-new-unassigned')[0],2)
+

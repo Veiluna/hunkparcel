@@ -1,15 +1,15 @@
-# HunkParcel v3.7.0
+# HunkParcel v3.8.0
 
-[下载单文件 / Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v3.7.0/hunkparcel.py)
+[下载单文件 / Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v3.8.0/hunkparcel.py)
 
 Python 3.10+，仅标准库，离线。把单个文件放入空目录即可运行本版合成演示。
 Python 3.10+, standard library only, offline. Put only this file in an empty directory:
 
 ```sh
-python hunkparcel.py --revision-demo
+python hunkparcel.py --revision-demo --fail-new-unassigned
 ```
 
-**实际合成结果 / Actual synthetic result:** 1 added paths; 1 removed paths; 2 changed fingerprints; 1 ambiguous paths; exit 0.
+**实际合成结果 / Actual synthetic result:** 1 added paths; 1 removed paths; 2 changed fingerprints; 1 ambiguous paths; exit 1.
 
 ## 真实补丁入口 / Real patch input
 
@@ -30,7 +30,7 @@ After saving the index, the CLI writes the result to stdout. A closed pipe can p
 
 ## 本版行为 / Added behavior
 
-按组汇总已配对文件的指纹变化与已知工作量增长。 / Per-group summaries of paired fingerprint changes and known workload increases.
+新增未分配门禁；仅阻止确定或可能新增的未分配路径。 / New-unassigned gate blocks only definite or possible newly unassigned paths.
 
 <details>
 <summary>完整合成输出 / Complete synthetic output</summary>
@@ -39,7 +39,7 @@ After saving the index, the CLI writes the result to stdout. A closed pipe can p
 {
   "schema": 1,
   "artifact_kind": "hunkparcel-index-diff",
-  "version": "3.7.0",
+  "version": "3.8.0",
   "left_source_sha256": "856145d51d0313a022b066951df9a1f3293884f034cf524ddd5e8bf226624808",
   "right_source_sha256": "f0a5114109888dee26b898ee7bdaafdef34f43fbed74ea155fac191386241c73",
   "input_kinds": [
@@ -140,9 +140,7 @@ After saving the index, the CLI writes the result to stdout. A closed pipe can p
       "after_occurrence": 1,
       "groups_change": {
         "status": "changed",
-        "added": [
-          "handoff"
-        ],
+        "added": [],
         "removed": [
           "exact",
           "large",
@@ -303,7 +301,19 @@ After saving the index, the CLI writes the result to stdout. A closed pipe can p
       "unknown_membership_pairs": null
     }
   },
-  "group_summary_scope": "same-predicate groups only; unique-path pairs with known memberships; unknown members are counted separately; positive workload is not a behavioral regression"
+  "group_summary_scope": "same-predicate groups only; unique-path pairs with known memberships; unknown members are counted separately; positive workload is not a behavioral regression",
+  "new_unassigned_paths": [
+    "assets/icon.bin",
+    "docs/new.md",
+    "src/app.py",
+    "src/helper.py"
+  ],
+  "unknown_assignment_paths": [],
+  "new_unassigned_scope": "paths present after: any known unassigned occurrence; only newly or possibly newly unassigned paths block",
+  "new_unassigned_gate": {
+    "passed": false,
+    "unknown_blocks": true
+  }
 }
 ```
 
@@ -321,6 +331,11 @@ Membership distinguishes assigned, unassigned and unknown. Unknown/assigned tran
 
 只有同名且 predicate 完全相同的组才可比较；rule_changed、规则新增/删除或缺失时，汇总为不可比较，计数保留 null。
 Only identically named groups with identical predicates are comparable. Changed, added, removed or unknown rules have incomparable summaries with null counts.
+
+新增未分配门禁按路径判定：当前任一 occurrence 明确未分配，该路径即为未分配；当前全部明确分配则通过。旧侧已含明确未分配时，不属于“新增”。
+The gate is path-level: any currently known unassigned occurrence makes that path unassigned; all currently assigned occurrences pass. A previously unassigned path is not newly unassigned.
+只检查新侧仍存在的路径。仅有旧侧重复/消失、或旧侧未知而新侧已明确分配，不会阻止门禁；只有仍可能新增未分配的未知情况才阻止。
+Only paths present afterward are checked. Removed/old-only duplicate paths and resolved assignments do not block; uncertainty blocks only when a newly unassigned path remains possible.
 
 ## 保存与运行 / Save and run
 
@@ -438,7 +453,7 @@ src/a.py  +2  -2
 docs/a.md +1  -1
 ```
 
-(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v3.7.0/hunkparcel.py)
+(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v3.8.0/hunkparcel.py)
 and run it directly.
 You can also create your input with `git diff --no-ext-diff --no-color > change.diff`.
 Check that the file is UTF-8; Windows PowerShell 5 redirection can emit UTF-16.
