@@ -1,5 +1,7 @@
-# v2.9.0
+# v3.0.0
 
-未分配 occurrence 门禁：--fail-unassigned；未知归属阻止通过。 / Opt-in unassigned-occurrence gate treats unknown assignment as unassigned.
+保存独立修订索引并核对新增、删除和指纹变化。 / Save independent revision indexes and compare additions, removals and fingerprints.
 
 Cumulative CLI; no human review inference. Standard library only.
+
+Approved review corrections: preencoded exclusive index publication.

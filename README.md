@@ -1,15 +1,15 @@
-# HunkParcel v2.9.0
+# HunkParcel v3.0.0
 
-[下载单文件 / Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v2.9.0/hunkparcel.py)
+[下载单文件 / Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v3.0.0/hunkparcel.py)
 
 Python 3.10+，仅标准库，离线。把单个文件放入空目录即可运行本版合成演示。
 Python 3.10+, standard library only, offline. Put only this file in an empty directory:
 
 ```sh
-python hunkparcel.py --group-demo --fail-unassigned
+python hunkparcel.py --revision-demo
 ```
 
-**实际合成结果 / Actual synthetic result:** 9 groups; 3 unassigned file occurrences; 2 overlapping file occurrences; exit 1.
+**实际合成结果 / Actual synthetic result:** 1 added paths; 1 removed paths; 2 changed fingerprints; 0 ambiguous paths; exit 0.
 
 ## 真实补丁入口 / Real patch input
 
@@ -20,12 +20,17 @@ python hunkparcel.py --group-demo --fail-unassigned
 ```
 
 ```sh
-python hunkparcel.py change.diff --policy policy.json
+python hunkparcel.py before.diff --policy policy.json --save-index before.json
+python hunkparcel.py after.diff --policy policy.json --save-index after.json
+python hunkparcel.py --compare-index before.json after.json
 ```
+
+索引文件保存成功后，CLI 再将结果写到标准输出。输出管道提前关闭时，命令可能返回非零，已保存的索引仍可直接用于比较。临时文件受锁时，保存目录中可能留下 `.hunkparcel-save-*` 目录。
+After saving the index, the CLI writes the result to stdout. A closed pipe can produce a nonzero exit while the saved index remains available for comparison. A locked temporary file may leave a `.hunkparcel-save-*` directory beside the index.
 
 ## 本版行为 / Added behavior
 
-未分配 occurrence 门禁：--fail-unassigned；未知归属阻止通过。 / Opt-in unassigned-occurrence gate treats unknown assignment as unassigned.
+保存独立修订索引并核对新增、删除和指纹变化。 / Save independent revision indexes and compare additions, removals and fingerprints.
 
 <details>
 <summary>完整合成输出 / Complete synthetic output</summary>
@@ -33,282 +38,72 @@ python hunkparcel.py change.diff --policy policy.json
 ```json
 {
   "schema": 1,
-  "artifact_kind": "hunkparcel-groups",
-  "version": "2.9.0",
-  "source_sha256": "1ec094b4f4eb82f56c80e334235e7e43e58dbb306a6068b7f42559878772611f",
-  "input_kind": "synthetic-demo",
-  "scope": "full-source",
-  "policy": {
-    "schema": 1,
-    "groups": [
-      {
-        "name": "source",
-        "prefix": "src/"
-      },
-      {
-        "name": "overlap",
-        "prefix": "src/app"
-      },
-      {
-        "name": "exact",
-        "path": "src/app.py"
-      },
-      {
-        "name": "python",
-        "suffix": ".py"
-      },
-      {
-        "name": "binary",
-        "kind": "binary"
-      },
-      {
-        "name": "large",
-        "min_changed": 3
-      },
-      {
-        "name": "small",
-        "prefix": "src/",
-        "max_changed": 2
-      },
-      {
-        "name": "multi",
-        "min_hunks": 2
-      },
-      {
-        "name": "source-except-helper",
-        "prefix": "src/",
-        "exclude_prefix": "src/helper"
-      }
-    ]
-  },
-  "files": [
+  "artifact_kind": "hunkparcel-index-diff",
+  "version": "3.0.0",
+  "left_source_sha256": "1ec094b4f4eb82f56c80e334235e7e43e58dbb306a6068b7f42559878772611f",
+  "right_source_sha256": "2088696bdcfdb86c9686fc4acf130cd27be1c910cf22374317004c507b3b1d9e",
+  "input_kinds": [
+    "synthetic-demo",
+    "synthetic-demo"
+  ],
+  "added_paths": [
+    "docs/new.md"
+  ],
+  "removed_paths": [
+    "docs/old.md"
+  ],
+  "fingerprint_changed_paths": [
+    "src/app.py",
+    "src/helper.py"
+  ],
+  "fingerprint_unchanged_paths": [
+    "assets/icon.bin",
+    "empty.txt",
+    "scripts/run"
+  ],
+  "ambiguous_paths": [],
+  "details": [
     {
-      "file_index": 1,
-      "path": "src/app.py",
-      "added": 3,
-      "deleted": 1,
-      "changed": 4,
-      "hunks": 2,
-      "kind": "modify",
-      "groups": [
-        "source",
-        "overlap",
-        "exact",
-        "python",
-        "large",
-        "multi",
-        "source-except-helper"
-      ],
-      "unknown_groups": []
-    },
-    {
-      "file_index": 2,
-      "path": "src/helper.py",
-      "added": 1,
-      "deleted": 1,
-      "changed": 2,
-      "hunks": 1,
-      "kind": "modify",
-      "groups": [
-        "source",
-        "python",
-        "small"
-      ],
-      "unknown_groups": []
-    },
-    {
-      "file_index": 3,
-      "path": "docs/old.md",
-      "added": 0,
-      "deleted": 2,
-      "changed": 2,
-      "hunks": 1,
-      "kind": "delete",
-      "groups": [],
-      "unknown_groups": []
-    },
-    {
-      "file_index": 4,
       "path": "assets/icon.bin",
-      "added": null,
-      "deleted": null,
-      "changed": null,
-      "hunks": 0,
-      "kind": "binary",
-      "groups": [
-        "binary"
-      ],
-      "unknown_groups": [
-        "large"
-      ]
+      "before_occurrence": 4,
+      "after_occurrence": 4
     },
     {
-      "file_index": 5,
-      "path": "scripts/run",
-      "added": 0,
-      "deleted": 0,
-      "changed": 0,
-      "hunks": 0,
-      "kind": "mode",
-      "groups": [],
-      "unknown_groups": []
-    },
-    {
-      "file_index": 6,
       "path": "empty.txt",
-      "added": 0,
-      "deleted": 0,
-      "changed": 0,
-      "hunks": 0,
-      "kind": "add",
-      "groups": [],
-      "unknown_groups": []
+      "before_occurrence": 6,
+      "after_occurrence": 6
+    },
+    {
+      "path": "scripts/run",
+      "before_occurrence": 5,
+      "after_occurrence": 5
+    },
+    {
+      "path": "src/app.py",
+      "before_occurrence": 1,
+      "after_occurrence": 1
+    },
+    {
+      "path": "src/helper.py",
+      "before_occurrence": 2,
+      "after_occurrence": 2
     }
-  ],
-  "groups": [
-    {
-      "name": "source",
-      "file_occurrence_ids": [
-        1,
-        2
-      ],
-      "unknown_occurrence_ids": [],
-      "summary": {
-        "file_occurrences": 2,
-        "text_hunks": 3,
-        "known_changed_lines": 6,
-        "unknown_changed_occurrences": 0
-      }
-    },
-    {
-      "name": "overlap",
-      "file_occurrence_ids": [
-        1
-      ],
-      "unknown_occurrence_ids": [],
-      "summary": {
-        "file_occurrences": 1,
-        "text_hunks": 2,
-        "known_changed_lines": 4,
-        "unknown_changed_occurrences": 0
-      }
-    },
-    {
-      "name": "exact",
-      "file_occurrence_ids": [
-        1
-      ],
-      "unknown_occurrence_ids": [],
-      "summary": {
-        "file_occurrences": 1,
-        "text_hunks": 2,
-        "known_changed_lines": 4,
-        "unknown_changed_occurrences": 0
-      }
-    },
-    {
-      "name": "python",
-      "file_occurrence_ids": [
-        1,
-        2
-      ],
-      "unknown_occurrence_ids": [],
-      "summary": {
-        "file_occurrences": 2,
-        "text_hunks": 3,
-        "known_changed_lines": 6,
-        "unknown_changed_occurrences": 0
-      }
-    },
-    {
-      "name": "binary",
-      "file_occurrence_ids": [
-        4
-      ],
-      "unknown_occurrence_ids": [],
-      "summary": {
-        "file_occurrences": 1,
-        "text_hunks": 0,
-        "known_changed_lines": 0,
-        "unknown_changed_occurrences": 1
-      }
-    },
-    {
-      "name": "large",
-      "file_occurrence_ids": [
-        1
-      ],
-      "unknown_occurrence_ids": [
-        4
-      ],
-      "summary": {
-        "file_occurrences": 1,
-        "text_hunks": 2,
-        "known_changed_lines": 4,
-        "unknown_changed_occurrences": 0
-      }
-    },
-    {
-      "name": "small",
-      "file_occurrence_ids": [
-        2
-      ],
-      "unknown_occurrence_ids": [],
-      "summary": {
-        "file_occurrences": 1,
-        "text_hunks": 1,
-        "known_changed_lines": 2,
-        "unknown_changed_occurrences": 0
-      }
-    },
-    {
-      "name": "multi",
-      "file_occurrence_ids": [
-        1
-      ],
-      "unknown_occurrence_ids": [],
-      "summary": {
-        "file_occurrences": 1,
-        "text_hunks": 2,
-        "known_changed_lines": 4,
-        "unknown_changed_occurrences": 0
-      }
-    },
-    {
-      "name": "source-except-helper",
-      "file_occurrence_ids": [
-        1
-      ],
-      "unknown_occurrence_ids": [],
-      "summary": {
-        "file_occurrences": 1,
-        "text_hunks": 2,
-        "known_changed_lines": 4,
-        "unknown_changed_occurrences": 0
-      }
-    }
-  ],
-  "unassigned": [
-    3,
-    5,
-    6
-  ],
-  "overlap": [
-    1,
-    2
   ],
   "human_review": "not_recorded",
   "contains_patch_body": false,
-  "privacy_scope": "retains paths, group labels and counts; omits patch bodies",
-  "unassigned_gate": {
-    "passed": false,
-    "scope": "full-source",
-    "unknown_counts_as_unassigned": true
-  }
+  "identity_basis": "unique-exact-path-only; duplicate paths are not paired; renames are add/remove",
+  "privacy_scope": "retains filenames and groups; no patch body; hashes do not prove review"
 }
 ```
 
 </details>
+
+## 索引安全 / Index safety
+
+保存前先将完整索引编码为 UTF-8，再将同目录临时文件排他发布为最终路径。编码失败不留下目标，已有路径保持不变。
+The complete index is UTF-8 encoded before publication from a sibling temporary file. Encoding failures leave no target; existing paths remain unchanged.
+Windows 使用不覆盖目标的 rename；其他平台使用排他 hard link，不支持时明确失败。
+Windows uses non-replacing rename; other platforms use an exclusive hard link and fail safely if unsupported.
 
 ## 保存与运行 / Save and run
 
@@ -343,6 +138,22 @@ Grouping, fingerprint equality and coverage never imply human review. Filenames 
 Invalid input exits 2; success exits 0; an explicitly enabled failing gate exits 1.
 新入口错误不回显补丁或策略内容。历史诊断可能回显输入，请保存在本地。
 New-operation errors omit patch and policy content; legacy diagnostic errors may echo input.
+
+独立保存两份修订索引，然后跨文件比较；已有输出路径会被拒绝。
+Save two independent revision indexes and compare offline; existing output paths are refused:
+
+```sh
+python hunkparcel.py before.diff --policy policy.json --save-index before.json
+python hunkparcel.py after.diff --policy policy.json --save-index after.json
+python hunkparcel.py --compare-index before.json after.json
+```
+
+只按唯一精确路径配对；重命名报告为新增与删除，重复路径不强行配对。
+Only unique exact paths pair. Renames are additions/removals; duplicate paths are not guessed.
+老索引缺少后来新增字段时，差值保留 null 或 unknown。指纹变化不等于行为回归。
+Fields absent from older indexes remain null/unknown. Fingerprint changes do not prove behavioral regressions.
+指纹只覆盖 hunk 正文摘要、解析后的元数据和路径；不覆盖二进制载荷。
+Fingerprints cover hunk body hashes, parsed metadata and paths; binary payload bytes are excluded.
 
 ## 已有分析 / Available analyses
 
@@ -410,7 +221,7 @@ src/a.py  +2  -2
 docs/a.md +1  -1
 ```
 
-(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v2.9.0/hunkparcel.py)
+(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v3.0.0/hunkparcel.py)
 and run it directly.
 You can also create your input with `git diff --no-ext-diff --no-color > change.diff`.
 Check that the file is UTF-8; Windows PowerShell 5 redirection can emit UTF-16.

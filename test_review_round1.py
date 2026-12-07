@@ -1,0 +1,58 @@
+import contextlib
+import io
+import json
+from pathlib import Path
+import tempfile
+import unittest
+import hunkparcel as hp
+
+
+class ReviewRoundOne(unittest.TestCase):
+    def cli(self, *args):
+        output, errors = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(output), contextlib.redirect_stderr(errors):
+            try:
+                code = hp.main(list(map(str, args)))
+            except SystemExit as error:
+                code = error.code
+        return code, output.getvalue(), errors.getvalue()
+
+    def index(self, rules, kind='user-diff'):
+        files = hp.parse_diff(hp.DEMO_DIFF)
+        report = hp.group_report(files, hp.DEMO_DIFF, {'schema': 1, 'groups': rules}, kind)
+        return hp.build_index(files, report)
+
+    def detail(self, report, path='assets/icon.bin'):
+        return next(row for row in report['details'] if row['path'] == path)
+
+    def test_save_preencodes_all_strings_and_retries_same_target(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            source, policy, target = root/'c.diff', root/'p.json', root/'saved.json'
+            source.write_text(hp.DEMO_DIFF, encoding='utf-8')
+            value = {'schema': 1, 'groups': [{'name': '\ud800', 'prefix': 'src/'}]}
+            policy.write_text(json.dumps(value), encoding='utf-8')
+            code, output, error = self.cli(source, '--policy', policy, '--save-index', target)
+            self.assertEqual(code, 2)
+            self.assertEqual(output, '')
+            self.assertNotIn('Traceback', error)
+            self.assertFalse(target.exists(), 'encoding errors must leave no final path')
+            self.assertEqual({p.name for p in root.iterdir()}, {'c.diff', 'p.json'})
+            value['groups'][0]['name'] = 'safe'
+            policy.write_text(json.dumps(value), encoding='utf-8')
+            self.assertEqual(self.cli(source, '--policy', policy, '--save-index', target)[0], 0)
+            saved = target.read_bytes()
+            self.assertEqual(json.loads(saved)['policy'], value)
+            self.assertEqual(self.cli(source, '--policy', policy, '--save-index', target)[0], 2)
+            self.assertEqual(target.read_bytes(), saved)
+            self.assertEqual({p.name for p in root.iterdir()}, {'c.diff', 'p.json', 'saved.json'})
+
+    def test_nested_bad_text_is_rejected_before_final_path(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder)/'index.json'
+            document = self.index([{'name': 'safe', 'prefix': 'src/'}])
+            document['future_text'] = [{'text': '\udfff'}]
+            with self.assertRaises((UnicodeError, hp.DiffError)):
+                hp.save_new_document(target, document)
+            self.assertFalse(target.exists())
+

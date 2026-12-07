@@ -101,3 +101,27 @@ class MajorAcceptance(unittest.TestCase):
             f.write_text(hp.DEMO_DIFF)
             self.assertEqual(self.call(str(f), '--policy', str(p), '--fail-unassigned')[0], 0)
 
+    def test_index_compare(self):
+        code, out, err = self.call('--revision-demo')
+        self.assertEqual((code, err), (0, ''))
+        report = json.loads(out)
+        self.assertEqual(report['added_paths'], ['docs/new.md'])
+        self.assertEqual(report['removed_paths'], ['docs/old.md'])
+        self.assertIn('src/app.py', report['fingerprint_changed_paths'])
+        with tempfile.TemporaryDirectory() as d:
+            left, right = Path(d)/'left.json', Path(d)/'right.json'
+            self.assertEqual(self.call('--group-demo', '--save-index', str(left))[0], 0)
+            self.assertEqual(self.call('--group-demo', '--save-index', str(right))[0], 0)
+            original = left.read_bytes()
+            self.assertEqual(self.call('--group-demo', '--save-index', str(left))[0], 2)
+            self.assertEqual(left.read_bytes(), original)
+            code, out, err = self.call('--compare-index', str(left), str(right))
+            self.assertEqual((code, err), (0, ''))
+            self.assertEqual(json.loads(out)['fingerprint_changed_paths'], [])
+            self.assertEqual(self.call('--compare-index', str(left), str(right), '--group-demo')[0], 2)
+            self.assertEqual(self.call('--compare-index', str(left), str(right), '--fail-unassigned')[0], 2)
+            right.write_text('{"artifact_kind":"PRIVATE"}')
+            code, out, err = self.call('--compare-index', str(left), str(right))
+            self.assertEqual(code, 2)
+            self.assertNotIn('PRIVATE', err)
+

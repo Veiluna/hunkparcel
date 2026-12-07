@@ -4,11 +4,13 @@ import argparse
 import hashlib
 from fnmatch import fnmatchcase
 import json
+import os
+import tempfile
 import re
 import sys
 from pathlib import Path
 
-__version__ = "2.9.0"
+__version__ = "3.0.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -1090,12 +1092,16 @@ def major_arguments(parser):
     parser.add_argument('--policy', type=Path, help='JSON named grouping policy; full source only')
     parser.add_argument('--group-demo', action='store_true', help='self-contained synthetic grouping example')
     parser.add_argument('--fail-unassigned', action='store_true', help='exit 1 if any file occurrence has no known group')
+    parser.add_argument('--save-index', type=Path, metavar='NEW_FILE', help='save a body-free grouping revision index; refuses existing files')
+    parser.add_argument('--compare-index', nargs=2, type=Path, metavar=('BEFORE', 'AFTER'), help='compare independent full-source indexes offline')
+    parser.add_argument('--revision-demo', action='store_true', help='synthetic cross-revision index comparison')
     # MAJOR_ARGUMENTS
 
 
 def major_run(args):
     active = args.policy is not None or args.group_demo
     active = active or args.fail_unassigned
+    active = active or args.save_index is not None or args.compare_index is not None or args.revision_demo
     # MAJOR_ACTIVE
     if not active:
         return None
@@ -1107,6 +1113,15 @@ def major_run(args):
                         args.hunk_threshold is not None, args.max_changed_lines is not None))
     if incompatible:
         raise DiffError('group/index operations cannot combine with legacy options')
+    if args.compare_index is not None or args.revision_demo:
+        if args.diff is not None or args.policy is not None or args.group_demo or args.save_index is not None or args.fail_unassigned or (args.compare_index is not None and args.revision_demo):
+            raise DiffError('index comparison is standalone')
+        left, right = revision_demo() if args.revision_demo else [load_document(p) for p in args.compare_index]
+        report = compare_indexes(left, right)
+        code = 0
+        # COMPARE_CLI
+        sys.stdout.write(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
+        return code
     # MAJOR_STANDALONE
     if args.group_demo:
         if args.diff is not None or args.policy is not None:
@@ -1125,6 +1140,10 @@ def major_run(args):
         report['unassigned_gate'] = {'passed': not report['unassigned'], 'scope': 'full-source',
                                      'unknown_counts_as_unassigned': True}
         code = 1 if report['unassigned'] else 0
+    if args.save_index is not None:
+        index = build_index(files, report)
+        save_new_document(args.save_index, index)
+        report = index
     # MAJOR_REPORT
     sys.stdout.write(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
     return code
@@ -1143,6 +1162,138 @@ POLICY_DEMO_GROUPS.append({'name': 'small', 'prefix': 'src/', 'max_changed': 2})
 POLICY_DEMO_GROUPS.append({'name': 'multi', 'min_hunks': 2})
 
 POLICY_DEMO_GROUPS.append({'name': 'source-except-helper', 'prefix': 'src/', 'exclude_prefix': 'src/helper'})
+
+INDEX_FIELDS = {'file_index', 'path', 'fingerprint', 'groups'}
+COMPARE_METRICS = []
+
+
+def build_index(files, report):
+    rows = []
+    for entry, grouped in zip(files, report['files']):
+        content = {'hunks': [h['fingerprint'] for h in entry['hunks']],
+                   'metadata': entry['metadata'], 'old_path': entry['old_path'],
+                   'new_path': entry['new_path']}
+        fingerprint = hashlib.sha256(json.dumps(content, sort_keys=True, ensure_ascii=False).encode('utf-8')).hexdigest()
+        row = {'file_index': entry['file_index'], 'path': entry['path'],
+               'fingerprint': fingerprint, 'groups': grouped['groups'],
+               'unknown_groups': grouped['unknown_groups']}
+        # INDEX_ROW
+        rows.append(row)
+    return {'schema': 1, 'artifact_kind': 'hunkparcel-index', 'version': __version__,
+            'source_sha256': report['source_sha256'], 'input_kind': report['input_kind'],
+            'scope': 'full-source', 'policy': report['policy'], 'files': rows,
+            'human_review': 'not_recorded', 'contains_patch_body': False,
+            'fingerprint_basis': 'sha256-canonical-json-of-hunk-body-fingerprints-metadata-and-paths',
+            'privacy_scope': 'paths and group labels remain; patch bodies and raw metadata omitted'}
+
+
+def index_validate(document):
+    if not isinstance(document, dict) or document.get('artifact_kind') != 'hunkparcel-index':
+        raise DiffError('expected a HunkParcel index artifact')
+    if type(document.get('schema')) is not int or document['schema'] != 1:
+        raise DiffError('unsupported index schema')
+    if document.get('scope') != 'full-source' or not isinstance(document.get('files'), list):
+        raise DiffError('index requires full-source files')
+    require_hash(document.get('source_sha256'), 'source_sha256')
+    if 'policy' in document:
+        policy_validate(document['policy'])
+    seen = set()
+    for row in document['files']:
+        if not isinstance(row, dict) or not {'file_index', 'path', 'fingerprint'} <= set(row):
+            raise DiffError('invalid index row')
+        if type(row['file_index']) is not int or row['file_index'] < 1 or row['file_index'] in seen:
+            raise DiffError('invalid or duplicate file occurrence ID')
+        seen.add(row['file_index'])
+        policy_path(row['path'])
+        require_hash(row['fingerprint'], 'fingerprint')
+        if 'groups' in row and (not isinstance(row['groups'], list) or
+                                any(not isinstance(n, str) or not n for n in row['groups']) or
+                                len(set(row['groups'])) != len(row['groups'])):
+            raise DiffError('invalid index group names')
+        if 'unknown_groups' in row and (not isinstance(row['unknown_groups'], list) or
+                any(not isinstance(n, str) or not n for n in row['unknown_groups']) or
+                len(set(row['unknown_groups'])) != len(row['unknown_groups'])):
+            raise DiffError('invalid index unknown-group names')
+        # INDEX_VALIDATE
+    return document
+
+
+def compare_indexes(left, right):
+    index_validate(left)
+    index_validate(right)
+    old, new = {}, {}
+    for row in left['files']:
+        old.setdefault(row['path'], []).append(row)
+    for row in right['files']:
+        new.setdefault(row['path'], []).append(row)
+    added, removed, changed, unchanged, ambiguous = [], [], [], [], []
+    details = []
+    for path in sorted(set(old) | set(new)):
+        before, after = old.get(path, []), new.get(path, [])
+        if len(before) > 1 or len(after) > 1:
+            ambiguous.append(path)
+            # COMPARE_AMBIGUOUS
+            continue
+        if not before:
+            added.append(path)
+            continue
+        if not after:
+            removed.append(path)
+            continue
+        a, b = before[0], after[0]
+        (changed if a['fingerprint'] != b['fingerprint'] else unchanged).append(path)
+        item = {'path': path, 'before_occurrence': a['file_index'], 'after_occurrence': b['file_index']}
+        # COMPARE_DETAIL
+        details.append(item)
+    report = {'schema': 1, 'artifact_kind': 'hunkparcel-index-diff', 'version': __version__,
+              'left_source_sha256': left['source_sha256'], 'right_source_sha256': right['source_sha256'],
+              'input_kinds': [left.get('input_kind', 'unknown'), right.get('input_kind', 'unknown')],
+              'added_paths': added, 'removed_paths': removed, 'fingerprint_changed_paths': changed,
+              'fingerprint_unchanged_paths': unchanged, 'ambiguous_paths': ambiguous,
+              'details': details, 'human_review': 'not_recorded', 'contains_patch_body': False,
+              'identity_basis': 'unique-exact-path-only; duplicate paths are not paired; renames are add/remove',
+              'privacy_scope': 'retains filenames and groups; no patch body; hashes do not prove review'}
+    # COMPARE_REPORT
+    return report
+
+
+def revision_demo():
+    policy = {'schema': 1, 'groups': POLICY_DEMO_GROUPS}
+    before_text = DEMO_DIFF
+    after_text = DEMO_DIFF.replace('new_synthetic', 'changed_synthetic')
+    after_text = after_text.replace('docs/old.md', 'docs/new.md')
+    right_policy = policy
+    # REVISION_INPUT
+    before_files, after_files = parse_diff(before_text), parse_diff(after_text)
+    left = build_index(before_files, group_report(before_files, before_text, policy, 'synthetic-demo'))
+    right = build_index(after_files, group_report(after_files, after_text, right_policy, 'synthetic-demo'))
+    # REVISION_DEMO
+    return left, right
+
+
+def save_new_document(path, document):
+    # Encode every nested string before creating any filesystem entry.
+    payload = (json.dumps(document, ensure_ascii=False, indent=2, allow_nan=False) + '\n').encode('utf-8')
+    # Publish complete bytes on the same filesystem without replacing a destination.
+    # Windows rename is exclusive; POSIX uses a hard link because rename can replace.
+    folder = tempfile.TemporaryDirectory(prefix='.hunkparcel-save-', dir=path.parent,
+                                         ignore_cleanup_errors=True)
+    try:
+        temporary = Path(folder.name) / 'index.json'
+        temporary.write_bytes(payload)
+        if os.name == 'nt':
+            os.rename(temporary, path)
+        else:
+            os.link(temporary, path)
+    finally:
+        try:
+            folder.cleanup()
+        except OSError:
+            # Cleanup cannot reverse publication or replace a write/publication error.
+            pass
+
+
+# REVISION_HELPERS
 
 # MAJOR_HELPERS
 
@@ -1267,7 +1418,7 @@ def main(argv=None):
         sys.stdout.write(output)
         return 0
     except (OSError, UnicodeError, ValueError) as error:
-        if args.policy is not None or args.group_demo or args.fail_unassigned or args.analyze:
+        if args.policy is not None or args.group_demo or args.fail_unassigned or args.save_index is not None or args.compare_index is not None or args.revision_demo or args.analyze:
             parser.error('invalid analysis input or options; validate the diff locally with legacy commands')
         parser.error(str(error))
 

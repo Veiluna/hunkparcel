@@ -1,9 +1,12 @@
-# Validation v2.9.0
+# Validation v3.0.0
 
-- New acceptance test failed before implementation; red transcript is retained in private receipts.
-- Python 3.14 and 3.10.22 each passed 75 cumulative tests with no skips.
-- Ruff E4/E7/E9/F passed. Source parsed with Python 3.10 grammar.
-- Only hunkparcel.py was copied to a clean temporary directory; this release's README demo ran identically on both runtimes.
-- README embeds the full actual synthetic output. No source values or credentials are read from a repository.
-- `python -m unittest -q`; `ruff check --no-cache --select E4,E7,E9,F hunkparcel.py test_*.py`.
-- Candidate only; no commit, tag, or publication performed. Independent diff review remains required.
+- Approved review findings reproduced by new behavior tests before implementation; private red transcript retained.
+- Before the cleanup correction, Python 3.10.22 and Python 3.14 each passed 78 cumulative tests, no skips.
+- Both runtimes ran this version's exact README demo from a clean directory containing only hunkparcel.py, with matching stdout/exit code.
+- Both runtimes saved independent same-version indexes in separate directories and compared them offline successfully.
+- Ruff E4/E7/E9/F passed for source and all test modules; source parses with Python 3.10 grammar.
+- v3.9 additionally passed actual Pandoc GFM-to-HTML literal-label checks, including actual Git diff file input and missing-origin input.
+- Public v2 snapshots remained byte-for-byte unchanged. Source/test SHA and full evidence are retained in .major-work/hunks/review1.
+- Independent review pending. No commit, tag, or publication performed.
+
+The five additional save-index cases cover cleanup after publication, real Windows handle locks, pre-publication failures and retries, simultaneous writers, and broken stdout. Per-version test logs and candidate hashes are retained in .major-work/hunks/review2.
