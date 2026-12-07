@@ -1,8 +1,8 @@
-# HunkParcel 3.17.0
+# HunkParcel 3.18.0
 
-[Download HunkParcel v3.17.0 single file](https://github.com/Veiluna/hunkparcel/releases/download/v3.17.0/hunkparcel.py) · Python 3.10+
+[Download HunkParcel v3.18.0 single file](https://github.com/Veiluna/hunkparcel/releases/download/v3.18.0/hunkparcel.py) · Python 3.10+
 
-**Metadata-only inspection.** Generate a local interactive HTML workbench from your own patch. Standard library only; no server, dependencies or network required.
+**Handoff candidate selection.** Generate a local interactive HTML workbench from your own patch. Standard library only; no server, dependencies or network required.
 
 ```sh
 python hunkparcel.py --demo --workbench WORKBENCH_DEMO.html
@@ -26,7 +26,7 @@ Each destination must be new. Input parsing and output encoding finish before pu
 
 ## This release
 
-Metadata-only inspection. See [browser acceptance and validation](VALIDATION.md).
+Handoff candidate selection. See [browser acceptance and validation](VALIDATION.md).
 
 ## Cumulative workbench operations
 
@@ -38,6 +38,7 @@ Metadata-only inspection. See [browser acceptance and validation](VALIDATION.md)
 - Directory workload groups
 - Large-file threshold
 - Metadata-only inspection
+- Handoff candidate selection
 
 ## Historical v3.9.0 CLI reference
 
