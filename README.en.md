@@ -1,8 +1,8 @@
-# HunkParcel 3.19.0
+# HunkParcel 3.20.0
 
-[Download HunkParcel v3.19.0 single file](https://github.com/Veiluna/hunkparcel/releases/download/v3.19.0/hunkparcel.py) · Python 3.10+
+[Download HunkParcel v3.20.0 single file](https://github.com/Veiluna/hunkparcel/releases/download/v3.20.0/hunkparcel.py) · Python 3.10+
 
-**Candidate-only view.** Generate a local interactive HTML workbench from your own patch. Standard library only; no server, dependencies or network required.
+**Selected path download.** Generate a local interactive HTML workbench from your own patch. Standard library only; no server, dependencies or network required.
 
 ```sh
 python hunkparcel.py --demo --workbench WORKBENCH_DEMO.html
@@ -26,7 +26,7 @@ Each destination must be new. Input parsing and output encoding finish before pu
 
 ## This release
 
-Candidate-only view. See [browser acceptance and validation](VALIDATION.md).
+Selected path download. See [browser acceptance and validation](VALIDATION.md).
 
 ## Cumulative workbench operations
 
@@ -40,6 +40,7 @@ Candidate-only view. See [browser acceptance and validation](VALIDATION.md).
 - Metadata-only inspection
 - Handoff candidate selection
 - Candidate-only view
+- Selected path download
 
 ## Historical v3.9.0 CLI reference
 
