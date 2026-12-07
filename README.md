@@ -1,8 +1,8 @@
-# HunkParcel v3.22.0
+# HunkParcel v3.23.0
 
-[下载本版单文件](https://github.com/Veiluna/hunkparcel/releases/download/v3.22.0/hunkparcel.py) · Python 3.10+
+[下载本版单文件](https://github.com/Veiluna/hunkparcel/releases/download/v3.23.0/hunkparcel.py) · Python 3.10+
 
-**原补丁物理行定位。** 从自己的本地补丁生成简体中文离线工作台。仅使用 Python 标准库，无需安装依赖、服务器或网络。
+**扩展名筛选。** 从自己的本地补丁生成简体中文离线工作台。仅使用 Python 标准库，无需安装依赖、服务器或网络。
 
 ```sh
 python hunkparcel.py --demo --workbench review.html
@@ -26,7 +26,7 @@ python hunkparcel.py example.diff --workbench external.html
 
 ## 本版新增操作
 
-原补丁物理行定位。在默认中文页面中操作，并核对结果区随操作更新。
+扩展名筛选。在默认中文页面中操作，并核对结果区随操作更新。
 
 ## 累积交互能力
 
@@ -43,6 +43,7 @@ python hunkparcel.py example.diff --workbench external.html
 - 已选路径清单下载
 - hunk 前后导航
 - 原补丁物理行定位
+- 扩展名筛选
 
 ## 证据边界
 
