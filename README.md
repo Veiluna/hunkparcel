@@ -1,6 +1,6 @@
-# HunkParcel v3.6.0
+# HunkParcel v3.7.0
 
-[下载单文件 / Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v3.6.0/hunkparcel.py)
+[下载单文件 / Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v3.7.0/hunkparcel.py)
 
 Python 3.10+，仅标准库，离线。把单个文件放入空目录即可运行本版合成演示。
 Python 3.10+, standard library only, offline. Put only this file in an empty directory:
@@ -30,7 +30,7 @@ After saving the index, the CLI writes the result to stdout. A closed pipe can p
 
 ## 本版行为 / Added behavior
 
-列出重复路径两侧 occurrence IDs，拒绝假配对。 / Explain duplicate-path ambiguity with occurrence IDs; never guess pairing.
+按组汇总已配对文件的指纹变化与已知工作量增长。 / Per-group summaries of paired fingerprint changes and known workload increases.
 
 <details>
 <summary>完整合成输出 / Complete synthetic output</summary>
@@ -39,7 +39,7 @@ After saving the index, the CLI writes the result to stdout. A closed pipe can p
 {
   "schema": 1,
   "artifact_kind": "hunkparcel-index-diff",
-  "version": "3.6.0",
+  "version": "3.7.0",
   "left_source_sha256": "856145d51d0313a022b066951df9a1f3293884f034cf524ddd5e8bf226624808",
   "right_source_sha256": "f0a5114109888dee26b898ee7bdaafdef34f43fbed74ea155fac191386241c73",
   "input_kinds": [
@@ -180,7 +180,130 @@ After saving the index, the CLI writes the result to stdout. A closed pipe can p
         2
       ]
     }
-  ]
+  ],
+  "group_changes": {
+    "binary": {
+      "comparison": "rule_removed",
+      "comparable": false,
+      "rule_changed": false,
+      "paired_files": null,
+      "fingerprint_changes": null,
+      "known_positive_added_delta": null,
+      "known_positive_deleted_delta": null,
+      "known_positive_hunks_delta": null,
+      "unknown_metric_comparisons": null,
+      "unknown_membership_pairs": null
+    },
+    "exact": {
+      "comparison": "rule_removed",
+      "comparable": false,
+      "rule_changed": false,
+      "paired_files": null,
+      "fingerprint_changes": null,
+      "known_positive_added_delta": null,
+      "known_positive_deleted_delta": null,
+      "known_positive_hunks_delta": null,
+      "unknown_metric_comparisons": null,
+      "unknown_membership_pairs": null
+    },
+    "handoff": {
+      "comparison": "rule_added",
+      "comparable": false,
+      "rule_changed": false,
+      "paired_files": null,
+      "fingerprint_changes": null,
+      "known_positive_added_delta": null,
+      "known_positive_deleted_delta": null,
+      "known_positive_hunks_delta": null,
+      "unknown_metric_comparisons": null,
+      "unknown_membership_pairs": null
+    },
+    "large": {
+      "comparison": "rule_removed",
+      "comparable": false,
+      "rule_changed": false,
+      "paired_files": null,
+      "fingerprint_changes": null,
+      "known_positive_added_delta": null,
+      "known_positive_deleted_delta": null,
+      "known_positive_hunks_delta": null,
+      "unknown_metric_comparisons": null,
+      "unknown_membership_pairs": null
+    },
+    "multi": {
+      "comparison": "rule_removed",
+      "comparable": false,
+      "rule_changed": false,
+      "paired_files": null,
+      "fingerprint_changes": null,
+      "known_positive_added_delta": null,
+      "known_positive_deleted_delta": null,
+      "known_positive_hunks_delta": null,
+      "unknown_metric_comparisons": null,
+      "unknown_membership_pairs": null
+    },
+    "overlap": {
+      "comparison": "rule_removed",
+      "comparable": false,
+      "rule_changed": false,
+      "paired_files": null,
+      "fingerprint_changes": null,
+      "known_positive_added_delta": null,
+      "known_positive_deleted_delta": null,
+      "known_positive_hunks_delta": null,
+      "unknown_metric_comparisons": null,
+      "unknown_membership_pairs": null
+    },
+    "python": {
+      "comparison": "rule_removed",
+      "comparable": false,
+      "rule_changed": false,
+      "paired_files": null,
+      "fingerprint_changes": null,
+      "known_positive_added_delta": null,
+      "known_positive_deleted_delta": null,
+      "known_positive_hunks_delta": null,
+      "unknown_metric_comparisons": null,
+      "unknown_membership_pairs": null
+    },
+    "small": {
+      "comparison": "rule_removed",
+      "comparable": false,
+      "rule_changed": false,
+      "paired_files": null,
+      "fingerprint_changes": null,
+      "known_positive_added_delta": null,
+      "known_positive_deleted_delta": null,
+      "known_positive_hunks_delta": null,
+      "unknown_metric_comparisons": null,
+      "unknown_membership_pairs": null
+    },
+    "source": {
+      "comparison": "rule_removed",
+      "comparable": false,
+      "rule_changed": false,
+      "paired_files": null,
+      "fingerprint_changes": null,
+      "known_positive_added_delta": null,
+      "known_positive_deleted_delta": null,
+      "known_positive_hunks_delta": null,
+      "unknown_metric_comparisons": null,
+      "unknown_membership_pairs": null
+    },
+    "source-except-helper": {
+      "comparison": "rule_removed",
+      "comparable": false,
+      "rule_changed": false,
+      "paired_files": null,
+      "fingerprint_changes": null,
+      "known_positive_added_delta": null,
+      "known_positive_deleted_delta": null,
+      "known_positive_hunks_delta": null,
+      "unknown_metric_comparisons": null,
+      "unknown_membership_pairs": null
+    }
+  },
+  "group_summary_scope": "same-predicate groups only; unique-path pairs with known memberships; unknown members are counted separately; positive workload is not a behavioral regression"
 }
 ```
 
@@ -195,6 +318,9 @@ Windows uses non-replacing rename; other platforms use an exclusive hard link an
 
 组归属分别记录 assigned、unassigned、unknown。unknown 与 assigned 的转换列在 uncertain_transitions，不计作确定 added/removed。
 Membership distinguishes assigned, unassigned and unknown. Unknown/assigned transitions are uncertain_transitions, never definite additions/removals.
+
+只有同名且 predicate 完全相同的组才可比较；rule_changed、规则新增/删除或缺失时，汇总为不可比较，计数保留 null。
+Only identically named groups with identical predicates are comparable. Changed, added, removed or unknown rules have incomparable summaries with null counts.
 
 ## 保存与运行 / Save and run
 
@@ -312,7 +438,7 @@ src/a.py  +2  -2
 docs/a.md +1  -1
 ```
 
-(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v3.6.0/hunkparcel.py)
+(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v3.7.0/hunkparcel.py)
 and run it directly.
 You can also create your input with `git diff --no-ext-diff --no-color > change.diff`.
 Check that the file is UTF-8; Windows PowerShell 5 redirection can emit UTF-16.

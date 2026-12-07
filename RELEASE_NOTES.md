@@ -1,7 +1,7 @@
-# v3.6.0
+# v3.7.0
 
-列出重复路径两侧 occurrence IDs，拒绝假配对。 / Explain duplicate-path ambiguity with occurrence IDs; never guess pairing.
+按组汇总已配对文件的指纹变化与已知工作量增长。 / Per-group summaries of paired fingerprint changes and known workload increases.
 
 Cumulative CLI; no human review inference. Standard library only.
 
-Approved review corrections: preencoded exclusive index publication; explicit uncertain membership transitions.
+Approved review corrections: preencoded exclusive index publication; explicit uncertain membership transitions; same-predicate group comparability.

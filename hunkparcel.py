@@ -10,7 +10,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "3.6.0"
+__version__ = "3.7.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -1263,6 +1263,63 @@ def membership_changes(before, after):
             'uncertain_transitions': uncertain, 'unknown_groups': unknown}
 
 
+def group_change_summaries(left, right, details, old, new):
+    def rules(index):
+        if 'policy' not in index:
+            return None
+        return {rule['name']: {key: value for key, value in rule.items() if key != 'name'}
+                for rule in index['policy']['groups']}
+    first_rules, last_rules = rules(left), rules(right)
+    names = set(first_rules or {}) | set(last_rules or {})
+    for row in left['files'] + right['files']:
+        names.update(row.get('groups', []))
+        names.update(row.get('unknown_groups', []))
+    summaries = {}
+    for name in sorted(names):
+        if first_rules is None or last_rules is None:
+            comparison = 'unknown_rule'
+        elif name not in first_rules and name not in last_rules:
+            comparison = 'unknown_rule'
+        elif name not in first_rules:
+            comparison = 'rule_added'
+        elif name not in last_rules:
+            comparison = 'rule_removed'
+        elif first_rules[name] != last_rules[name]:
+            comparison = 'rule_changed'
+        else:
+            comparison = 'comparable'
+        comparable = comparison == 'comparable'
+        empty = 0 if comparable else None
+        summaries[name] = {'comparison': comparison, 'comparable': comparable,
+                           'rule_changed': comparison == 'rule_changed',
+                           'paired_files': empty, 'fingerprint_changes': empty,
+                           'known_positive_added_delta': empty,
+                           'known_positive_deleted_delta': empty,
+                           'known_positive_hunks_delta': empty,
+                           'unknown_metric_comparisons': empty,
+                           'unknown_membership_pairs': empty}
+    for item in details:
+        before, after = old[item['path']][0], new[item['path']][0]
+        for name, summary in summaries.items():
+            if not summary['comparable']:
+                continue
+            states = membership_state(before, name), membership_state(after, name)
+            if 'unknown' in states:
+                summary['unknown_membership_pairs'] += 1
+                continue
+            if 'assigned' not in states:
+                continue
+            summary['paired_files'] += 1
+            summary['fingerprint_changes'] += before['fingerprint'] != after['fingerprint']
+            for metric in COMPARE_METRICS:
+                value = item[metric + '_delta']
+                if value is None:
+                    summary['unknown_metric_comparisons'] += 1
+                elif value > 0:
+                    summary['known_positive_' + metric + '_delta'] += value
+    return summaries
+
+
 def compare_indexes(left, right):
     index_validate(left)
     index_validate(right)
@@ -1313,6 +1370,8 @@ def compare_indexes(left, right):
               'identity_basis': 'unique-exact-path-only; duplicate paths are not paired; renames are add/remove',
               'privacy_scope': 'retains filenames and groups; no patch body; hashes do not prove review'}
     report['ambiguities'] = ambiguities
+    report['group_changes'] = group_change_summaries(left, right, details, old, new)
+    report['group_summary_scope'] = 'same-predicate groups only; unique-path pairs with known memberships; unknown members are counted separately; positive workload is not a behavioral regression'
     # COMPARE_REPORT
     return report
 

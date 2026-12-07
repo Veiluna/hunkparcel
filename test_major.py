@@ -170,3 +170,14 @@ class MajorAcceptance(unittest.TestCase):
         self.assertEqual(r['ambiguities'][0], {'path':'src/app.py','before_occurrences':[1,90],'after_occurrences':[1]})
         self.assertNotIn('src/app.py', [x['path'] for x in r['details']])
 
+    def test_group_regressions(self):
+        a,b=self.indexes()
+        r=hp.compare_indexes(a,b)
+        self.assertIn('source', r['group_changes'])
+        self.assertFalse(r['group_changes']['source']['comparable'])
+        self.assertIsNone(r['group_changes']['source']['fingerprint_changes'])
+        b['policy'] = json.loads(json.dumps(a['policy']))
+        r = hp.compare_indexes(a,b)
+        self.assertGreaterEqual(r['group_changes']['source']['fingerprint_changes'], 1)
+        self.assertIn('known_positive_added_delta', r['group_changes']['source'])
+

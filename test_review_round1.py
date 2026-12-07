@@ -73,3 +73,24 @@ class ReviewRoundOne(unittest.TestCase):
         self.assertEqual(change['added'], [])
         self.assertEqual(change['status'], 'uncertain')
 
+
+    def test_group_summary_requires_same_predicate(self):
+        left = self.index([{'name': 'same', 'prefix': 'src/'}])
+        right = self.index([{'name': 'same', 'suffix': '.py'}])
+        summary = hp.compare_indexes(left, right)['group_changes']['same']
+        self.assertEqual(summary['comparison'], 'rule_changed')
+        self.assertTrue(summary['rule_changed'])
+        self.assertFalse(summary['comparable'])
+        self.assertIsNone(summary['fingerprint_changes'])
+        self.assertIsNone(summary['known_positive_added_delta'])
+        right['policy'] = json.loads(json.dumps(left['policy']))
+        summary = hp.compare_indexes(left, right)['group_changes']['same']
+        self.assertEqual(summary['comparison'], 'comparable')
+        self.assertTrue(summary['comparable'])
+        self.assertEqual(summary['fingerprint_changes'], 0)
+        right.pop('policy')
+        summary = hp.compare_indexes(left, right)['group_changes']['same']
+        self.assertEqual(summary['comparison'], 'unknown_rule')
+        self.assertFalse(summary['comparable'])
+        self.assertIsNone(summary['paired_files'])
+
