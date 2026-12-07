@@ -1,8 +1,8 @@
-# HunkParcel 3.27.0
+# HunkParcel 3.28.0
 
-[Download HunkParcel v3.27.0 single file](https://github.com/Veiluna/hunkparcel/releases/download/v3.27.0/hunkparcel.py) · Python 3.10+
+[Download HunkParcel v3.28.0 single file](https://github.com/Veiluna/hunkparcel/releases/download/v3.28.0/hunkparcel.py) · Python 3.10+
 
-**Markdown handoff download.** Generate a local interactive HTML workbench from your own patch. Standard library only; no server, dependencies or network required.
+**Two-occurrence workload comparison.** Generate a local interactive HTML workbench from your own patch. Standard library only; no server, dependencies or network required.
 
 ```sh
 python hunkparcel.py --demo --workbench WORKBENCH_DEMO.html
@@ -26,7 +26,7 @@ Each destination must be new. Input parsing and output encoding finish before pu
 
 ## This release
 
-Markdown handoff download. See [browser acceptance and validation](VALIDATION.md).
+Two-occurrence workload comparison. See [browser acceptance and validation](VALIDATION.md).
 
 ## Cumulative workbench operations
 
@@ -48,6 +48,7 @@ Markdown handoff download. See [browser acceptance and validation](VALIDATION.md
 - Keyboard file traversal
 - Session handoff notes
 - Markdown handoff download
+- Two-occurrence workload comparison
 
 ## Historical v3.9.0 CLI reference
 
