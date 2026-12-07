@@ -1,8 +1,8 @@
-# HunkParcel 3.13.0
+# HunkParcel 3.14.0
 
-[Download HunkParcel v3.13.0 single file](https://github.com/Veiluna/hunkparcel/releases/download/v3.13.0/hunkparcel.py) · Python 3.10+
+[Download HunkParcel v3.14.0 single file](https://github.com/Veiluna/hunkparcel/releases/download/v3.14.0/hunkparcel.py) · Python 3.10+
 
-**Known file categories.** Generate a local interactive HTML workbench from your own patch. Standard library only; no server, dependencies or network required.
+**Changed-line ordering.** Generate a local interactive HTML workbench from your own patch. Standard library only; no server, dependencies or network required.
 
 ```sh
 python hunkparcel.py --demo --workbench WORKBENCH_DEMO.html
@@ -26,7 +26,7 @@ Each destination must be new. Input parsing and output encoding finish before pu
 
 ## This release
 
-Known file categories. See [browser acceptance and validation](VALIDATION.md).
+Changed-line ordering. See [browser acceptance and validation](VALIDATION.md).
 
 ## Cumulative workbench operations
 
@@ -34,6 +34,7 @@ Known file categories. See [browser acceptance and validation](VALIDATION.md).
 - Instant path search
 - Occurrence hunk details
 - Known file categories
+- Changed-line ordering
 
 ## Historical v3.9.0 CLI reference
 
