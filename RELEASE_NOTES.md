@@ -1,6 +1,6 @@
-# v3.1.0
+# v3.2.0
 
-跨修订组归属变化，老索引缺失归属为 unknown。 / Group membership changes; absent old membership remains unknown.
+跨修订文件类别变化。 / File category changes across revisions.
 
 Cumulative CLI; no human review inference. Standard library only.
 

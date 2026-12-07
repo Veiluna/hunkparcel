@@ -1,6 +1,6 @@
-# HunkParcel v3.1.0
+# HunkParcel v3.2.0
 
-[下载单文件 / Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v3.1.0/hunkparcel.py)
+[下载单文件 / Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v3.2.0/hunkparcel.py)
 
 Python 3.10+，仅标准库，离线。把单个文件放入空目录即可运行本版合成演示。
 Python 3.10+, standard library only, offline. Put only this file in an empty directory:
@@ -9,7 +9,7 @@ Python 3.10+, standard library only, offline. Put only this file in an empty dir
 python hunkparcel.py --revision-demo
 ```
 
-**实际合成结果 / Actual synthetic result:** 1 added paths; 1 removed paths; 2 changed fingerprints; 0 ambiguous paths; exit 0.
+**实际合成结果 / Actual synthetic result:** 1 added paths; 1 removed paths; 3 changed fingerprints; 0 ambiguous paths; exit 0.
 
 ## 真实补丁入口 / Real patch input
 
@@ -30,7 +30,7 @@ After saving the index, the CLI writes the result to stdout. A closed pipe can p
 
 ## 本版行为 / Added behavior
 
-跨修订组归属变化，老索引缺失归属为 unknown。 / Group membership changes; absent old membership remains unknown.
+跨修订文件类别变化。 / File category changes across revisions.
 
 <details>
 <summary>完整合成输出 / Complete synthetic output</summary>
@@ -39,9 +39,9 @@ After saving the index, the CLI writes the result to stdout. A closed pipe can p
 {
   "schema": 1,
   "artifact_kind": "hunkparcel-index-diff",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "left_source_sha256": "1ec094b4f4eb82f56c80e334235e7e43e58dbb306a6068b7f42559878772611f",
-  "right_source_sha256": "2088696bdcfdb86c9686fc4acf130cd27be1c910cf22374317004c507b3b1d9e",
+  "right_source_sha256": "b7e05a9f9c4a345287af5b5ba84fe96307bd8a9d55633c36a3bcd2448c517ce0",
   "input_kinds": [
     "synthetic-demo",
     "synthetic-demo"
@@ -53,12 +53,12 @@ After saving the index, the CLI writes the result to stdout. A closed pipe can p
     "docs/old.md"
   ],
   "fingerprint_changed_paths": [
+    "empty.txt",
     "src/app.py",
     "src/helper.py"
   ],
   "fingerprint_unchanged_paths": [
     "assets/icon.bin",
-    "empty.txt",
     "scripts/run"
   ],
   "ambiguous_paths": [],
@@ -83,6 +83,11 @@ After saving the index, the CLI writes the result to stdout. A closed pipe can p
         "unknown_groups": [
           "large"
         ]
+      },
+      "kind_change": {
+        "status": "unchanged",
+        "before": "binary",
+        "after": "binary"
       }
     },
     {
@@ -95,6 +100,11 @@ After saving the index, the CLI writes the result to stdout. A closed pipe can p
         "removed": [],
         "uncertain_transitions": [],
         "unknown_groups": []
+      },
+      "kind_change": {
+        "status": "changed",
+        "before": "add",
+        "after": "mode"
       }
     },
     {
@@ -107,6 +117,11 @@ After saving the index, the CLI writes the result to stdout. A closed pipe can p
         "removed": [],
         "uncertain_transitions": [],
         "unknown_groups": []
+      },
+      "kind_change": {
+        "status": "unchanged",
+        "before": "mode",
+        "after": "mode"
       }
     },
     {
@@ -129,6 +144,11 @@ After saving the index, the CLI writes the result to stdout. A closed pipe can p
         ],
         "uncertain_transitions": [],
         "unknown_groups": []
+      },
+      "kind_change": {
+        "status": "unchanged",
+        "before": "modify",
+        "after": "modify"
       }
     },
     {
@@ -147,6 +167,11 @@ After saving the index, the CLI writes the result to stdout. A closed pipe can p
         ],
         "uncertain_transitions": [],
         "unknown_groups": []
+      },
+      "kind_change": {
+        "status": "unchanged",
+        "before": "modify",
+        "after": "modify"
       }
     }
   ],
@@ -285,7 +310,7 @@ src/a.py  +2  -2
 docs/a.md +1  -1
 ```
 
-(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v3.1.0/hunkparcel.py)
+(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v3.2.0/hunkparcel.py)
 and run it directly.
 You can also create your input with `git diff --no-ext-diff --no-color > change.diff`.
 Check that the file is UTF-8; Windows PowerShell 5 redirection can emit UTF-16.

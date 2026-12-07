@@ -134,3 +134,11 @@ class MajorAcceptance(unittest.TestCase):
         r = hp.compare_indexes(a,b)
         self.assertEqual(self.detail(r)['groups_change']['status'], 'unknown')
 
+    def test_compare_kind(self):
+        a,b = self.indexes()
+        b['files'][0]['kind'] = 'delete'
+        r=hp.compare_indexes(a,b)
+        self.assertEqual(self.detail(r)['kind_change']['after'], 'delete')
+        a['files'][0].pop('kind')
+        self.assertEqual(self.detail(hp.compare_indexes(a,b))['kind_change']['status'], 'unknown')
+

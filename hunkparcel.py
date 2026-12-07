@@ -10,7 +10,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "3.1.0"
+__version__ = "3.2.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -1177,6 +1177,7 @@ def build_index(files, report):
         row = {'file_index': entry['file_index'], 'path': entry['path'],
                'fingerprint': fingerprint, 'groups': grouped['groups'],
                'unknown_groups': grouped['unknown_groups']}
+        row['kind'] = grouped['kind']
         # INDEX_ROW
         rows.append(row)
     return {'schema': 1, 'artifact_kind': 'hunkparcel-index', 'version': __version__,
@@ -1214,6 +1215,8 @@ def index_validate(document):
                 any(not isinstance(n, str) or not n for n in row['unknown_groups']) or
                 len(set(row['unknown_groups'])) != len(row['unknown_groups'])):
             raise DiffError('invalid index unknown-group names')
+        if 'kind' in row and row['kind'] not in ['binary', 'rename', 'copy', 'mode', 'add', 'delete', 'modify']:
+            raise DiffError('invalid index file kind')
         # INDEX_VALIDATE
     return document
 
@@ -1277,6 +1280,10 @@ def compare_indexes(left, right):
         (changed if a['fingerprint'] != b['fingerprint'] else unchanged).append(path)
         item = {'path': path, 'before_occurrence': a['file_index'], 'after_occurrence': b['file_index']}
         item['groups_change'] = membership_changes(a, b)
+        item['kind_change'] = {'status': 'unknown'}
+        if 'kind' in a and 'kind' in b:
+            item['kind_change'] = {'status': 'changed' if a['kind'] != b['kind'] else 'unchanged',
+                                   'before': a['kind'], 'after': b['kind']}
         # COMPARE_DETAIL
         details.append(item)
     report = {'schema': 1, 'artifact_kind': 'hunkparcel-index-diff', 'version': __version__,
@@ -1298,6 +1305,7 @@ def revision_demo():
     after_text = after_text.replace('docs/old.md', 'docs/new.md')
     right_policy = policy
     right_policy = {'schema': 1, 'groups': [{'name': 'handoff', 'prefix': 'src/'}]}
+    after_text = after_text.replace('diff --git a/empty.txt b/empty.txt\nnew file mode 100644', 'diff --git a/empty.txt b/empty.txt\nold mode 100644\nnew mode 100755')
     # REVISION_INPUT
     before_files, after_files = parse_diff(before_text), parse_diff(after_text)
     left = build_index(before_files, group_report(before_files, before_text, policy, 'synthetic-demo'))
