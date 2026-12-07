@@ -1,8 +1,8 @@
-# HunkParcel v3.26.0
+# HunkParcel v3.27.0
 
-[下载本版单文件](https://github.com/Veiluna/hunkparcel/releases/download/v3.26.0/hunkparcel.py) · Python 3.10+
+[下载本版单文件](https://github.com/Veiluna/hunkparcel/releases/download/v3.27.0/hunkparcel.py) · Python 3.10+
 
-**会话交接备注。** 从自己的本地补丁生成简体中文离线工作台。仅使用 Python 标准库，无需安装依赖、服务器或网络。
+**Markdown 交接清单下载。** 从自己的本地补丁生成简体中文离线工作台。仅使用 Python 标准库，无需安装依赖、服务器或网络。
 
 ```sh
 python hunkparcel.py --demo --workbench review.html
@@ -26,7 +26,7 @@ python hunkparcel.py example.diff --workbench external.html
 
 ## 本版新增操作
 
-会话交接备注。在默认中文页面中操作，并核对结果区随操作更新。
+Markdown 交接清单下载。在默认中文页面中操作，并核对结果区随操作更新。
 
 ## 累积交互能力
 
@@ -47,6 +47,7 @@ python hunkparcel.py example.diff --workbench external.html
 - 新增／删除行数排序
 - 键盘遍历文件
 - 会话交接备注
+- Markdown 交接清单下载
 
 ## 证据边界
 
