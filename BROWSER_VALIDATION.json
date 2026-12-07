@@ -1,6 +1,6 @@
 {
-  "version": "v3.20.0",
-  "sourceSha256": "2b253cf604df1db8934067cb60add7be2dba0c4b6f37acfd2d1b539282c2c352",
+  "version": "v3.21.0",
+  "sourceSha256": "1f124e72817d70ecba74e46daaa68ddb0f82e0b0acfa6c30ed6348040b119e98",
   "browser": "159.0.8154.6",
   "engine": "桌面无头 Chromium",
   "language": "zh-CN",
@@ -8,8 +8,8 @@
   "artifacts": [
     {
       "name": "WORKBENCH_EXTERNAL.html",
-      "sha256": "1ca090da4aef39feb0918eaf22b2cbae464549fa21844476c688eb2d1cd73947",
-      "fixtureSha256": "a37b3b5e08734ee0a8f5f79ae206832fb85ca90b5cc125e70e6c5b238a2272c1",
+      "sha256": "85cb916d541046389094f4b21befcf1f24f28ba0b4de21bbe086d3ee75368599",
+      "fixtureSha256": "ffdb4078083dd63c6e4b39781421266740c35e86cf0b736379dde88a13d62dcb",
       "checks": [
         "默认简体中文、实际来源类别",
         "外部固定样例选择与真实标识",
@@ -22,7 +22,7 @@
     },
     {
       "name": "WORKBENCH_DEMO.html",
-      "sha256": "22ac7c7904015fb868b61fc77a601205de752ffff77559b0d75ea63372492a68",
+      "sha256": "8a25072e7947eaf9d038c07193b3d1c55f6badc9d3899a8107cdf24866f5e77b",
       "checks": [
         "默认简体中文、实际来源类别"
       ],
@@ -32,9 +32,9 @@
   ],
   "newOperation": {
     "product": "hunkparcel",
-    "level": 20,
-    "operation": "已选路径清单下载",
-    "sha256": "a37b3b5e08734ee0a8f5f79ae206832fb85ca90b5cc125e70e6c5b238a2272c1",
+    "level": 21,
+    "operation": "hunk 前后导航",
+    "sha256": "ffdb4078083dd63c6e4b39781421266740c35e86cf0b736379dde88a13d62dcb",
     "browser": "159.0.8154.6",
     "pageErrors": []
   }
