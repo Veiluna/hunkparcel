@@ -1,6 +1,6 @@
 {
-  "version": "v3.28.0",
-  "sourceSha256": "7b1ad2a56998a2c0ace83919c7f6cee53815f3320c5593dcc45eb5ae4feb749b",
+  "version": "v3.29.0",
+  "sourceSha256": "f14cec0f4fafeb21952d87728605eb90dc6ce9f4273777123be73a1579909540",
   "browser": "159.0.8154.6",
   "engine": "桌面无头 Chromium",
   "language": "zh-CN",
@@ -8,22 +8,23 @@
   "artifacts": [
     {
       "name": "WORKBENCH_EXTERNAL.html",
-      "sha256": "2c0c980b961662904df42c1cb32bbafe24602c34c8d3863d2dd1b73366a2f529",
-      "fixtureSha256": "09451a5a99754f41c4340f94238eb3fd14af82ce438c12f15db68f9329552315",
+      "sha256": "0a46591c849cd1ab5ac1b8776a70b2439b37251ed565b6dc010fec993137bd86",
+      "fixtureSha256": "74d0de6664a53a206415dfd1da2ac2e69b2174c130e735bf4ff0f28e0c055770",
       "checks": [
         "默认简体中文、实际来源类别",
         "外部固定样例选择与真实标识",
         "零匹配与清除恢复",
         "错误阈值与有效输入恢复",
         "无文本补丁的物理行提示",
-        "下载已选路径内容"
+        "下载已选路径内容",
+        "打印媒体仅含中文交接报告"
       ],
       "errors": [],
       "requests": []
     },
     {
       "name": "WORKBENCH_DEMO.html",
-      "sha256": "db8734e3d8c2359a0dcbc9b11db17457c58dcbc9c780fb7822ad1a9af195a980",
+      "sha256": "2bfe92e381edf928c8f1652fe7efdbab93ff4004fcd757499cde8385d051bdc7",
       "checks": [
         "默认简体中文、实际来源类别"
       ],
@@ -33,9 +34,9 @@
   ],
   "newOperation": {
     "product": "hunkparcel",
-    "level": 28,
-    "operation": "两个文件出现项工作量对照",
-    "sha256": "09451a5a99754f41c4340f94238eb3fd14af82ce438c12f15db68f9329552315",
+    "level": 29,
+    "operation": "可打印的已选摘要",
+    "sha256": "74d0de6664a53a206415dfd1da2ac2e69b2174c130e735bf4ff0f28e0c055770",
     "browser": "159.0.8154.6",
     "pageErrors": []
   }

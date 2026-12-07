@@ -1,14 +1,16 @@
-# HunkParcel 3.28.0
+# HunkParcel 3.29.0
 
-[Download HunkParcel v3.28.0 single file](https://github.com/Veiluna/hunkparcel/releases/download/v3.28.0/hunkparcel.py) · Python 3.10+
+[Download HunkParcel v3.29.0 single file](https://github.com/Veiluna/hunkparcel/releases/download/v3.29.0/hunkparcel.py) · Python 3.10+
 
-**Two-occurrence workload comparison.** Generate a local interactive HTML workbench from your own patch. Standard library only; no server, dependencies or network required.
+**Printable selection summary.** Generate a local interactive HTML workbench from your own patch. Standard library only; no server, dependencies or network required.
 
 ```sh
 python hunkparcel.py --demo --workbench WORKBENCH_DEMO.html
 ```
 
 Open `WORKBENCH_DEMO.html` in a browser. The self-contained demo is synthetic; no files are required.
+
+[Practical guide to the five tools](https://gist.github.com/Veiluna/1f0e3235d7e26d18eb5b4f601e8943e0).
 
 ## Use real local files
 
@@ -26,7 +28,7 @@ Each destination must be new. Input parsing and output encoding finish before pu
 
 ## This release
 
-Two-occurrence workload comparison. See [browser acceptance and validation](VALIDATION.md).
+Printable selection summary. See [browser acceptance and validation](VALIDATION.md).
 
 ## Cumulative workbench operations
 
@@ -49,6 +51,7 @@ Two-occurrence workload comparison. See [browser acceptance and validation](VALI
 - Session handoff notes
 - Markdown handoff download
 - Two-occurrence workload comparison
+- Printable selection summary
 
 ## Historical v3.9.0 CLI reference
 
