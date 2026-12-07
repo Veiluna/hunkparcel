@@ -1,8 +1,8 @@
-# HunkParcel 3.14.0
+# HunkParcel 3.15.0
 
-[Download HunkParcel v3.14.0 single file](https://github.com/Veiluna/hunkparcel/releases/download/v3.14.0/hunkparcel.py) · Python 3.10+
+[Download HunkParcel v3.15.0 single file](https://github.com/Veiluna/hunkparcel/releases/download/v3.15.0/hunkparcel.py) · Python 3.10+
 
-**Changed-line ordering.** Generate a local interactive HTML workbench from your own patch. Standard library only; no server, dependencies or network required.
+**Directory workload groups.** Generate a local interactive HTML workbench from your own patch. Standard library only; no server, dependencies or network required.
 
 ```sh
 python hunkparcel.py --demo --workbench WORKBENCH_DEMO.html
@@ -26,7 +26,7 @@ Each destination must be new. Input parsing and output encoding finish before pu
 
 ## This release
 
-Changed-line ordering. See [browser acceptance and validation](VALIDATION.md).
+Directory workload groups. See [browser acceptance and validation](VALIDATION.md).
 
 ## Cumulative workbench operations
 
@@ -35,6 +35,7 @@ Changed-line ordering. See [browser acceptance and validation](VALIDATION.md).
 - Occurrence hunk details
 - Known file categories
 - Changed-line ordering
+- Directory workload groups
 
 ## Historical v3.9.0 CLI reference
 

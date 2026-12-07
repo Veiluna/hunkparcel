@@ -1,8 +1,8 @@
-# HunkParcel v3.14.0
+# HunkParcel v3.15.0
 
-[下载本版单文件](https://github.com/Veiluna/hunkparcel/releases/download/v3.14.0/hunkparcel.py) · Python 3.10+
+[下载本版单文件](https://github.com/Veiluna/hunkparcel/releases/download/v3.15.0/hunkparcel.py) · Python 3.10+
 
-**改动行数排序。** 从自己的本地补丁生成简体中文离线工作台。仅使用 Python 标准库，无需安装依赖、服务器或网络。
+**目录工作量分组。** 从自己的本地补丁生成简体中文离线工作台。仅使用 Python 标准库，无需安装依赖、服务器或网络。
 
 ```sh
 python hunkparcel.py --demo --workbench review.html
@@ -26,7 +26,7 @@ python hunkparcel.py example.diff --workbench external.html
 
 ## 本版新增操作
 
-改动行数排序。在默认中文页面中操作，并核对结果区随操作更新。
+目录工作量分组。在默认中文页面中操作，并核对结果区随操作更新。
 
 ## 累积交互能力
 
@@ -35,6 +35,7 @@ python hunkparcel.py example.diff --workbench external.html
 - 独立出现项的 hunk 明细
 - 已知文件类别筛选
 - 改动行数排序
+- 目录工作量分组
 
 ## 证据边界
 

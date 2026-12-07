@@ -1,16 +1,16 @@
 {
   "product": "hunkparcel",
-  "version": "3.14.0",
-  "parent": "3.13.0",
-  "feature": "Changed-line ordering",
+  "version": "3.15.0",
+  "parent": "3.14.0",
+  "feature": "Directory workload groups",
   "checks": {
     "minimum": {
       "returncode": 0,
-      "tail": "----------------------------------------------------------------------\nRan 103 tests in 40.096s\n\nOK\n"
+      "tail": "----------------------------------------------------------------------\nRan 103 tests in 40.092s\n\nOK\n"
     },
     "current": {
       "returncode": 0,
-      "tail": "----------------------------------------------------------------------\nRan 103 tests in 54.641s\n\nOK\n"
+      "tail": "----------------------------------------------------------------------\nRan 103 tests in 54.646s\n\nOK\n"
     },
     "lint": "All checks passed!",
     "demo": {
@@ -34,5 +34,5 @@
       "stdout": "\u5df2\u4fdd\u5b58\u79bb\u7ebf\u5de5\u4f5c\u53f0\uff1b\u8bf7\u5728\u672c\u5730\u6253\u5f00\u65b0 HTML\u3002\u4eba\u5de5\u5ba1\u9605\uff1anot_recorded\u3002"
     }
   },
-  "source_sha256": "227bb652355fff20d17d429fd12c109f3371104ee36192d52b49e4a085617459"
+  "source_sha256": "1c8ebaeefb40ac40b1cdab9eebed4ce1a8efead9eb01d211f449fe881b16ec25"
 }

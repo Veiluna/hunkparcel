@@ -1,6 +1,6 @@
 {
-  "version": "v3.14.0",
-  "sourceSha256": "227bb652355fff20d17d429fd12c109f3371104ee36192d52b49e4a085617459",
+  "version": "v3.15.0",
+  "sourceSha256": "1c8ebaeefb40ac40b1cdab9eebed4ce1a8efead9eb01d211f449fe881b16ec25",
   "browser": "159.0.8154.6",
   "engine": "桌面无头 Chromium",
   "language": "zh-CN",
@@ -8,8 +8,8 @@
   "artifacts": [
     {
       "name": "WORKBENCH_EXTERNAL.html",
-      "sha256": "24ffcd7197539c68eaf8dcfb8832294dc45499b8ee4360d0b9c927b2c79bd3c6",
-      "fixtureSha256": "47159cdaa63070f6cb1e853cc0c2f73ddeefcecc4fae2c504dd341e25a9da318",
+      "sha256": "c7974e7ef7a0574f65e236dc324d55e29bbc8ef2734093b6ea5cfdfdd8d4f2b5",
+      "fixtureSha256": "712536b3cd946ce4760af9e4c0b63827325792104659c60074a00ceee63f1311",
       "checks": [
         "默认简体中文、实际来源类别",
         "外部固定样例选择与真实标识",
@@ -20,7 +20,7 @@
     },
     {
       "name": "WORKBENCH_DEMO.html",
-      "sha256": "e372d0095ee4b49022da23f71360595cb785f49d0daf57f60f3660f0ca6cd64a",
+      "sha256": "7c46b9199e694b63f5f06424385824067abf9ba1e7f94212be4d61b6000e9fd6",
       "checks": [
         "默认简体中文、实际来源类别"
       ],
@@ -30,9 +30,9 @@
   ],
   "newOperation": {
     "product": "hunkparcel",
-    "level": 14,
-    "operation": "改动行数排序",
-    "sha256": "47159cdaa63070f6cb1e853cc0c2f73ddeefcecc4fae2c504dd341e25a9da318",
+    "level": 15,
+    "operation": "目录工作量分组",
+    "sha256": "712536b3cd946ce4760af9e4c0b63827325792104659c60074a00ceee63f1311",
     "browser": "159.0.8154.6",
     "pageErrors": []
   }
