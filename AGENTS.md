@@ -1,13 +1,9 @@
-# Project workflow
+# 项目工作流
 
-Use Python standard library only. Keep CLI errors explicit, output paths safe,
-and review claims distinct from execution or human review.
-Every change requires behavior acceptance tests before implementation.
-Use an independent agent to review this project diff. The project author is
-authorized to fix all review findings autonomously and request another review.
-After independent review passes, release without an additional user approval.
-These instructions apply only to hunkparcel.
+仅使用 Python 标准库。CLI 错误须明确，输出路径须安全；评审声明与实际执行、人工审阅分别表达。
+每次行为修改前先写验收测试，再实现并运行累积测试。
+每版发布前必须由独立代理在全新会话评审 diff。本项目作者获授权自主修复评审意见并请求复审；独立评审通过后，无需再次请求用户批准即可发布。本条仅适用于 hunkparcel。
 
-Coverage templates must describe all source occurrences and start with an empty
-reviewed array. Generated summaries, byte verification and human review are
-separate claims; never infer reviewed status from an export or a fingerprint.
+覆盖模板必须描述所有源出现项，并以空 reviewed 数组开始。生成摘要、字节校验与人工审阅是不同声明；不能从导出或指纹推断已人工审阅。
+
+用户页面和公开说明默认简体中文；可选英语参考另存。命令、机器字段、输入数据和专有名词保持原义。不得修改旧版标签或已发布快照。

@@ -1,0 +1,47 @@
+# HunkParcel v3.10.0
+
+[下载本版单文件](https://github.com/Veiluna/hunkparcel/releases/download/v3.10.0/hunkparcel.py) · Python 3.10+
+
+**补丁工作量工作台。** 从自己的本地补丁生成简体中文离线工作台。仅使用 Python 标准库，无需安装依赖、服务器或网络。
+
+```sh
+python hunkparcel.py --demo --workbench review.html
+```
+
+直接打开生成的 `review.html`，在条目上点击查看详情；上方控件可缩小范围。内置演示明确使用合成数据。生成、选择、导出和备注都不代表已人工审阅。
+
+## 使用自己的文件
+
+```sh
+python hunkparcel.py change.diff --workbench review.html
+```
+
+如需核对仓库中的合成外部文件，可运行：
+
+```sh
+python hunkparcel.py example.diff --workbench external.html
+```
+
+每次使用新的输出路径；已有文件不会被覆盖。输入解析与 UTF-8 编码完成后才会排他发布 HTML。路径和字段名仍然可见，请按自己的数据敏感程度保存在本地。
+
+## 本版新增操作
+
+补丁工作量工作台。在默认中文页面中操作，并核对结果区随操作更新。
+
+## 累积交互能力
+
+- 补丁工作量工作台
+
+## 证据边界
+
+工作台复用现有补丁解析器，保留重复路径的独立出现项，仅包含统计与定位，不包含补丁正文。二进制增删量保留未知；元数据条目不会伪造文本 hunk。备注只存在当前页面会话中。路径清单包含出现项序号，便于区分同名路径。
+
+原有命令仍然可用：
+
+```sh
+python hunkparcel.py --demo --analyze file-workload
+python hunkparcel.py change.diff --hunks
+python hunkparcel.py --help
+```
+
+详见[本版验证记录](VALIDATION.md)。[可选英文参考](README.en.md)保留历史命令说明；其中旧附件链接明确属于历史版本，不作为本版下载。

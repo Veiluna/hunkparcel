@@ -1,7 +1,5 @@
-# v3.9.0
+# HunkParcel v3.10.0
 
-安全呈现文件名的 Markdown 修订交接。 / Markdown revision handoff with escaped filenames.
+本版新增：补丁工作量工作台。
 
-Cumulative CLI; no human review inference. Standard library only.
-
-Approved review corrections: preencoded exclusive index publication; explicit uncertain membership transitions; same-predicate group comparability; path-scoped new-unassigned gate; GFM-literal path/group labels and neutral input-kind presentation.
+工作台及当前说明默认使用简体中文。保留此前功能、单文件离线运行方式和已有 CLI 入口。所有交互均使用真实解析器的结构与计数；生成、选择和导出不能证明已人工审阅。

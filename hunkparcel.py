@@ -10,7 +10,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "3.9.0"
+__version__ = "3.10.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -1529,6 +1529,76 @@ def index_markdown(report):
 # HELPERS
 
 
+
+WORKBENCH_TEMPLATE = '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'"><title>HunkParcel 离线工作台</title><style>body{margin:0;background:#f5f5ef;color:#172b2b;font:16px/1.5 system-ui}main{max-width:1280px;margin:auto;padding:30px}header{border-bottom:3px solid #22756a;margin-bottom:20px}h1{font-size:32px;margin:0}h2{font-size:20px}small,.muted{color:#526766}button,input,select,textarea{font:inherit;padding:8px;border:1px solid #809a94;border-radius:4px}button{background:white;color:#164c45;cursor:pointer}button:hover,button[aria-pressed=true]{background:#d8ebe3}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #b26926}button:disabled{opacity:.45;cursor:default}label{display:inline-flex;gap:8px;align-items:center;margin:4px 12px 4px 0}.tools{padding:12px;background:#e7eee8;margin:12px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.layout{display:grid;grid-template-columns:minmax(320px,1fr) minmax(280px,.8fr);gap:18px}.panel{background:white;border:1px solid #c8d6ce;border-radius:6px;padding:16px}#rows{display:grid;gap:7px}.row{text-align:left;width:100%;display:flex;justify-content:space-between;gap:15px;overflow-wrap:anywhere}.row.active{border:2px solid #196251;background:#e3f0e7}.badge{white-space:nowrap}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f5f0;padding:10px}textarea{box-sizing:border-box;width:100%;min-height:95px}#summary{font-weight:600}#printView{border:2px solid #22756a;padding:20px;margin-top:20px}table{border-collapse:collapse;width:100%}th,td{padding:8px;text-align:left;border-bottom:1px solid #ddd;overflow-wrap:anywhere}a{color:#165c55}#feedback{min-height:24px}@media(max-width:760px){main{padding:16px}.layout{grid-template-columns:1fr}}@media print{header,.tools,.layout,#feedback,#provenance{display:none}#printView{border:0;margin:0}body{background:white}}</style><main><header><p>本地运行 · 离线 · v3.10.0</p><h1>HunkParcel 离线工作台</h1><p>浏览已观察到的证据，整理需要交接的条目。</p></header><p id="origin"></p><p class="muted">人工审阅：not_recorded。生成、选择和导出均不能证明已执行或已人工审阅。</p><details><summary>使用自己的本地文件</summary><pre id="command"></pre><p>直接打开生成的 HTML，无需网络或服务器。名称和路径仍然可见；若标识敏感，请保存在本地。</p></details><div class="tools" id="controls"></div><div id="breadcrumbs" class="tools"></div><div id="groups"></div><p id="summary" role="status" aria-live="polite"></p><p id="unknown"></p><div id="keyboard"></div><div class="layout"><section class="panel"><h2>已观察条目</h2><div id="rows"></div></section><section class="panel" id="detail"></section></div><p id="feedback" role="status" aria-live="polite"></p><section id="draft" class="panel"></section><section id="comparison" class="panel"></section><section id="provenance"></section><article id="printView" hidden></article></main><script id="dataset" type="application/json">DATASET</script><script>\nconst data=JSON.parse(document.getElementById(\'dataset\').textContent);\nconst $=id=>document.getElementById(id);\nconst rows=data.rows;\nconst inputKinds = {\'user-diff\':\'用户提供的补丁\',\'user-samples\':\'用户提供的样本\',\'synthetic-demo\':\'内置合成示例\',\'saved-baseline\':\'已保存的基线\'};\nconst sourceTitle = data.input_kind === \'synthetic-demo\' ? \'内置合成示例\' : data.source;\nconst kindTitle = inputKinds[data.input_kind] || \'未知输入类别\';\n$(\'origin\').textContent = \'来源：\' + sourceTitle + \' · 输入类别：\' + kindTitle;\n$(\'command\').textContent=data.command;\nconst state={query:\'\',category:\'\',sort:\'source\',directory:\'\',threshold:0,metadata:false,selected:new Set(),candidates:false,active:null,hunk:0,extension:\'\',notes:{},type:\'\',multitype:false,missing:false,depth:\'\',ancestor:\'$\',leaves:false,min:0};\nconst filters=[];\nconst categoryLabels={add:\'新增\',delete:\'移除\',modify:\'修改\',binary:\'二进制\',mode:\'模式元数据\',rename:\'重命名\',copy:\'复制\',unknown:\'未知\'};\nconst typeLabels={null:\'null（显式空值）\',object:\'object（对象）\',array:\'array（数组）\',string:\'string（字符串）\',number:\'number（数字）\',boolean:\'boolean（布尔）\'};\nconst afterRender=[];\nconst details=[];\nconst controls=$(\'controls\');\nfunction elem(tag,text,parent){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(parent)parent.appendChild(e);return e;}\nfunction button(label,callback,parent=controls){const b=elem(\'button\',label,parent);b.type=\'button\';b.onclick=callback;return b;}\nfunction choice(label,options,callback){const l=elem(\'label\',label,controls),s=elem(\'select\',undefined,l);for(const [value,title] of options){const o=elem(\'option\',title,s);o.value=value;}s.onchange=()=>{callback(s.value);render();};return s;}\nfunction toggle(label,key){const l=elem(\'label\',undefined,controls),c=elem(\'input\',undefined,l);c.type=\'checkbox\';elem(\'span\',label,l);c.onchange=()=>{state[key]=c.checked;render();};return c;}\nfunction number(label,callback){const l=elem(\'label\',label,controls),n=elem(\'input\',undefined,l);n.type=\'number\';n.min=\'0\';n.step=\'1\';n.value=\'0\';n.oninput=()=>{n.setCustomValidity(\'\');if(!n.validity.valid||!Number.isSafeInteger(Number(n.value))||Number(n.value)<0){n.setCustomValidity(\'请输入非负整数\');$(\'feedback\').textContent=\'请输入非负整数\';return;}callback(Number(n.value));render();};return n;}\nfunction show(value){return value===null||value===undefined?\'未知／不适用\':String(value);}\nfunction active(){return rows.find(r=>r.id===state.active);}\nfunction matches(){let found=rows.filter(r=>filters.every(fn=>fn(r)));const key=state.sort;if(key!==\'source\')found.sort((a,b)=>{const x=a[key],y=b[key];if(x===null||x===undefined)return y===null||y===undefined?a.order-b.order:1;if(y===null||y===undefined)return -1;return y-x||a.order-b.order;});return found;}\nfunction selectRow(row){state.active=row.id;state.hunk=0;render();}\nfunction renderDetail(){const box=$(\'detail\');box.replaceChildren();const row=active();if(!row){elem(\'p\',\'选择一项，查看已观察到的证据。\',box);return;}elem(\'h2\',row.path,box);elem(\'p\',\'出现项／字段标识：\'+row.id,box);for(const fn of details)fn(row,box);}\nfunction render(){const found=matches();$(\'summary\').textContent=found.length+\' 项匹配 / 共 \'+rows.length+\' 项 · \'+state.selected.size+\' 项已选\';$(\'rows\').replaceChildren();if(!found.length)elem(\'p\',rows.length?\'没有匹配项。请清除筛选或扩大范围。\':\'输入中没有已观察字段。请提供非空的 JSON/JSONL 样本。\',$(\'rows\'));for(const row of found){const b=button(row.path,()=>selectRow(row),$(\'rows\'));b.className=\'row\'+(row.id===state.active?\' active\':\'\');b.dataset.rowId=String(row.id);b.setAttribute(\'aria-pressed\',String(row.id===state.active));elem(\'span\',row.caption,b);}renderDetail();for(const fn of afterRender)fn(found);}\nfunction download(name,text,type=\'text/plain\'){const u=URL.createObjectURL(new Blob([text],{type}));const a=elem(\'a\');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);$(\'feedback\').textContent=\'已下载：\'+name;}\nfunction picked(){return rows.filter(r=>state.selected.has(r.id));}\nfunction escaped(value){return \'<code>\'+Array.from(String(value)).map(c=>\'&#\'+c.codePointAt(0)+\';\').join(\'\')+\'</code>\';}\nfunction selectionControls(row,box){const b=button(state.selected.has(row.id)?\'从交接清单移除\':\'加入交接清单\',()=>{if(state.selected.has(row.id))state.selected.delete(row.id);else state.selected.add(row.id);render();},box);b.setAttribute(\'aria-pressed\',String(state.selected.has(row.id)));}\nfunction table(parent,columns,items){const t=elem(\'table\',undefined,parent),head=elem(\'tr\',undefined,elem(\'thead\',undefined,t));for(const column of columns)elem(\'th\',column,head);const body=elem(\'tbody\',undefined,t);for(const item of items){const tr=elem(\'tr\',undefined,body);for(const v of item)elem(\'td\',show(v),tr);}return t;}\nfunction printSummary(title,items){const box=$(\'printView\');box.hidden=false;box.replaceChildren();elem(\'h2\',title,box);elem(\'p\',\'来源：\'+sourceTitle+\' · 输入类别：\'+data.input_kind+\' · 版本：\'+data.version,box);elem(\'p\',\'范围：\'+JSON.stringify({query:state.query,category:state.category,directory:state.directory,extension:state.extension,threshold:state.threshold,metadata:state.metadata,candidates:state.candidates,type:state.type,multitype:state.multitype,missing:state.missing,depth:state.depth,ancestor:state.ancestor,leaves:state.leaves,min:state.min,sort:state.sort}),box);elem(\'p\',\'人工审阅：not_recorded。生成、选择和导出均不能证明已执行或已人工审阅。\',box);elem(\'pre\',JSON.stringify(items,null,2),box);button(\'打印已生成摘要\',()=>window.print(),box);}\n// feature-10\ndetails.push((r,b)=>{elem(\'p\',\'新增行：\'+show(r.added)+\' · 删除行：\'+show(r.deleted)+\' · hunk 数：\'+r.hunks.length,b);});\nrender();\n</script></html>'
+
+def save_workbench(path, html):
+    """Publish complete UTF-8 HTML exclusively on the destination filesystem."""
+    path = Path(path)
+    payload = html.encode('utf-8')
+    folder = tempfile.TemporaryDirectory(prefix='.workbench-save-', dir=path.parent,
+                                         ignore_cleanup_errors=True)
+    try:
+        temporary = Path(folder.name) / 'workbench.html'
+        temporary.write_bytes(payload)
+        if os.name == 'nt':
+            os.rename(temporary, path)
+        else:
+            os.link(temporary, path)
+    finally:
+        try:
+            folder.cleanup()
+        except OSError:
+            pass
+
+
+def workbench_html(model):
+    # Neutralize every HTML-sensitive character inside the data script.
+    serialized = json.dumps(model, ensure_ascii=True, allow_nan=False)
+    serialized = serialized.replace('<', '\\u003c').replace('>', '\\u003e').replace('&', '\\u0026')
+    return WORKBENCH_TEMPLATE.replace('DATASET', serialized)
+
+
+def workbench_model(text, input_kind, source='local patch'):
+    files = parse_diff(text)
+    locations = [i for i, line in enumerate(text.replace('\r\n', '\n').split('\n'), 1) if HUNK.match(line)]
+    hunks = hunk_rows(files)
+    for row, line in zip(hunks, locations):
+        original = files[row['file_index'] - 1]['hunks'][row['hunk_index'] - 1]
+        row['physical'] = [line, line + len(original['lines'])]
+    rows = []
+    for index, item in enumerate(workload_rows(files)):
+        entry = files[index]
+        path = entry['path']
+        name = path.rsplit('/', 1)[-1]
+        extension = '.' + name.rsplit('.', 1)[-1] if '.' in name and not name.startswith('.') else '(no extension)'
+        item.update(id=entry['file_index'], order=index, category=change_type(entry),
+                    directory=path.rsplit('/', 1)[0] if '/' in path else '(root)',
+                    extension=extension, metadata=[m.replace('Binary payload omitted (metadata only)', 'Binary payload omitted (metadata only)') for m in entry['metadata']],
+                    reason='二进制行工作量未知' if entry.get('binary') else
+                    '已识别元数据（类别：' + change_type(entry) + '），没有文本 hunk',
+                    hunks=[h for h in hunks if h['file_index'] == entry['file_index']],
+                    caption='出现项 ' + str(entry['file_index']) + ' · +' + ('未知' if item['added'] is None else str(item['added'])) + ' / -' + ('未知' if item['deleted'] is None else str(item['deleted'])))
+        rows.append(item)
+    return dict(rows=rows, source=source, input_kind=input_kind, version=__version__,
+                source_sha256=source_hash(text),
+                command='python hunkparcel.py change.diff --workbench review.html')
+
+
+def workbench_run(args):
+    if args.workbench is None:
+        return None
+    if any(value for key, value in vars(args).items() if key not in {'diff', 'demo', 'workbench'}):
+        raise DiffError('workbench requires a full-source patch and no other operations')
+    if args.demo == (args.diff is not None):
+        raise DiffError('choose one diff path or --demo')
+    text = DEMO_DIFF if args.demo else (sys.stdin.buffer.read() if args.diff == '-' else Path(args.diff).read_bytes()).decode('utf-8')
+    model = workbench_model(text, 'synthetic-demo' if args.demo else 'user-diff', 'synthetic-demo' if args.demo else args.diff)
+    save_workbench(args.workbench, workbench_html(model))
+    sys.stdout.write('已保存离线工作台；请在本地打开新 HTML。人工审阅：not_recorded。\n')
+    return 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--version', action='version', version='hunkparcel ' + __version__)
@@ -1552,10 +1622,14 @@ def main(argv=None):
     parser.add_argument('--analyze', action='append', choices=sorted(ANALYZERS), default=[], help='JSON analysis mode; repeat to combine')
     parser.add_argument('--hunk-threshold', type=nonnegative, metavar='LINES', help='strict changed-line threshold for large-hunks (default 20)')
     parser.add_argument('--max-changed-lines', type=nonnegative, metavar='LINES', help='change-budget limit (default 100); unknown binary workload fails closed')
+    parser.add_argument('--workbench', type=Path, metavar='NEW_HTML', help='generate offline interactive patch workbench; open HTML locally')
     major_arguments(parser)
     # ARGUMENTS
     args = parser.parse_args(argv)
     try:
+        workbench_result = workbench_run(args)
+        if workbench_result is not None:
+            return workbench_result
         major_result = major_run(args)
         if major_result is not None:
             return major_result
@@ -1647,7 +1721,7 @@ def main(argv=None):
         sys.stdout.write(output)
         return 0
     except (OSError, UnicodeError, ValueError) as error:
-        if args.policy is not None or args.group_demo or args.fail_unassigned or args.save_index is not None or args.compare_index is not None or args.revision_demo or args.fail_new_unassigned or args.index_markdown or args.analyze:
+        if args.workbench is not None or args.policy is not None or args.group_demo or args.fail_unassigned or args.save_index is not None or args.compare_index is not None or args.revision_demo or args.fail_new_unassigned or args.index_markdown or args.analyze:
             parser.error('invalid analysis input or options; validate the diff locally with legacy commands')
         parser.error(str(error))
 

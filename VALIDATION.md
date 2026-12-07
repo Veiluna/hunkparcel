@@ -1,12 +1,7 @@
-# Validation v3.9.0
+# hunkparcel v3.10.0 验证记录
 
-- Approved review findings reproduced by new behavior tests before implementation; private red transcript retained.
-- Before the cleanup correction, Python 3.10.22 and Python 3.14 each passed 91 cumulative tests, no skips.
-- Both runtimes ran this version's exact README demo from a clean directory containing only hunkparcel.py, with matching stdout/exit code.
-- Both runtimes saved independent same-version indexes in separate directories and compared them offline successfully.
-- Ruff E4/E7/E9/F passed for source and all test modules; source parses with Python 3.10 grammar.
-- v3.9 additionally passed actual Pandoc GFM-to-HTML literal-label checks, including actual Git diff file input and missing-origin input.
-- Public v2 snapshots remained byte-for-byte unchanged. Source/test SHA and full evidence are retained in .major-work/hunks/review1.
-- Independent review pending. No commit, tag, or publication performed.
+Python 3.10 运行 103 个测试，Python 3.14 运行 103 个测试。Ruff E4、E7、E9、F 检查通过。
 
-The five additional save-index cases cover cleanup after publication, real Windows handle locks, pre-publication failures and retries, simultaneous writers, and broken stdout. Per-version test logs and candidate hashes are retained in .major-work/hunks/review2.
+使用本版单文件通过正常命令生成了内置演示与仓库外部输入工作台。两份随附 HTML 的 SHA-256 与桌面 Chromium 离线实际打开的产物一致。
+
+本版新增操作“补丁工作量工作台”另用固定外部输入实际执行。逐项检查和产物摘要见 [浏览器验收记录](BROWSER_VALIDATION.json)，命令见 [使用说明](README.md)。
