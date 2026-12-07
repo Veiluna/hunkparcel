@@ -10,7 +10,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "3.8.0"
+__version__ = "3.9.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -1096,6 +1096,7 @@ def major_arguments(parser):
     parser.add_argument('--compare-index', nargs=2, type=Path, metavar=('BEFORE', 'AFTER'), help='compare independent full-source indexes offline')
     parser.add_argument('--revision-demo', action='store_true', help='synthetic cross-revision index comparison')
     parser.add_argument('--fail-new-unassigned', action='store_true', help='comparison gate: new or unknown unassigned status exits 1')
+    parser.add_argument('--index-markdown', action='store_true', help='comparison only: safe Markdown handoff to stdout')
     # MAJOR_ARGUMENTS
 
 
@@ -1104,6 +1105,7 @@ def major_run(args):
     active = active or args.fail_unassigned
     active = active or args.save_index is not None or args.compare_index is not None or args.revision_demo
     active = active or args.fail_new_unassigned
+    active = active or args.index_markdown
     # MAJOR_ACTIVE
     if not active:
         return None
@@ -1125,11 +1127,16 @@ def major_run(args):
             passed = not report['new_unassigned_paths'] and not report['unknown_assignment_paths']
             report['new_unassigned_gate'] = {'passed': passed, 'unknown_blocks': True}
             code = 0 if passed else 1
+        if args.index_markdown:
+            sys.stdout.write(index_markdown(report))
+            return code
         # COMPARE_CLI
         sys.stdout.write(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
         return code
     if args.fail_new_unassigned and not (args.compare_index is not None or args.revision_demo):
         raise DiffError('--fail-new-unassigned requires index comparison')
+    if args.index_markdown and not (args.compare_index is not None or args.revision_demo):
+        raise DiffError('--index-markdown requires index comparison')
     # MAJOR_STANDALONE
     if args.group_demo:
         if args.diff is not None or args.policy is not None:
@@ -1471,6 +1478,50 @@ def assignment_status(row):
         return None
     return False
 
+def index_markdown(report):
+    def label(value):
+        # Entities are decoded after Markdown syntax parsing, including inside raw <code>.
+        # Encoding every character prevents links, emphasis, autolinks and table splitting.
+        return '<code>' + ''.join('&#' + str(ord(char)) + ';' for char in str(value)) + '</code>'
+    def number(value):
+        return 'unknown' if value is None else str(value)
+    kinds = [value if value in ('synthetic-demo', 'user-diff') else 'unknown'
+             for value in report['input_kinds']]
+    lines = ['# HunkParcel revision handoff', '',
+             'Input kinds (before, after): ' + ', '.join(label(value) for value in kinds),
+             'Human review: not_recorded. Fingerprints and counts do not prove execution or review.',
+             'Paths and group labels remain visible; patch bodies are omitted.', '']
+    for key in ['added_paths', 'removed_paths', 'fingerprint_changed_paths', 'ambiguous_paths',
+                'new_unassigned_paths', 'unknown_assignment_paths']:
+        lines.extend(['## ' + key, ''])
+        lines.extend('- ' + label(path) for path in report[key])
+        if not report[key]:
+            lines.append('(none)')
+        lines.append('')
+    lines.extend(['## Paired metrics', '', '| Path | Added delta | Deleted delta | Hunk delta |', '| --- | --- | --- | --- |'])
+    for item in report['details']:
+        values = [number(item[key]) for key in ['added_delta', 'deleted_delta', 'hunks_delta']]
+        lines.append('| ' + label(item['path']) + ' | ' + ' | '.join(values) + ' |')
+    lines.extend(['', '## Group comparison', '',
+                  '| Group | Rule comparison | Paired files | Fingerprint changes |',
+                  '| --- | --- | --- | --- |'])
+    for name, summary in sorted(report['group_changes'].items()):
+        lines.append('| ' + label(name) + ' | ' + summary['comparison'] + ' | ' +
+                     number(summary['paired_files']) + ' | ' + number(summary['fingerprint_changes']) + ' |')
+    lines.extend(['', '## Group membership transitions', '',
+                  '| Path | Group | Before | After | Certainty |', '| --- | --- | --- | --- | --- |'])
+    for item in report['details']:
+        change = item['groups_change']
+        transitions = [(name, 'unassigned', 'assigned', 'known') for name in change['added']]
+        transitions += [(name, 'assigned', 'unassigned', 'known') for name in change['removed']]
+        transitions += [(row['name'], row['before'], row['after'], 'uncertain')
+                        for row in change['uncertain_transitions']]
+        for name, before, after, certainty in transitions:
+            lines.append('| ' + label(item['path']) + ' | ' + label(name) + ' | ' + before + ' | ' + after + ' | ' + certainty + ' |')
+    if 'new_unassigned_gate' in report:
+        lines.extend(['', 'New-unassigned gate passed: ' + str(report['new_unassigned_gate']['passed']).lower()])
+    return '\n'.join(lines) + '\n'
+
 # REVISION_HELPERS
 
 # MAJOR_HELPERS
@@ -1596,7 +1647,7 @@ def main(argv=None):
         sys.stdout.write(output)
         return 0
     except (OSError, UnicodeError, ValueError) as error:
-        if args.policy is not None or args.group_demo or args.fail_unassigned or args.save_index is not None or args.compare_index is not None or args.revision_demo or args.fail_new_unassigned or args.analyze:
+        if args.policy is not None or args.group_demo or args.fail_unassigned or args.save_index is not None or args.compare_index is not None or args.revision_demo or args.fail_new_unassigned or args.index_markdown or args.analyze:
             parser.error('invalid analysis input or options; validate the diff locally with legacy commands')
         parser.error(str(error))
 

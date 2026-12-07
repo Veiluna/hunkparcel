@@ -1,7 +1,7 @@
-# v3.8.0
+# v3.9.0
 
-新增未分配门禁；重复路径和缺失归属阻止通过。 / New-unassigned gate blocks on ambiguous or unknown membership.
+安全呈现文件名的 Markdown 修订交接。 / Markdown revision handoff with escaped filenames.
 
 Cumulative CLI; no human review inference. Standard library only.
 
-Approved review corrections: preencoded exclusive index publication; explicit uncertain membership transitions; same-predicate group comparability; path-scoped new-unassigned gate.
+Approved review corrections: preencoded exclusive index publication; explicit uncertain membership transitions; same-predicate group comparability; path-scoped new-unassigned gate; GFM-literal path/group labels and neutral input-kind presentation.

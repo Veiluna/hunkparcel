@@ -198,3 +198,14 @@ class MajorAcceptance(unittest.TestCase):
         self.assertEqual(self.call('--revision-demo', '--fail-new-unassigned')[0],1)
         self.assertEqual(self.call('--fail-new-unassigned')[0],2)
 
+    def test_markdown_handoff(self):
+        a,b=self.indexes()
+        b['files'][0]['path']='src/<img src=x>`[x](evil)|.py'
+        report=hp.compare_indexes(a,b)
+        output=hp.index_markdown(report)
+        self.assertNotIn('<img',output)
+        self.assertIn('&#60;',output)
+        self.assertIn('&#124;',output)
+        self.assertEqual(self.call('--revision-demo','--index-markdown')[0],0)
+        self.assertEqual(self.call('--index-markdown')[0],2)
+

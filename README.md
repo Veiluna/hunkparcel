@@ -1,15 +1,15 @@
-# HunkParcel v3.8.0
+# HunkParcel v3.9.0
 
-[下载单文件 / Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v3.8.0/hunkparcel.py)
+[下载单文件 / Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v3.9.0/hunkparcel.py)
 
 Python 3.10+，仅标准库，离线。把单个文件放入空目录即可运行本版合成演示。
 Python 3.10+, standard library only, offline. Put only this file in an empty directory:
 
 ```sh
-python hunkparcel.py --revision-demo --fail-new-unassigned
+python hunkparcel.py --revision-demo --index-markdown
 ```
 
-**实际合成结果 / Actual synthetic result:** 1 added paths; 1 removed paths; 2 changed fingerprints; 1 ambiguous paths; exit 1.
+**实际合成结果 / Actual synthetic result:** 1 added paths; 1 removed paths; 2 changed fingerprints; 1 ambiguous paths; exit 0.
 
 ## 真实补丁入口 / Real patch input
 
@@ -30,291 +30,83 @@ After saving the index, the CLI writes the result to stdout. A closed pipe can p
 
 ## 本版行为 / Added behavior
 
-新增未分配门禁；仅阻止确定或可能新增的未分配路径。 / New-unassigned gate blocks only definite or possible newly unassigned paths.
+安全呈现文件名的 Markdown 修订交接。 / Markdown revision handoff with escaped filenames.
 
 <details>
 <summary>完整合成输出 / Complete synthetic output</summary>
 
-```json
-{
-  "schema": 1,
-  "artifact_kind": "hunkparcel-index-diff",
-  "version": "3.8.0",
-  "left_source_sha256": "856145d51d0313a022b066951df9a1f3293884f034cf524ddd5e8bf226624808",
-  "right_source_sha256": "f0a5114109888dee26b898ee7bdaafdef34f43fbed74ea155fac191386241c73",
-  "input_kinds": [
-    "synthetic-demo",
-    "synthetic-demo"
-  ],
-  "added_paths": [
-    "docs/new.md"
-  ],
-  "removed_paths": [
-    "docs/old.md"
-  ],
-  "fingerprint_changed_paths": [
-    "empty.txt",
-    "src/app.py"
-  ],
-  "fingerprint_unchanged_paths": [
-    "assets/icon.bin",
-    "scripts/run"
-  ],
-  "ambiguous_paths": [
-    "src/helper.py"
-  ],
-  "details": [
-    {
-      "path": "assets/icon.bin",
-      "before_occurrence": 4,
-      "after_occurrence": 4,
-      "groups_change": {
-        "status": "uncertain",
-        "added": [],
-        "removed": [
-          "binary"
-        ],
-        "uncertain_transitions": [
-          {
-            "name": "large",
-            "before": "unknown",
-            "after": "unassigned"
-          }
-        ],
-        "unknown_groups": [
-          "large"
-        ]
-      },
-      "kind_change": {
-        "status": "unchanged",
-        "before": "binary",
-        "after": "binary"
-      },
-      "added_delta": null,
-      "deleted_delta": null,
-      "hunks_delta": 0
-    },
-    {
-      "path": "empty.txt",
-      "before_occurrence": 6,
-      "after_occurrence": 6,
-      "groups_change": {
-        "status": "unchanged",
-        "added": [],
-        "removed": [],
-        "uncertain_transitions": [],
-        "unknown_groups": []
-      },
-      "kind_change": {
-        "status": "changed",
-        "before": "add",
-        "after": "mode"
-      },
-      "added_delta": 0,
-      "deleted_delta": 0,
-      "hunks_delta": 0
-    },
-    {
-      "path": "scripts/run",
-      "before_occurrence": 5,
-      "after_occurrence": 5,
-      "groups_change": {
-        "status": "unchanged",
-        "added": [],
-        "removed": [],
-        "uncertain_transitions": [],
-        "unknown_groups": []
-      },
-      "kind_change": {
-        "status": "unchanged",
-        "before": "mode",
-        "after": "mode"
-      },
-      "added_delta": 0,
-      "deleted_delta": 0,
-      "hunks_delta": 0
-    },
-    {
-      "path": "src/app.py",
-      "before_occurrence": 1,
-      "after_occurrence": 1,
-      "groups_change": {
-        "status": "changed",
-        "added": [],
-        "removed": [
-          "exact",
-          "large",
-          "multi",
-          "overlap",
-          "python",
-          "source",
-          "source-except-helper"
-        ],
-        "uncertain_transitions": [],
-        "unknown_groups": []
-      },
-      "kind_change": {
-        "status": "unchanged",
-        "before": "modify",
-        "after": "modify"
-      },
-      "added_delta": 3,
-      "deleted_delta": 2,
-      "hunks_delta": 1
-    }
-  ],
-  "human_review": "not_recorded",
-  "contains_patch_body": false,
-  "identity_basis": "unique-exact-path-only; duplicate paths are not paired; renames are add/remove",
-  "privacy_scope": "retains filenames and groups; no patch body; hashes do not prove review",
-  "ambiguities": [
-    {
-      "path": "src/helper.py",
-      "before_occurrences": [
-        2,
-        7
-      ],
-      "after_occurrences": [
-        2
-      ]
-    }
-  ],
-  "group_changes": {
-    "binary": {
-      "comparison": "rule_removed",
-      "comparable": false,
-      "rule_changed": false,
-      "paired_files": null,
-      "fingerprint_changes": null,
-      "known_positive_added_delta": null,
-      "known_positive_deleted_delta": null,
-      "known_positive_hunks_delta": null,
-      "unknown_metric_comparisons": null,
-      "unknown_membership_pairs": null
-    },
-    "exact": {
-      "comparison": "rule_removed",
-      "comparable": false,
-      "rule_changed": false,
-      "paired_files": null,
-      "fingerprint_changes": null,
-      "known_positive_added_delta": null,
-      "known_positive_deleted_delta": null,
-      "known_positive_hunks_delta": null,
-      "unknown_metric_comparisons": null,
-      "unknown_membership_pairs": null
-    },
-    "handoff": {
-      "comparison": "rule_added",
-      "comparable": false,
-      "rule_changed": false,
-      "paired_files": null,
-      "fingerprint_changes": null,
-      "known_positive_added_delta": null,
-      "known_positive_deleted_delta": null,
-      "known_positive_hunks_delta": null,
-      "unknown_metric_comparisons": null,
-      "unknown_membership_pairs": null
-    },
-    "large": {
-      "comparison": "rule_removed",
-      "comparable": false,
-      "rule_changed": false,
-      "paired_files": null,
-      "fingerprint_changes": null,
-      "known_positive_added_delta": null,
-      "known_positive_deleted_delta": null,
-      "known_positive_hunks_delta": null,
-      "unknown_metric_comparisons": null,
-      "unknown_membership_pairs": null
-    },
-    "multi": {
-      "comparison": "rule_removed",
-      "comparable": false,
-      "rule_changed": false,
-      "paired_files": null,
-      "fingerprint_changes": null,
-      "known_positive_added_delta": null,
-      "known_positive_deleted_delta": null,
-      "known_positive_hunks_delta": null,
-      "unknown_metric_comparisons": null,
-      "unknown_membership_pairs": null
-    },
-    "overlap": {
-      "comparison": "rule_removed",
-      "comparable": false,
-      "rule_changed": false,
-      "paired_files": null,
-      "fingerprint_changes": null,
-      "known_positive_added_delta": null,
-      "known_positive_deleted_delta": null,
-      "known_positive_hunks_delta": null,
-      "unknown_metric_comparisons": null,
-      "unknown_membership_pairs": null
-    },
-    "python": {
-      "comparison": "rule_removed",
-      "comparable": false,
-      "rule_changed": false,
-      "paired_files": null,
-      "fingerprint_changes": null,
-      "known_positive_added_delta": null,
-      "known_positive_deleted_delta": null,
-      "known_positive_hunks_delta": null,
-      "unknown_metric_comparisons": null,
-      "unknown_membership_pairs": null
-    },
-    "small": {
-      "comparison": "rule_removed",
-      "comparable": false,
-      "rule_changed": false,
-      "paired_files": null,
-      "fingerprint_changes": null,
-      "known_positive_added_delta": null,
-      "known_positive_deleted_delta": null,
-      "known_positive_hunks_delta": null,
-      "unknown_metric_comparisons": null,
-      "unknown_membership_pairs": null
-    },
-    "source": {
-      "comparison": "rule_removed",
-      "comparable": false,
-      "rule_changed": false,
-      "paired_files": null,
-      "fingerprint_changes": null,
-      "known_positive_added_delta": null,
-      "known_positive_deleted_delta": null,
-      "known_positive_hunks_delta": null,
-      "unknown_metric_comparisons": null,
-      "unknown_membership_pairs": null
-    },
-    "source-except-helper": {
-      "comparison": "rule_removed",
-      "comparable": false,
-      "rule_changed": false,
-      "paired_files": null,
-      "fingerprint_changes": null,
-      "known_positive_added_delta": null,
-      "known_positive_deleted_delta": null,
-      "known_positive_hunks_delta": null,
-      "unknown_metric_comparisons": null,
-      "unknown_membership_pairs": null
-    }
-  },
-  "group_summary_scope": "same-predicate groups only; unique-path pairs with known memberships; unknown members are counted separately; positive workload is not a behavioral regression",
-  "new_unassigned_paths": [
-    "assets/icon.bin",
-    "docs/new.md",
-    "src/app.py",
-    "src/helper.py"
-  ],
-  "unknown_assignment_paths": [],
-  "new_unassigned_scope": "paths present after: any known unassigned occurrence; only newly or possibly newly unassigned paths block",
-  "new_unassigned_gate": {
-    "passed": false,
-    "unknown_blocks": true
-  }
-}
+```markdown
+# HunkParcel revision handoff
+
+Input kinds (before, after): <code>&#115;&#121;&#110;&#116;&#104;&#101;&#116;&#105;&#99;&#45;&#100;&#101;&#109;&#111;</code>, <code>&#115;&#121;&#110;&#116;&#104;&#101;&#116;&#105;&#99;&#45;&#100;&#101;&#109;&#111;</code>
+Human review: not_recorded. Fingerprints and counts do not prove execution or review.
+Paths and group labels remain visible; patch bodies are omitted.
+
+## added_paths
+
+- <code>&#100;&#111;&#99;&#115;&#47;&#110;&#101;&#119;&#46;&#109;&#100;</code>
+
+## removed_paths
+
+- <code>&#100;&#111;&#99;&#115;&#47;&#111;&#108;&#100;&#46;&#109;&#100;</code>
+
+## fingerprint_changed_paths
+
+- <code>&#101;&#109;&#112;&#116;&#121;&#46;&#116;&#120;&#116;</code>
+- <code>&#115;&#114;&#99;&#47;&#97;&#112;&#112;&#46;&#112;&#121;</code>
+
+## ambiguous_paths
+
+- <code>&#115;&#114;&#99;&#47;&#104;&#101;&#108;&#112;&#101;&#114;&#46;&#112;&#121;</code>
+
+## new_unassigned_paths
+
+- <code>&#97;&#115;&#115;&#101;&#116;&#115;&#47;&#105;&#99;&#111;&#110;&#46;&#98;&#105;&#110;</code>
+- <code>&#100;&#111;&#99;&#115;&#47;&#110;&#101;&#119;&#46;&#109;&#100;</code>
+- <code>&#115;&#114;&#99;&#47;&#97;&#112;&#112;&#46;&#112;&#121;</code>
+- <code>&#115;&#114;&#99;&#47;&#104;&#101;&#108;&#112;&#101;&#114;&#46;&#112;&#121;</code>
+
+## unknown_assignment_paths
+
+(none)
+
+## Paired metrics
+
+| Path | Added delta | Deleted delta | Hunk delta |
+| --- | --- | --- | --- |
+| <code>&#97;&#115;&#115;&#101;&#116;&#115;&#47;&#105;&#99;&#111;&#110;&#46;&#98;&#105;&#110;</code> | unknown | unknown | 0 |
+| <code>&#101;&#109;&#112;&#116;&#121;&#46;&#116;&#120;&#116;</code> | 0 | 0 | 0 |
+| <code>&#115;&#99;&#114;&#105;&#112;&#116;&#115;&#47;&#114;&#117;&#110;</code> | 0 | 0 | 0 |
+| <code>&#115;&#114;&#99;&#47;&#97;&#112;&#112;&#46;&#112;&#121;</code> | 3 | 2 | 1 |
+
+## Group comparison
+
+| Group | Rule comparison | Paired files | Fingerprint changes |
+| --- | --- | --- | --- |
+| <code>&#98;&#105;&#110;&#97;&#114;&#121;</code> | rule_removed | unknown | unknown |
+| <code>&#101;&#120;&#97;&#99;&#116;</code> | rule_removed | unknown | unknown |
+| <code>&#104;&#97;&#110;&#100;&#111;&#102;&#102;</code> | rule_added | unknown | unknown |
+| <code>&#108;&#97;&#114;&#103;&#101;</code> | rule_removed | unknown | unknown |
+| <code>&#109;&#117;&#108;&#116;&#105;</code> | rule_removed | unknown | unknown |
+| <code>&#111;&#118;&#101;&#114;&#108;&#97;&#112;</code> | rule_removed | unknown | unknown |
+| <code>&#112;&#121;&#116;&#104;&#111;&#110;</code> | rule_removed | unknown | unknown |
+| <code>&#115;&#109;&#97;&#108;&#108;</code> | rule_removed | unknown | unknown |
+| <code>&#115;&#111;&#117;&#114;&#99;&#101;</code> | rule_removed | unknown | unknown |
+| <code>&#115;&#111;&#117;&#114;&#99;&#101;&#45;&#101;&#120;&#99;&#101;&#112;&#116;&#45;&#104;&#101;&#108;&#112;&#101;&#114;</code> | rule_removed | unknown | unknown |
+
+## Group membership transitions
+
+| Path | Group | Before | After | Certainty |
+| --- | --- | --- | --- | --- |
+| <code>&#97;&#115;&#115;&#101;&#116;&#115;&#47;&#105;&#99;&#111;&#110;&#46;&#98;&#105;&#110;</code> | <code>&#98;&#105;&#110;&#97;&#114;&#121;</code> | assigned | unassigned | known |
+| <code>&#97;&#115;&#115;&#101;&#116;&#115;&#47;&#105;&#99;&#111;&#110;&#46;&#98;&#105;&#110;</code> | <code>&#108;&#97;&#114;&#103;&#101;</code> | unknown | unassigned | uncertain |
+| <code>&#115;&#114;&#99;&#47;&#97;&#112;&#112;&#46;&#112;&#121;</code> | <code>&#101;&#120;&#97;&#99;&#116;</code> | assigned | unassigned | known |
+| <code>&#115;&#114;&#99;&#47;&#97;&#112;&#112;&#46;&#112;&#121;</code> | <code>&#108;&#97;&#114;&#103;&#101;</code> | assigned | unassigned | known |
+| <code>&#115;&#114;&#99;&#47;&#97;&#112;&#112;&#46;&#112;&#121;</code> | <code>&#109;&#117;&#108;&#116;&#105;</code> | assigned | unassigned | known |
+| <code>&#115;&#114;&#99;&#47;&#97;&#112;&#112;&#46;&#112;&#121;</code> | <code>&#111;&#118;&#101;&#114;&#108;&#97;&#112;</code> | assigned | unassigned | known |
+| <code>&#115;&#114;&#99;&#47;&#97;&#112;&#112;&#46;&#112;&#121;</code> | <code>&#112;&#121;&#116;&#104;&#111;&#110;</code> | assigned | unassigned | known |
+| <code>&#115;&#114;&#99;&#47;&#97;&#112;&#112;&#46;&#112;&#121;</code> | <code>&#115;&#111;&#117;&#114;&#99;&#101;</code> | assigned | unassigned | known |
+| <code>&#115;&#114;&#99;&#47;&#97;&#112;&#112;&#46;&#112;&#121;</code> | <code>&#115;&#111;&#117;&#114;&#99;&#101;&#45;&#101;&#120;&#99;&#101;&#112;&#116;&#45;&#104;&#101;&#108;&#112;&#101;&#114;</code> | assigned | unassigned | known |
 ```
 
 </details>
@@ -336,6 +128,11 @@ Only identically named groups with identical predicates are comparable. Changed,
 The gate is path-level: any currently known unassigned occurrence makes that path unassigned; all currently assigned occurrences pass. A previously unassigned path is not newly unassigned.
 只检查新侧仍存在的路径。仅有旧侧重复/消失、或旧侧未知而新侧已明确分配，不会阻止门禁；只有仍可能新增未分配的未知情况才阻止。
 Only paths present afterward are checked. Removed/old-only duplicate paths and resolved assignments do not block; uncertainty blocks only when a newly unassigned path remains possible.
+
+Markdown 显示 before/after 各自的 input kind（user-diff、synthetic-demo 或 unknown），并展示组名、规则比较状态及组归属转换。
+Markdown labels each input kind separately (user-diff, synthetic-demo or unknown), and displays group names, rule comparison status and membership transitions.
+文件名与组名以实体编码后按字面呈现；[notes](guide)、竖杠、反引号和 HTML 不会变为链接或标记。
+Filenames and group names render literally through entity encoding; links, pipes, backticks and HTML are not interpreted as markup.
 
 ## 保存与运行 / Save and run
 
@@ -453,7 +250,7 @@ src/a.py  +2  -2
 docs/a.md +1  -1
 ```
 
-(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v3.8.0/hunkparcel.py)
+(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v3.9.0/hunkparcel.py)
 and run it directly.
 You can also create your input with `git diff --no-ext-diff --no-color > change.diff`.
 Check that the file is UTF-8; Windows PowerShell 5 redirection can emit UTF-16.

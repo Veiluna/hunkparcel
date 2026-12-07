@@ -1,4 +1,5 @@
 import contextlib
+from html.parser import HTMLParser
 import io
 import json
 from pathlib import Path
@@ -129,4 +130,50 @@ class ReviewRoundOne(unittest.TestCase):
                 report = json.loads(output)
                 self.assertEqual(report['new_unassigned_paths'], newly)
                 self.assertEqual(report['unknown_assignment_paths'], unknown)
+
+
+    def test_markdown_labels_are_literal_and_provenance_is_neutral(self):
+        path = 'src/[notes](guide)|`<img src=x>&.py'
+        name = '[team](guide)|`<img src=x>&'
+        left = self.index([{'name': name, 'prefix': 'src/'}])
+        right = json.loads(json.dumps(left))
+        left['files'][0]['path'] = path
+        right['files'][0]['path'] = path
+        report = hp.compare_indexes(left, right)
+        text = hp.index_markdown(report)
+        self.assertNotIn('Synthetic inputs:', text)
+        self.assertIn('Input kinds (before, after):', text)
+        self.assertNotIn('[notes](guide)', text)
+        self.assertNotIn('[team](guide)', text)
+        class Codes(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.values = []
+                self.current = None
+            def handle_starttag(self, tag, attributes):
+                if tag == 'code':
+                    self.current = ''
+            def handle_endtag(self, tag):
+                if tag == 'code' and self.current is not None:
+                    self.values.append(self.current)
+                    self.current = None
+            def handle_data(self, data):
+                if self.current is not None:
+                    self.current += data
+        parsed = Codes()
+        parsed.feed(text)
+        self.assertIn(path, parsed.values)
+        self.assertIn(name, parsed.values)
+        self.assertIn('user-diff', parsed.values)
+        right.pop('input_kind')
+        parsed = Codes()
+        parsed.feed(hp.index_markdown(hp.compare_indexes(left, right)))
+        self.assertIn('unknown', parsed.values)
+        with tempfile.TemporaryDirectory() as folder:
+            before, after = Path(folder)/'a.json', Path(folder)/'b.json'
+            before.write_text(json.dumps(left), encoding='utf-8')
+            after.write_text(json.dumps(right), encoding='utf-8')
+            code, output, errors = self.cli('--compare-index', before, after, '--index-markdown')
+            self.assertEqual((code, errors), (0, ''))
+            self.assertNotIn('Synthetic inputs:', output)
 
