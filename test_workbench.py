@@ -9,7 +9,7 @@ import unittest
 ROOT = Path(__file__).resolve().parent
 TARGET = Path(__import__('os').environ.get('UX_TARGET', ROOT))
 PRODUCT = 'hunkparcel' if 'hunkparcel' in str(TARGET) else 'shapeledger'
-LEVEL = int(__import__('os').environ.get('UX_LEVEL', '24'))
+LEVEL = int(__import__('os').environ.get('UX_LEVEL', '25'))
 spec = importlib.util.spec_from_file_location(PRODUCT, TARGET / (PRODUCT + '.py'))
 tool = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(tool)
