@@ -10,7 +10,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "3.0.0"
+__version__ = "3.1.0"
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:.*)$")
 
 
@@ -1218,6 +1218,39 @@ def index_validate(document):
     return document
 
 
+def membership_state(row, name):
+    if name in row.get('groups', []):
+        return 'assigned'
+    if name in row.get('unknown_groups', []):
+        return 'unknown'
+    if 'groups' not in row or 'unknown_groups' not in row:
+        return 'unknown'
+    return 'unassigned'
+
+
+def membership_changes(before, after):
+    names = sorted(set(before.get('groups', [])) | set(after.get('groups', [])) |
+                   set(before.get('unknown_groups', [])) | set(after.get('unknown_groups', [])))
+    if 'groups' not in before or 'groups' not in after:
+        return {'status': 'unknown', 'added': [], 'removed': [],
+                'uncertain_transitions': [], 'unknown_groups': names}
+    added, removed, uncertain, unknown = [], [], [], []
+    for name in names:
+        first, last = membership_state(before, name), membership_state(after, name)
+        if 'unknown' in (first, last):
+            unknown.append(name)
+            if first != last:
+                uncertain.append({'name': name, 'before': first, 'after': last})
+        elif first == 'unassigned' and last == 'assigned':
+            added.append(name)
+        elif first == 'assigned' and last == 'unassigned':
+            removed.append(name)
+    complete = 'unknown_groups' in before and 'unknown_groups' in after
+    status = 'uncertain' if unknown or not complete else 'changed' if added or removed else 'unchanged'
+    return {'status': status, 'added': added, 'removed': removed,
+            'uncertain_transitions': uncertain, 'unknown_groups': unknown}
+
+
 def compare_indexes(left, right):
     index_validate(left)
     index_validate(right)
@@ -1243,6 +1276,7 @@ def compare_indexes(left, right):
         a, b = before[0], after[0]
         (changed if a['fingerprint'] != b['fingerprint'] else unchanged).append(path)
         item = {'path': path, 'before_occurrence': a['file_index'], 'after_occurrence': b['file_index']}
+        item['groups_change'] = membership_changes(a, b)
         # COMPARE_DETAIL
         details.append(item)
     report = {'schema': 1, 'artifact_kind': 'hunkparcel-index-diff', 'version': __version__,
@@ -1263,6 +1297,7 @@ def revision_demo():
     after_text = DEMO_DIFF.replace('new_synthetic', 'changed_synthetic')
     after_text = after_text.replace('docs/old.md', 'docs/new.md')
     right_policy = policy
+    right_policy = {'schema': 1, 'groups': [{'name': 'handoff', 'prefix': 'src/'}]}
     # REVISION_INPUT
     before_files, after_files = parse_diff(before_text), parse_diff(after_text)
     left = build_index(before_files, group_report(before_files, before_text, policy, 'synthetic-demo'))

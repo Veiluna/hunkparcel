@@ -1,7 +1,7 @@
-# v3.0.0
+# v3.1.0
 
-保存独立修订索引并核对新增、删除和指纹变化。 / Save independent revision indexes and compare additions, removals and fingerprints.
+跨修订组归属变化，老索引缺失归属为 unknown。 / Group membership changes; absent old membership remains unknown.
 
 Cumulative CLI; no human review inference. Standard library only.
 
-Approved review corrections: preencoded exclusive index publication.
+Approved review corrections: preencoded exclusive index publication; explicit uncertain membership transitions.

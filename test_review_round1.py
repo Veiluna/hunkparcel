@@ -56,3 +56,20 @@ class ReviewRoundOne(unittest.TestCase):
                 hp.save_new_document(target, document)
             self.assertFalse(target.exists())
 
+
+    def test_unknown_membership_is_not_definite_addition_or_removal(self):
+        left = self.index([{'name': 'team', 'min_changed': 0}])
+        right = self.index([{'name': 'team', 'prefix': 'assets/'}])
+        for before, after, first, last in [(left, right, 'unknown', 'assigned'),
+                                           (right, left, 'assigned', 'unknown')]:
+            change = self.detail(hp.compare_indexes(before, after))['groups_change']
+            self.assertEqual(change['status'], 'uncertain')
+            self.assertEqual(change['added'], [])
+            self.assertEqual(change['removed'], [])
+            self.assertIn({'name': 'team', 'before': first, 'after': last},
+                          change['uncertain_transitions'])
+        left['files'][3].pop('unknown_groups')
+        change = self.detail(hp.compare_indexes(left, right))['groups_change']
+        self.assertEqual(change['added'], [])
+        self.assertEqual(change['status'], 'uncertain')
+

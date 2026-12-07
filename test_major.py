@@ -125,3 +125,12 @@ class MajorAcceptance(unittest.TestCase):
             self.assertEqual(code, 2)
             self.assertNotIn('PRIVATE', err)
 
+    def test_compare_groups(self):
+        a,b = self.indexes()
+        b['files'][0]['groups'] = ['handoff']
+        r = hp.compare_indexes(a,b)
+        self.assertEqual(self.detail(r)['groups_change']['status'], 'changed')
+        a['files'][0].pop('groups')
+        r = hp.compare_indexes(a,b)
+        self.assertEqual(self.detail(r)['groups_change']['status'], 'unknown')
+

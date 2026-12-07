@@ -1,6 +1,6 @@
-# HunkParcel v3.0.0
+# HunkParcel v3.1.0
 
-[下载单文件 / Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v3.0.0/hunkparcel.py)
+[下载单文件 / Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v3.1.0/hunkparcel.py)
 
 Python 3.10+，仅标准库，离线。把单个文件放入空目录即可运行本版合成演示。
 Python 3.10+, standard library only, offline. Put only this file in an empty directory:
@@ -30,7 +30,7 @@ After saving the index, the CLI writes the result to stdout. A closed pipe can p
 
 ## 本版行为 / Added behavior
 
-保存独立修订索引并核对新增、删除和指纹变化。 / Save independent revision indexes and compare additions, removals and fingerprints.
+跨修订组归属变化，老索引缺失归属为 unknown。 / Group membership changes; absent old membership remains unknown.
 
 <details>
 <summary>完整合成输出 / Complete synthetic output</summary>
@@ -39,7 +39,7 @@ After saving the index, the CLI writes the result to stdout. A closed pipe can p
 {
   "schema": 1,
   "artifact_kind": "hunkparcel-index-diff",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "left_source_sha256": "1ec094b4f4eb82f56c80e334235e7e43e58dbb306a6068b7f42559878772611f",
   "right_source_sha256": "2088696bdcfdb86c9686fc4acf130cd27be1c910cf22374317004c507b3b1d9e",
   "input_kinds": [
@@ -66,27 +66,88 @@ After saving the index, the CLI writes the result to stdout. A closed pipe can p
     {
       "path": "assets/icon.bin",
       "before_occurrence": 4,
-      "after_occurrence": 4
+      "after_occurrence": 4,
+      "groups_change": {
+        "status": "uncertain",
+        "added": [],
+        "removed": [
+          "binary"
+        ],
+        "uncertain_transitions": [
+          {
+            "name": "large",
+            "before": "unknown",
+            "after": "unassigned"
+          }
+        ],
+        "unknown_groups": [
+          "large"
+        ]
+      }
     },
     {
       "path": "empty.txt",
       "before_occurrence": 6,
-      "after_occurrence": 6
+      "after_occurrence": 6,
+      "groups_change": {
+        "status": "unchanged",
+        "added": [],
+        "removed": [],
+        "uncertain_transitions": [],
+        "unknown_groups": []
+      }
     },
     {
       "path": "scripts/run",
       "before_occurrence": 5,
-      "after_occurrence": 5
+      "after_occurrence": 5,
+      "groups_change": {
+        "status": "unchanged",
+        "added": [],
+        "removed": [],
+        "uncertain_transitions": [],
+        "unknown_groups": []
+      }
     },
     {
       "path": "src/app.py",
       "before_occurrence": 1,
-      "after_occurrence": 1
+      "after_occurrence": 1,
+      "groups_change": {
+        "status": "changed",
+        "added": [
+          "handoff"
+        ],
+        "removed": [
+          "exact",
+          "large",
+          "multi",
+          "overlap",
+          "python",
+          "source",
+          "source-except-helper"
+        ],
+        "uncertain_transitions": [],
+        "unknown_groups": []
+      }
     },
     {
       "path": "src/helper.py",
       "before_occurrence": 2,
-      "after_occurrence": 2
+      "after_occurrence": 2,
+      "groups_change": {
+        "status": "changed",
+        "added": [
+          "handoff"
+        ],
+        "removed": [
+          "python",
+          "small",
+          "source"
+        ],
+        "uncertain_transitions": [],
+        "unknown_groups": []
+      }
     }
   ],
   "human_review": "not_recorded",
@@ -104,6 +165,9 @@ After saving the index, the CLI writes the result to stdout. A closed pipe can p
 The complete index is UTF-8 encoded before publication from a sibling temporary file. Encoding failures leave no target; existing paths remain unchanged.
 Windows 使用不覆盖目标的 rename；其他平台使用排他 hard link，不支持时明确失败。
 Windows uses non-replacing rename; other platforms use an exclusive hard link and fail safely if unsupported.
+
+组归属分别记录 assigned、unassigned、unknown。unknown 与 assigned 的转换列在 uncertain_transitions，不计作确定 added/removed。
+Membership distinguishes assigned, unassigned and unknown. Unknown/assigned transitions are uncertain_transitions, never definite additions/removals.
 
 ## 保存与运行 / Save and run
 
@@ -221,7 +285,7 @@ src/a.py  +2  -2
 docs/a.md +1  -1
 ```
 
-(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v3.0.0/hunkparcel.py)
+(Columns are tab-separated.) [Download hunkparcel.py](https://github.com/Veiluna/hunkparcel/releases/download/v3.1.0/hunkparcel.py)
 and run it directly.
 You can also create your input with `git diff --no-ext-diff --no-color > change.diff`.
 Check that the file is UTF-8; Windows PowerShell 5 redirection can emit UTF-16.
