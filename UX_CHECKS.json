@@ -1,16 +1,16 @@
 {
   "product": "hunkparcel",
-  "version": "3.18.0",
-  "parent": "3.17.0",
-  "feature": "Handoff candidate selection",
+  "version": "3.19.0",
+  "parent": "3.18.0",
+  "feature": "Candidate-only view",
   "checks": {
     "minimum": {
       "returncode": 0,
-      "tail": "----------------------------------------------------------------------\nRan 104 tests in 34.105s\n\nOK\n"
+      "tail": "----------------------------------------------------------------------\nRan 104 tests in 34.207s\n\nOK\n"
     },
     "current": {
       "returncode": 0,
-      "tail": "----------------------------------------------------------------------\nRan 104 tests in 36.080s\n\nOK\n"
+      "tail": "----------------------------------------------------------------------\nRan 104 tests in 35.986s\n\nOK\n"
     },
     "lint": "All checks passed!",
     "demo": {
@@ -34,5 +34,5 @@
       "stdout": "\u5df2\u4fdd\u5b58\u79bb\u7ebf\u5de5\u4f5c\u53f0\uff1b\u8bf7\u5728\u672c\u5730\u6253\u5f00\u65b0 HTML\u3002\u4eba\u5de5\u5ba1\u9605\uff1anot_recorded\u3002"
     }
   },
-  "source_sha256": "b4ec604bb7038674a3b47d5b8036cf0229972d79c16a638a1d13d1ba824794e2"
+  "source_sha256": "05af78dfcee73c000d5a7d3f5979d0e5b5471bc7f8b91cfc97c85c4ee8c2880b"
 }

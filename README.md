@@ -1,8 +1,8 @@
-# HunkParcel v3.18.0
+# HunkParcel v3.19.0
 
-[下载本版单文件](https://github.com/Veiluna/hunkparcel/releases/download/v3.18.0/hunkparcel.py) · Python 3.10+
+[下载本版单文件](https://github.com/Veiluna/hunkparcel/releases/download/v3.19.0/hunkparcel.py) · Python 3.10+
 
-**交接候选选择。** 从自己的本地补丁生成简体中文离线工作台。仅使用 Python 标准库，无需安装依赖、服务器或网络。
+**候选清单视图。** 从自己的本地补丁生成简体中文离线工作台。仅使用 Python 标准库，无需安装依赖、服务器或网络。
 
 ```sh
 python hunkparcel.py --demo --workbench review.html
@@ -26,7 +26,7 @@ python hunkparcel.py example.diff --workbench external.html
 
 ## 本版新增操作
 
-交接候选选择。在默认中文页面中操作，并核对结果区随操作更新。
+候选清单视图。在默认中文页面中操作，并核对结果区随操作更新。
 
 ## 累积交互能力
 
@@ -39,6 +39,7 @@ python hunkparcel.py example.diff --workbench external.html
 - 较大改动阈值
 - 无文本 hunk 和元数据检查
 - 交接候选选择
+- 候选清单视图
 
 ## 证据边界
 
