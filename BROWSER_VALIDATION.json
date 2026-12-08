@@ -1,14 +1,14 @@
 {
   "product": "hunkparcel",
-  "version": "v3.30.0",
-  "sourceSha256": "cf4761886fc411bda48b7a1c30576a215c1169536b435f295159407c970f6ef7",
+  "version": "v3.31.0",
+  "sourceSha256": "9055ca87ce3d1a0afd518f72ac3b21e780ff4b318f26ed1085679eb755ebe9e1",
   "browser": "159.0.8154.6",
   "offline": true,
   "language": "zh-CN",
   "artifacts": [
     {
       "name": "WORKBENCH_DEMO.html",
-      "sha256": "c3ffa7f3235d7a2d0dff1e6b44db9b77a1b5064c59b08776777d6973c6440439",
+      "sha256": "c0bc7d616df8d2931001e24dba991f04b4059e42bba7b19f6c9b861e48c0cb8b",
       "errors": [],
       "externalRequests": [],
       "checks": [
@@ -19,14 +19,14 @@
     },
     {
       "name": "WORKBENCH_EXTERNAL.html",
-      "sha256": "ed50251e31e6e7c2ea27f7556576e78f302ac1f753431710bf7dcd8f3ed9616f",
+      "sha256": "9a1c6504507517eadb9b3f0b5d293bc5c8a9cd9a2ea41c0bc9c5e8e00a92335d",
       "errors": [],
       "externalRequests": [],
       "checks": [
         "简体中文离线页面",
         "正常 CLI 来源",
         "页面版本与冻结源码一致",
-        "正文行三坐标，正常外部样例中的实际结果"
+        "查找旧侧行，正常外部样例中的实际结果"
       ]
     }
   ]

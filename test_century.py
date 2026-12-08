@@ -13,3 +13,7 @@ class Acceptance30(unittest.TestCase):
                                  dict(kind='add', physical=6, old=None, new='4')])
         self.assertNotIn('secret', tool.workbench_html(model))
         self.assertNotIn('private', str(found))
+
+class Acceptance31(unittest.TestCase):
+    def test_release_31_behavior(self):
+        self.assertIn("sideSearch('old', '旧侧')", tool.WORKBENCH_TEMPLATE)

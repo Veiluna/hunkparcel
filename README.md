@@ -1,8 +1,8 @@
-# HunkParcel v3.30.0
+# HunkParcel v3.31.0
 
-[下载本版单文件](https://github.com/Veiluna/hunkparcel/releases/download/v3.30.0/hunkparcel.py) · Python 3.10+ · [在线试用最新版本](https://veiluna.github.io/hunkparcel/WORKBENCH_DEMO.html)
+[下载本版单文件](https://github.com/Veiluna/hunkparcel/releases/download/v3.31.0/hunkparcel.py) · Python 3.10+ · [在线试用最新版本](https://veiluna.github.io/hunkparcel/WORKBENCH_DEMO.html)
 
-**正文行三坐标。** 从自己的本地补丁生成简体中文离线工作台。仅使用 Python 标准库，无需安装依赖、服务器或网络。
+**查找旧侧行。** 从自己的本地补丁生成简体中文离线工作台。仅使用 Python 标准库，无需安装依赖、服务器或网络。
 
 ```sh
 python hunkparcel.py --demo --workbench review.html
@@ -28,7 +28,7 @@ python hunkparcel.py examples/line-coordinates.diff --workbench external.html
 
 ## 本版新增操作
 
-在“行坐标工作台”选第 1 个出现项和第 1 个 hunk。随附补丁的物理第 6 行是删除行，旧侧为 3，新侧为空；第 7 行是新增行，旧侧为空，新侧为 3。
+选第 1 个出现项，输入旧侧第 3 行并点击“查找旧侧行”。随附补丁定位到物理第 6 行，即使同一路径再次出现也只给出当前出现项的结果。
 
 ## 累积交互能力
 
@@ -53,6 +53,7 @@ python hunkparcel.py examples/line-coordinates.diff --workbench external.html
 - 两个文件出现项工作量对照
 - 可打印的已选摘要
 - 正文行三坐标
+- 查找旧侧行
 
 ## 证据边界
 
