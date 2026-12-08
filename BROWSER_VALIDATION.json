@@ -1,14 +1,14 @@
 {
   "product": "hunkparcel",
-  "version": "v3.36.0",
-  "sourceSha256": "bf7e286e20abe3230f766797096fad5138574af7595b819001a00e7f39b5c1df",
+  "version": "v3.37.0",
+  "sourceSha256": "a96719f702caa29cdc26637368ad8af8380258d16f57d5e188778d4f38529f73",
   "browser": "159.0.8154.6",
   "offline": true,
   "language": "zh-CN",
   "artifacts": [
     {
       "name": "WORKBENCH_DEMO.html",
-      "sha256": "b170f43d06b8bedea5a0360db9a6462d1a76736e8e1e6ddd9e41fac60179b91c",
+      "sha256": "1249199d310bb21b60a10311ca58ff93408003d3bd7eb9a0a23bb27c1bf92869",
       "errors": [],
       "externalRequests": [],
       "checks": [
@@ -17,21 +17,21 @@
         "页面版本与冻结源码一致"
       ],
       "feature_result": {},
-      "version": "3.36.0"
+      "version": "3.37.0"
     },
     {
       "name": "WORKBENCH_EXTERNAL.html",
-      "sha256": "afe4fe2b326eb3fd1efa2e53e4516a4d36062e5522045dc1f10e83ce07b99210",
+      "sha256": "e2bb104427dbc56d368f1d31985858ad5d210bad3901d84e31b61015f85318fa",
       "errors": [],
       "externalRequests": [],
       "checks": [
         "简体中文离线页面",
         "正常 CLI 来源",
         "页面版本与冻结源码一致",
-        "查询新侧区间，正常外部样例中的实际结果"
+        "查看连续改动块，正常外部样例中的实际结果"
       ],
       "feature_result": {},
-      "version": "3.36.0"
+      "version": "3.37.0"
     }
   ]
 }

@@ -38,6 +38,10 @@ class Acceptance36(unittest.TestCase):
     def test_release_36_behavior(self):
         self.assertIn("intervalSearch('new','新侧')", tool.WORKBENCH_TEMPLATE)
 
+class Acceptance37(unittest.TestCase):
+    def test_release_37_behavior(self):
+        self.assertIn('查看连续改动块', tool.WORKBENCH_TEMPLATE)
+
 
 class BinaryCoordinatesRegression(unittest.TestCase):
     def test_binary_boundaries_and_opaque_lines(self):
