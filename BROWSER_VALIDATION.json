@@ -1,14 +1,14 @@
 {
   "product": "hunkparcel",
-  "version": "v3.47.0",
+  "version": "v3.48.0",
   "browser": "159.0.8154.6",
-  "sourceSha256": "40a378c2e5a4d2d6c727bded4f27e595820d35017be2d534bdc0e2f7f2269021",
+  "sourceSha256": "50828985a4a805f5d6334b6b1d0ef286d0246587e8d2083ba0b410272fb11a55",
   "offline": true,
   "language": "zh-CN",
   "artifacts": [
     {
       "name": "WORKBENCH_DEMO.html",
-      "sha256": "6666c2ef04ab103c9ee49660a764272398a95382a7cdc3baa3aa0e2c98e085cc",
+      "sha256": "a107cb9232599ce2641e623df563c6a384350ea57691cb91edde932e0b17d68a",
       "errors": [],
       "externalRequests": [],
       "checks": [
@@ -17,27 +17,27 @@
         "页面版本与冻结源码一致"
       ],
       "feature_result": {},
-      "version": "3.47.0"
+      "version": "3.48.0"
     },
     {
       "name": "WORKBENCH_EXTERNAL.html",
-      "sha256": "709483b4149367126fa660006b1a56f7678d3759f0bea67f10d9fdfeea6a27b3",
+      "sha256": "01d31853618c62f6e27644f668baea5d377bb8e73aa279923c444800bf01acec",
       "errors": [],
       "externalRequests": [],
       "checks": [
         "简体中文离线页面",
         "正常 CLI 来源",
         "页面版本与冻结源码一致",
-        "导入位置备注，正常外部样例中的实际结果"
+        "比较两处坐标，正常外部样例中的实际结果"
       ],
       "feature_result": {},
-      "version": "3.47.0"
+      "version": "3.48.0"
     }
   ],
   "H6": {
-    "externalSha256": "709483b4149367126fa660006b1a56f7678d3759f0bea67f10d9fdfeea6a27b3",
+    "externalSha256": "01d31853618c62f6e27644f668baea5d377bb8e73aa279923c444800bf01acec",
     "fixtureSha256": "58a19df0f83dfc5de6642e6ab649b67ac1d26238650722c7d62ca4e19883f92a",
-    "mixedPageSha256": "d61330fc83fadc475dd0b804c6124a26a3bfbd1f76fcb40a904ab7ddc7ee74c3",
+    "mixedPageSha256": "e1bd33f9d957a421e9cf4d1dfb8ff20c41bfe70c07d4a35984f102750663e929",
     "headers": {
       "4": [
         [
