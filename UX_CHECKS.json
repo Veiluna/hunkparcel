@@ -1,8 +1,8 @@
 {
   "product": "hunkparcel",
-  "version": "3.43.0",
-  "parent": "3.42.0",
-  "feature": "导入位置锚点",
+  "version": "3.44.0",
+  "parent": "3.43.0",
+  "feature": "批量导入位置锚点",
   "checks": {
     "demo": {
       "command": [
@@ -28,14 +28,14 @@
     },
     "minimum": {
       "returncode": 0,
-      "tail": "----------------------------------------------------------------------\nRan 119 tests in 52.843s\n\nOK\n",
-      "tests": 119,
+      "tail": "----------------------------------------------------------------------\nRan 120 tests in 52.942s\n\nOK\n",
+      "tests": 120,
       "skips": 0
     },
     "current": {
       "returncode": 0,
-      "tail": "----------------------------------------------------------------------\nRan 119 tests in 60.508s\n\nOK\n",
-      "tests": 119,
+      "tail": "----------------------------------------------------------------------\nRan 120 tests in 60.235s\n\nOK\n",
+      "tests": 120,
       "skips": 0
     },
     "lint": "All checks passed!",
@@ -45,5 +45,5 @@
       "test_century.py"
     ]
   },
-  "source_sha256": "891501f422a25d3a29629b3ac65d294534e9bd0bcb990c705a04d8598872d8fc"
+  "source_sha256": "bb00d58b8326d98583283bd7bcb99db7f7564b89cf64d224aa83dd996dbf7d6e"
 }

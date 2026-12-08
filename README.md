@@ -1,8 +1,8 @@
-# HunkParcel v3.43.0
+# HunkParcel v3.44.0
 
-[下载本版单文件](https://github.com/Veiluna/hunkparcel/releases/download/v3.43.0/hunkparcel.py) · Python 3.10+ · [在线试用最新版本](https://veiluna.github.io/hunkparcel/WORKBENCH_DEMO.html)
+[下载本版单文件](https://github.com/Veiluna/hunkparcel/releases/download/v3.44.0/hunkparcel.py) · Python 3.10+ · [在线试用最新版本](https://veiluna.github.io/hunkparcel/WORKBENCH_DEMO.html)
 
-**导入位置锚点。** 从自己的本地补丁生成简体中文离线工作台。仅使用 Python 标准库，无需安装依赖、服务器或网络。
+**批量导入位置锚点。** 从自己的本地补丁生成简体中文离线工作台。仅使用 Python 标准库，无需安装依赖、服务器或网络。
 
 ```sh
 python hunkparcel.py --demo --workbench review.html
@@ -28,7 +28,7 @@ python hunkparcel.py examples/line-coordinates.diff --workbench external.html
 
 ## 本版新增操作
 
-把已下载的位置 JSON 粘贴到“锚点 JSON”或选择文件，再点击“导入位置锚点”。原补丁恢复定位，改动指纹则显示当前补丁内容不匹配。
+把若干锚点作为 JSON 数组粘贴到“锚点 JSON”，点击“批量导入位置锚点”。能定位与不能定位的条目逐项列出，重复锚点保留。
 
 ## 累积交互能力
 
@@ -66,6 +66,7 @@ python hunkparcel.py examples/line-coordinates.diff --workbench external.html
 - 列出可定位区间
 - 下载位置锚点 JSON
 - 导入位置锚点
+- 批量导入位置锚点
 
 ## 证据边界
 
