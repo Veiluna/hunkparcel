@@ -1,8 +1,8 @@
 {
   "product": "hunkparcel",
-  "version": "3.46.0",
-  "parent": "3.45.0",
-  "feature": "下载位置备注 JSON",
+  "version": "3.47.0",
+  "parent": "3.46.0",
+  "feature": "导入位置备注",
   "checks": {
     "demo": {
       "command": [
@@ -28,14 +28,14 @@
     },
     "minimum": {
       "returncode": 0,
-      "tail": "----------------------------------------------------------------------\nRan 122 tests in 50.377s\n\nOK\n",
-      "tests": 122,
+      "tail": "----------------------------------------------------------------------\nRan 123 tests in 50.375s\n\nOK\n",
+      "tests": 123,
       "skips": 0
     },
     "current": {
       "returncode": 0,
-      "tail": "----------------------------------------------------------------------\nRan 122 tests in 60.588s\n\nOK\n",
-      "tests": 122,
+      "tail": "----------------------------------------------------------------------\nRan 123 tests in 60.396s\n\nOK\n",
+      "tests": 123,
       "skips": 0
     },
     "lint": "All checks passed!",
@@ -45,5 +45,5 @@
       "test_century.py"
     ]
   },
-  "source_sha256": "1ed6fcefff98319f20d82a0e8addc8900a6cc9f1123cabe497d38f517a075d4f"
+  "source_sha256": "40a378c2e5a4d2d6c727bded4f27e595820d35017be2d534bdc0e2f7f2269021"
 }
