@@ -1,8 +1,8 @@
-# HunkParcel v3.48.0
+# HunkParcel v3.49.0
 
-[下载本版单文件](https://github.com/Veiluna/hunkparcel/releases/download/v3.48.0/hunkparcel.py) · Python 3.10+ · [在线试用最新版本](https://veiluna.github.io/hunkparcel/WORKBENCH_DEMO.html)
+[下载本版单文件](https://github.com/Veiluna/hunkparcel/releases/download/v3.49.0/hunkparcel.py) · Python 3.10+ · [在线试用最新版本](https://veiluna.github.io/hunkparcel/WORKBENCH_DEMO.html)
 
-**比较两处坐标。** 从自己的本地补丁生成简体中文离线工作台。仅使用 Python 标准库，无需安装依赖、服务器或网络。
+**生成位置交接单。** 从自己的本地补丁生成简体中文离线工作台。仅使用 Python 标准库，无需安装依赖、服务器或网络。
 
 ```sh
 python hunkparcel.py --demo --workbench review.html
@@ -28,7 +28,7 @@ python hunkparcel.py examples/line-coordinates.diff --workbench external.html
 
 ## 本版新增操作
 
-把物理行 5 和 9 填成两个位置并点击“比较两处坐标”。结果显示旧侧相距 2 行、新侧相距 3 行，补丁物理行相距 4 行。跨出现项只给出补丁距离。
+在“锚点 JSON”粘贴一个位置数组，点击“生成位置交接单”。页面先显示核验通过的原坐标，再列出未定位数与原因，可单独打印交接单。
 
 打开上述外部样例页面，在“补丁物理行号”填入 `4`，连续两次点击“定位补丁物理行”，再点“查对侧坐标”。三次均显示第 4 行是出现项 1 的 hunk 1 头部。接着在“新侧行号”填入 `3` 并点“查找新侧行”，即可为物理第 7 行保存备注。
 
@@ -73,6 +73,7 @@ python hunkparcel.py examples/line-coordinates.diff --workbench external.html
 - 下载位置备注 JSON
 - 导入位置备注
 - 比较两处坐标
+- 生成位置交接单
 
 ## 证据边界
 

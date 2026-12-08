@@ -1,8 +1,8 @@
 {
   "product": "hunkparcel",
-  "version": "3.48.0",
-  "parent": "3.47.0",
-  "feature": "比较两处坐标",
+  "version": "3.49.0",
+  "parent": "3.48.0",
+  "feature": "生成位置交接单",
   "checks": {
     "demo": {
       "command": [
@@ -28,14 +28,14 @@
     },
     "minimum": {
       "returncode": 0,
-      "tail": "----------------------------------------------------------------------\nRan 124 tests in 43.080s\n\nOK\n",
-      "tests": 124,
+      "tail": "----------------------------------------------------------------------\nRan 125 tests in 43.084s\n\nOK\n",
+      "tests": 125,
       "skips": 0
     },
     "current": {
       "returncode": 0,
-      "tail": "----------------------------------------------------------------------\nRan 124 tests in 49.282s\n\nOK\n",
-      "tests": 124,
+      "tail": "----------------------------------------------------------------------\nRan 125 tests in 49.282s\n\nOK\n",
+      "tests": 125,
       "skips": 0
     },
     "lint": "All checks passed!",
@@ -45,5 +45,5 @@
       "test_century.py"
     ]
   },
-  "source_sha256": "50828985a4a805f5d6334b6b1d0ef286d0246587e8d2083ba0b410272fb11a55"
+  "source_sha256": "c0dec338697660df80a1bc25532c7b860175b276564f42f500454777bec09249"
 }
