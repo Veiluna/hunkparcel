@@ -1,14 +1,14 @@
 {
   "product": "hunkparcel",
-  "version": "v3.42.0",
-  "sourceSha256": "7048c06cd134be85dff5ada69fe68ef5dbd02cad0699b3266675add69f65b9e8",
+  "version": "v3.43.0",
+  "sourceSha256": "891501f422a25d3a29629b3ac65d294534e9bd0bcb990c705a04d8598872d8fc",
   "browser": "159.0.8154.6",
   "offline": true,
   "language": "zh-CN",
   "artifacts": [
     {
       "name": "WORKBENCH_DEMO.html",
-      "sha256": "20423b75f88643ade3914ff8a7eb4ffef6d589a308091f6c26c1650ac7b5a704",
+      "sha256": "357d875bf8e37eef6ac37d2bb464accfc1bd7734313272dbe58855ac3c8e434e",
       "errors": [],
       "externalRequests": [],
       "checks": [
@@ -17,21 +17,21 @@
         "页面版本与冻结源码一致"
       ],
       "feature_result": {},
-      "version": "3.42.0"
+      "version": "3.43.0"
     },
     {
       "name": "WORKBENCH_EXTERNAL.html",
-      "sha256": "c876bb041b3fc34d5496cf9152d4fae1c00f9e3928047e4fc41f1c89977165f3",
+      "sha256": "9e8d703881f5931420faa3efe5bbf6737d61e5e4866e350dcb5daee0044914c2",
       "errors": [],
       "externalRequests": [],
       "checks": [
         "简体中文离线页面",
         "正常 CLI 来源",
         "页面版本与冻结源码一致",
-        "下载位置锚点 JSON，正常外部样例中的实际结果"
+        "导入位置锚点，正常外部样例中的实际结果"
       ],
       "feature_result": {},
-      "version": "3.42.0"
+      "version": "3.43.0"
     }
   ]
 }
