@@ -1,8 +1,8 @@
-# HunkParcel v3.29.0
+# HunkParcel v3.30.0
 
-[下载本版单文件](https://github.com/Veiluna/hunkparcel/releases/download/v3.29.0/hunkparcel.py) · Python 3.10+
+[下载本版单文件](https://github.com/Veiluna/hunkparcel/releases/download/v3.30.0/hunkparcel.py) · Python 3.10+ · [在线试用最新版本](https://veiluna.github.io/hunkparcel/WORKBENCH_DEMO.html)
 
-**可打印的已选摘要。** 从自己的本地补丁生成简体中文离线工作台。仅使用 Python 标准库，无需安装依赖、服务器或网络。
+**正文行三坐标。** 从自己的本地补丁生成简体中文离线工作台。仅使用 Python 标准库，无需安装依赖、服务器或网络。
 
 ```sh
 python hunkparcel.py --demo --workbench review.html
@@ -21,14 +21,14 @@ python hunkparcel.py change.diff --workbench review.html
 如需核对仓库中的合成外部文件，可运行：
 
 ```sh
-python hunkparcel.py example.diff --workbench external.html
+python hunkparcel.py examples/line-coordinates.diff --workbench external.html
 ```
 
 每次使用新的输出路径；已有文件不会被覆盖。输入解析与 UTF-8 编码完成后才会排他发布 HTML。路径和字段名仍然可见，请按自己的数据敏感程度保存在本地。
 
 ## 本版新增操作
 
-可打印的已选摘要。在默认中文页面中操作，并核对结果区随操作更新。
+在“行坐标工作台”选第 1 个出现项和第 1 个 hunk。随附补丁的物理第 6 行是删除行，旧侧为 3，新侧为空；第 7 行是新增行，旧侧为空，新侧为 3。
 
 ## 累积交互能力
 
@@ -52,6 +52,7 @@ python hunkparcel.py example.diff --workbench external.html
 - Markdown 交接清单下载
 - 两个文件出现项工作量对照
 - 可打印的已选摘要
+- 正文行三坐标
 
 ## 证据边界
 

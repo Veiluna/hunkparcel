@@ -1,6 +1,6 @@
-# HunkParcel 3.29.0
+# HunkParcel 3.30.0
 
-[Download HunkParcel v3.29.0 single file](https://github.com/Veiluna/hunkparcel/releases/download/v3.29.0/hunkparcel.py) · Python 3.10+
+[Download HunkParcel v3.30.0 single file](https://github.com/Veiluna/hunkparcel/releases/download/v3.30.0/hunkparcel.py) · Python 3.10+ · [Try the latest version online](https://veiluna.github.io/hunkparcel/WORKBENCH_DEMO.html)
 
 **Printable selection summary.** Generate a local interactive HTML workbench from your own patch. Standard library only; no server, dependencies or network required.
 
@@ -11,6 +11,8 @@ python hunkparcel.py --demo --workbench WORKBENCH_DEMO.html
 Open `WORKBENCH_DEMO.html` in a browser. The self-contained demo is synthetic; no files are required.
 
 [Practical guide to the five tools](https://gist.github.com/Veiluna/1f0e3235d7e26d18eb5b4f601e8943e0).
+
+This version adds **Coordinates for each change line**. See [the current operation](README.md).
 
 ## Use real local files
 

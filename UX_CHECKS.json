@@ -1,38 +1,44 @@
 {
   "product": "hunkparcel",
-  "version": "3.29.0",
-  "parent": "3.28.0",
-  "feature": "Printable selection summary",
+  "version": "3.30.0",
+  "parent": "3.29.0",
+  "feature": "正文行三坐标",
   "checks": {
-    "minimum": {
-      "returncode": 0,
-      "tail": "----------------------------------------------------------------------\nRan 104 tests in 27.454s\n\nOK\n"
-    },
-    "current": {
-      "returncode": 0,
-      "tail": "----------------------------------------------------------------------\nRan 104 tests in 35.853s\n\nOK\n"
-    },
-    "lint": "All checks passed!",
     "demo": {
       "command": [
+        "python",
         "hunkparcel.py",
         "--demo",
         "--workbench",
         "WORKBENCH_DEMO.html"
       ],
       "returncode": 0,
-      "stdout": "\u5df2\u4fdd\u5b58\u79bb\u7ebf\u5de5\u4f5c\u53f0\uff1b\u8bf7\u5728\u672c\u5730\u6253\u5f00\u65b0 HTML\u3002\u4eba\u5de5\u5ba1\u9605\uff1anot_recorded\u3002"
+      "stdout": "已保存离线工作台；请在本地打开新 HTML。人工审阅：not_recorded。"
     },
     "external": {
       "command": [
+        "python",
         "hunkparcel.py",
-        "example.diff",
+        "examples/line-coordinates.diff",
         "--workbench",
         "WORKBENCH_EXTERNAL.html"
       ],
       "returncode": 0,
-      "stdout": "\u5df2\u4fdd\u5b58\u79bb\u7ebf\u5de5\u4f5c\u53f0\uff1b\u8bf7\u5728\u672c\u5730\u6253\u5f00\u65b0 HTML\u3002\u4eba\u5de5\u5ba1\u9605\uff1anot_recorded\u3002"
-    }
+      "stdout": "已保存离线工作台；请在本地打开新 HTML。人工审阅：not_recorded。"
+    },
+    "minimum": {
+      "returncode": 0,
+      "tail": "----------------------------------------------------------------------\nRan 105 tests in 53.099s\n\nOK\n",
+      "tests": 105,
+      "skips": 0
+    },
+    "current": {
+      "returncode": 0,
+      "tail": "----------------------------------------------------------------------\nRan 105 tests in 64.266s\n\nOK\n",
+      "tests": 105,
+      "skips": 0
+    },
+    "lint": "All checks passed!"
   },
-  "source_sha256": "f14cec0f4fafeb21952d87728605eb90dc6ce9f4273777123be73a1579909540"
+  "source_sha256": "cf4761886fc411bda48b7a1c30576a215c1169536b435f295159407c970f6ef7"
 }
