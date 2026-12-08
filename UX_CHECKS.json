@@ -1,8 +1,8 @@
 {
   "product": "hunkparcel",
-  "version": "3.41.0",
-  "parent": "3.40.0",
-  "feature": "列出可定位区间",
+  "version": "3.42.0",
+  "parent": "3.41.0",
+  "feature": "下载位置锚点 JSON",
   "checks": {
     "demo": {
       "command": [
@@ -28,14 +28,14 @@
     },
     "minimum": {
       "returncode": 0,
-      "tail": "----------------------------------------------------------------------\nRan 117 tests in 59.295s\n\nOK\n",
-      "tests": 117,
+      "tail": "----------------------------------------------------------------------\nRan 118 tests in 59.266s\n\nOK\n",
+      "tests": 118,
       "skips": 0
     },
     "current": {
       "returncode": 0,
-      "tail": "----------------------------------------------------------------------\nRan 117 tests in 73.176s\n\nOK\n",
-      "tests": 117,
+      "tail": "----------------------------------------------------------------------\nRan 118 tests in 72.976s\n\nOK\n",
+      "tests": 118,
       "skips": 0
     },
     "lint": "All checks passed!",
@@ -45,5 +45,5 @@
       "test_century.py"
     ]
   },
-  "source_sha256": "52e6dda9aab5d156a4ceab1e289e0a32c17ef1c2de043c8ea2234b0e62d24b98"
+  "source_sha256": "7048c06cd134be85dff5ada69fe68ef5dbd02cad0699b3266675add69f65b9e8"
 }
