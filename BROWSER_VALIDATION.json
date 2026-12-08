@@ -1,14 +1,14 @@
 {
   "product": "hunkparcel",
-  "version": "v3.45.0",
+  "version": "v3.46.0",
   "browser": "159.0.8154.6",
-  "sourceSha256": "3c3ac27b5682069374a66cd770d2c0d156743764c6fe0fe083055683ccb1d337",
+  "sourceSha256": "1ed6fcefff98319f20d82a0e8addc8900a6cc9f1123cabe497d38f517a075d4f",
   "offline": true,
   "language": "zh-CN",
   "artifacts": [
     {
       "name": "WORKBENCH_DEMO.html",
-      "sha256": "db83992276c6b34b0329851a735339bcd55f51f7da130618a1d6964b0258ee5d",
+      "sha256": "5f1cfda9e1d060304d5028b091adf517bec37fdc2b59495d2e91dbfc1ac9c42a",
       "errors": [],
       "externalRequests": [],
       "checks": [
@@ -17,27 +17,27 @@
         "页面版本与冻结源码一致"
       ],
       "feature_result": {},
-      "version": "3.45.0"
+      "version": "3.46.0"
     },
     {
       "name": "WORKBENCH_EXTERNAL.html",
-      "sha256": "85c413f5f0127e178b30ee54fc3649a7c5ff739bc2109836e061c6e2c6220d2f",
+      "sha256": "f30f9c550cdeaff7075de3c200776cbf0aba40d60561645d80ccb11eb455e7a2",
       "errors": [],
       "externalRequests": [],
       "checks": [
         "简体中文离线页面",
         "正常 CLI 来源",
         "页面版本与冻结源码一致",
-        "保存位置备注，正常外部样例中的实际结果"
+        "下载位置备注 JSON，正常外部样例中的实际结果"
       ],
       "feature_result": {},
-      "version": "3.45.0"
+      "version": "3.46.0"
     }
   ],
   "H6": {
-    "externalSha256": "85c413f5f0127e178b30ee54fc3649a7c5ff739bc2109836e061c6e2c6220d2f",
+    "externalSha256": "f30f9c550cdeaff7075de3c200776cbf0aba40d60561645d80ccb11eb455e7a2",
     "fixtureSha256": "58a19df0f83dfc5de6642e6ab649b67ac1d26238650722c7d62ca4e19883f92a",
-    "mixedPageSha256": "6597fec26d04655facc9dcc508f97ecd1b16f1621408add1a898da4ee1e6559a",
+    "mixedPageSha256": "7706fe349e1cef0909f11d9f58626d9447df03d2fc09dece770515030192321c",
     "headers": {
       "4": [
         [
@@ -165,7 +165,10 @@
       "searchedPhysical": 7,
       "originalUnchanged": true,
       "manualHunkChangeClearsTarget": true,
-      "exportedPhysical": []
+      "exportedPhysical": [
+        6,
+        7
+      ]
     },
     "manualOccurrenceClearsTarget": true,
     "importRestoredPhysical": 6
