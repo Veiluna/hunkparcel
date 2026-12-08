@@ -1,8 +1,8 @@
 {
   "product": "hunkparcel",
-  "version": "3.33.0",
-  "parent": "3.32.0",
-  "feature": "定位补丁物理行",
+  "version": "3.34.0",
+  "parent": "3.33.0",
+  "feature": "查对侧坐标",
   "checks": {
     "demo": {
       "command": [
@@ -28,14 +28,14 @@
     },
     "minimum": {
       "returncode": 0,
-      "tail": "----------------------------------------------------------------------\nRan 109 tests in 58.602s\n\nOK\n",
-      "tests": 109,
+      "tail": "----------------------------------------------------------------------\nRan 110 tests in 58.300s\n\nOK\n",
+      "tests": 110,
       "skips": 0
     },
     "current": {
       "returncode": 0,
-      "tail": "----------------------------------------------------------------------\nRan 109 tests in 95.418s\n\nOK\n",
-      "tests": 109,
+      "tail": "----------------------------------------------------------------------\nRan 110 tests in 95.803s\n\nOK\n",
+      "tests": 110,
       "skips": 0
     },
     "lint": "All checks passed!",
@@ -45,5 +45,5 @@
       "test_century.py"
     ]
   },
-  "source_sha256": "473c24b3577efc144c42b599a3157272d77fbc9a545fe2c5dc9598e1e71c1c5d"
+  "source_sha256": "5d63af5c533670edac0074eadb614f91392a11d90fa808dc4122d563a85b6f77"
 }

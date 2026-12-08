@@ -26,6 +26,10 @@ class Acceptance33(unittest.TestCase):
     def test_release_33_behavior(self):
         self.assertIn('定位补丁物理行', tool.WORKBENCH_TEMPLATE)
 
+class Acceptance34(unittest.TestCase):
+    def test_release_34_behavior(self):
+        self.assertIn('查对侧坐标', tool.WORKBENCH_TEMPLATE)
+
 
 class BinaryCoordinatesRegression(unittest.TestCase):
     def test_binary_boundaries_and_opaque_lines(self):
