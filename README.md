@@ -1,8 +1,8 @@
-# HunkParcel v3.44.0
+# HunkParcel v3.45.0
 
-[下载本版单文件](https://github.com/Veiluna/hunkparcel/releases/download/v3.44.0/hunkparcel.py) · Python 3.10+ · [在线试用最新版本](https://veiluna.github.io/hunkparcel/WORKBENCH_DEMO.html)
+[下载本版单文件](https://github.com/Veiluna/hunkparcel/releases/download/v3.45.0/hunkparcel.py) · Python 3.10+ · [在线试用最新版本](https://veiluna.github.io/hunkparcel/WORKBENCH_DEMO.html)
 
-**批量导入位置锚点。** 从自己的本地补丁生成简体中文离线工作台。仅使用 Python 标准库，无需安装依赖、服务器或网络。
+**保存位置备注。** 从自己的本地补丁生成简体中文离线工作台。仅使用 Python 标准库，无需安装依赖、服务器或网络。
 
 ```sh
 python hunkparcel.py --demo --workbench review.html
@@ -28,7 +28,9 @@ python hunkparcel.py examples/line-coordinates.diff --workbench external.html
 
 ## 本版新增操作
 
-把若干锚点作为 JSON 数组粘贴到“锚点 JSON”，点击“批量导入位置锚点”。能定位与不能定位的条目逐项列出，重复锚点保留。
+在“补丁物理行号”填写一行，为它保存一条位置备注。依次给随附补丁第 6 和第 7 行写不同备注，切回第 6 行可读取或清除原备注。
+
+打开上述外部样例页面，在“补丁物理行号”填入 `4`，连续两次点击“定位补丁物理行”，再点“查对侧坐标”。三次均显示第 4 行是出现项 1 的 hunk 1 头部。接着在“新侧行号”填入 `3` 并点“查找新侧行”，即可为物理第 7 行保存备注。
 
 ## 累积交互能力
 
@@ -67,6 +69,7 @@ python hunkparcel.py examples/line-coordinates.diff --workbench external.html
 - 下载位置锚点 JSON
 - 导入位置锚点
 - 批量导入位置锚点
+- 保存位置备注
 
 ## 证据边界
 

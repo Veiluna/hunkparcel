@@ -70,6 +70,10 @@ class Acceptance44(unittest.TestCase):
     def test_release_44_behavior(self):
         self.assertIn('批量导入位置锚点', tool.WORKBENCH_TEMPLATE)
 
+class Acceptance45(unittest.TestCase):
+    def test_release_45_behavior(self):
+        self.assertIn('保存位置备注', tool.WORKBENCH_TEMPLATE)
+
 
 class BinaryCoordinatesRegression(unittest.TestCase):
     def test_binary_boundaries_and_opaque_lines(self):

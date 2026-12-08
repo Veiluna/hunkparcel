@@ -1,6 +1,6 @@
-# HunkParcel 3.44.0
+# HunkParcel 3.45.0
 
-[Download HunkParcel v3.44.0 single file](https://github.com/Veiluna/hunkparcel/releases/download/v3.44.0/hunkparcel.py) · Python 3.10+ · [Try the latest version online](https://veiluna.github.io/hunkparcel/WORKBENCH_DEMO.html)
+[Download HunkParcel v3.45.0 single file](https://github.com/Veiluna/hunkparcel/releases/download/v3.45.0/hunkparcel.py) · Python 3.10+ · [Try the latest version online](https://veiluna.github.io/hunkparcel/WORKBENCH_DEMO.html)
 
 **Printable selection summary.** Generate a local interactive HTML workbench from your own patch. Standard library only; no server, dependencies or network required.
 
@@ -12,7 +12,9 @@ Open `WORKBENCH_DEMO.html` in a browser. The self-contained demo is synthetic; n
 
 [Practical guide to the five tools](https://gist.github.com/Veiluna/1f0e3235d7e26d18eb5b4f601e8943e0).
 
-This version adds **Validate multiple location anchors in input order**. See [the current operation](README.md).
+This version adds **Annotate separate patch positions in the session**. See [the current operation](README.md).
+
+In the workbench generated from `examples/line-coordinates.diff`, enter `4` in “补丁物理行号”. Click “定位补丁物理行” twice and then “查对侧坐标”. All three actions identify the first hunk header in occurrence 1. Enter `3` in “新侧行号” and click “查找新侧行” to attach a note to physical line 7.
 
 ## Use real local files
 
@@ -23,7 +25,7 @@ python hunkparcel.py change.diff --workbench review.html
 For the bundled, explicitly synthetic external file:
 
 ```sh
-python hunkparcel.py example.diff --workbench WORKBENCH_DEMO.html
+python hunkparcel.py examples/line-coordinates.diff --workbench external.html
 ```
 
 Each destination must be new. Input parsing and output encoding finish before publication. Existing files are never overwritten. Open the new file locally and use the controls above the observed directory. Path labels remain visible; patch bodies are omitted. Generation, selection and notes never mark anything reviewed.
