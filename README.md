@@ -1,8 +1,8 @@
-# HunkParcel v3.39.0
+# HunkParcel v3.40.0
 
-[下载本版单文件](https://github.com/Veiluna/hunkparcel/releases/download/v3.39.0/hunkparcel.py) · Python 3.10+ · [在线试用最新版本](https://veiluna.github.io/hunkparcel/WORKBENCH_DEMO.html)
+[下载本版单文件](https://github.com/Veiluna/hunkparcel/releases/download/v3.40.0/hunkparcel.py) · Python 3.10+ · [在线试用最新版本](https://veiluna.github.io/hunkparcel/WORKBENCH_DEMO.html)
 
-**检查末行换行标记。** 从自己的本地补丁生成简体中文离线工作台。仅使用 Python 标准库，无需安装依赖、服务器或网络。
+**下一个改动块。** 从自己的本地补丁生成简体中文离线工作台。仅使用 Python 标准库，无需安装依赖、服务器或网络。
 
 ```sh
 python hunkparcel.py --demo --workbench review.html
@@ -28,7 +28,7 @@ python hunkparcel.py examples/line-coordinates.diff --workbench external.html
 
 ## 本版新增操作
 
-选第 2 个出现项，点击“检查末行换行标记”。随附补丁的物理行 21 归属旧侧第 3 行，物理行 23 归属新侧第 3 行。
+从第 1 个出现项依次点击三次“下一个改动块”。前两块留在第 1 个 hunk，第三块跳到第 2 个 hunk，起始于补丁物理第 14 行。用“上一个改动块”返回。
 
 ## 累积交互能力
 
@@ -62,6 +62,7 @@ python hunkparcel.py examples/line-coordinates.diff --workbench external.html
 - 查看连续改动块
 - 定位改动块的上下文
 - 检查末行换行标记
+- 下一个改动块
 
 ## 证据边界
 
