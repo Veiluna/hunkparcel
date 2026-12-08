@@ -1,8 +1,8 @@
 {
   "product": "hunkparcel",
-  "version": "3.38.0",
-  "parent": "3.37.0",
-  "feature": "定位改动块的上下文",
+  "version": "3.39.0",
+  "parent": "3.38.0",
+  "feature": "检查末行换行标记",
   "checks": {
     "demo": {
       "command": [
@@ -28,14 +28,14 @@
     },
     "minimum": {
       "returncode": 0,
-      "tail": "----------------------------------------------------------------------\nRan 114 tests in 58.975s\n\nOK\n",
-      "tests": 114,
+      "tail": "----------------------------------------------------------------------\nRan 115 tests in 59.398s\n\nOK\n",
+      "tests": 115,
       "skips": 0
     },
     "current": {
       "returncode": 0,
-      "tail": "----------------------------------------------------------------------\nRan 114 tests in 73.428s\n\nOK\n",
-      "tests": 114,
+      "tail": "----------------------------------------------------------------------\nRan 115 tests in 73.318s\n\nOK\n",
+      "tests": 115,
       "skips": 0
     },
     "lint": "All checks passed!",
@@ -45,5 +45,5 @@
       "test_century.py"
     ]
   },
-  "source_sha256": "330b9634b933b00f581e85b6404f764bd0c0e1dc28e35d33665207f97ff1931b"
+  "source_sha256": "b3554d7b4debfe3c2d109336fa3b8bceab9e477f15179db37842190628f23d94"
 }
