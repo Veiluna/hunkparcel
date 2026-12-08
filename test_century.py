@@ -17,3 +17,7 @@ class Acceptance30(unittest.TestCase):
 class Acceptance31(unittest.TestCase):
     def test_release_31_behavior(self):
         self.assertIn("sideSearch('old', '旧侧')", tool.WORKBENCH_TEMPLATE)
+
+class Acceptance32(unittest.TestCase):
+    def test_release_32_behavior(self):
+        self.assertIn("sideSearch('new', '新侧')", tool.WORKBENCH_TEMPLATE)
