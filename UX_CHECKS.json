@@ -1,8 +1,8 @@
 {
   "product": "hunkparcel",
-  "version": "3.32.0",
-  "parent": "3.31.0",
-  "feature": "查找新侧行",
+  "version": "3.33.0",
+  "parent": "3.32.0",
+  "feature": "定位补丁物理行",
   "checks": {
     "demo": {
       "command": [
@@ -28,17 +28,22 @@
     },
     "minimum": {
       "returncode": 0,
-      "tail": "----------------------------------------------------------------------\nRan 107 tests in 53.008s\n\nOK\n",
-      "tests": 107,
+      "tail": "----------------------------------------------------------------------\nRan 109 tests in 58.602s\n\nOK\n",
+      "tests": 109,
       "skips": 0
     },
     "current": {
       "returncode": 0,
-      "tail": "----------------------------------------------------------------------\nRan 107 tests in 64.337s\n\nOK\n",
-      "tests": 107,
+      "tail": "----------------------------------------------------------------------\nRan 109 tests in 95.418s\n\nOK\n",
+      "tests": 109,
       "skips": 0
     },
-    "lint": "All checks passed!"
+    "lint": "All checks passed!",
+    "lintFiles": [
+      "hunkparcel.py",
+      "test_workbench.py",
+      "test_century.py"
+    ]
   },
-  "source_sha256": "2da832032446e580b40e053e1e2a95e79158aff07be7b16b999c0f7ac0b8beea"
+  "source_sha256": "473c24b3577efc144c42b599a3157272d77fbc9a545fe2c5dc9598e1e71c1c5d"
 }

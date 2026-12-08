@@ -1,8 +1,8 @@
-# HunkParcel v3.32.0
+# HunkParcel v3.33.0
 
-[下载本版单文件](https://github.com/Veiluna/hunkparcel/releases/download/v3.32.0/hunkparcel.py) · Python 3.10+ · [在线试用最新版本](https://veiluna.github.io/hunkparcel/WORKBENCH_DEMO.html)
+[下载本版单文件](https://github.com/Veiluna/hunkparcel/releases/download/v3.33.0/hunkparcel.py) · Python 3.10+ · [在线试用最新版本](https://veiluna.github.io/hunkparcel/WORKBENCH_DEMO.html)
 
-**查找新侧行。** 从自己的本地补丁生成简体中文离线工作台。仅使用 Python 标准库，无需安装依赖、服务器或网络。
+**定位补丁物理行。** 从自己的本地补丁生成简体中文离线工作台。仅使用 Python 标准库，无需安装依赖、服务器或网络。
 
 ```sh
 python hunkparcel.py --demo --workbench review.html
@@ -28,7 +28,7 @@ python hunkparcel.py examples/line-coordinates.diff --workbench external.html
 
 ## 本版新增操作
 
-选第 1 个出现项，输入新侧第 3 行，点击“查找新侧行”。随附补丁定位到物理第 7 行，显示新增行及空的旧侧坐标。
+输入“补丁物理行号”并点击“定位补丁物理行”。随附补丁的第 4 行显示为 hunk 头，第 21 行显示为换行标记，超过补丁长度时报出范围。
 
 ## 累积交互能力
 
@@ -55,6 +55,7 @@ python hunkparcel.py examples/line-coordinates.diff --workbench external.html
 - 正文行三坐标
 - 查找旧侧行
 - 查找新侧行
+- 定位补丁物理行
 
 ## 证据边界
 

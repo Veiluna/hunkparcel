@@ -21,3 +21,21 @@ class Acceptance31(unittest.TestCase):
 class Acceptance32(unittest.TestCase):
     def test_release_32_behavior(self):
         self.assertIn("sideSearch('new', '新侧')", tool.WORKBENCH_TEMPLATE)
+
+class Acceptance33(unittest.TestCase):
+    def test_release_33_behavior(self):
+        self.assertIn('定位补丁物理行', tool.WORKBENCH_TEMPLATE)
+
+
+class BinaryCoordinatesRegression(unittest.TestCase):
+    def test_binary_boundaries_and_opaque_lines(self):
+        patch = ('diff --git a/x b/x\nGIT binary patch\nliteral 0\nHcmV?d00001\n\n'
+                 'delta 0\nHcmV?d00001\n\n')
+        simple = tool.parse_diff(patch)[0]
+        self.assertNotIn('binary_regions', simple)
+        model = tool.workbench_model(patch, 'user-diff')
+        self.assertEqual(model['rows'][0].get('binary_regions'), [
+            (2, 2, 'header'), (3, 3, 'header'), (4, 4, 'payload'), (5, 5, 'separator'),
+            (6, 6, 'header'), (7, 7, 'payload'), (8, 8, 'separator'),
+        ])
+        self.assertNotIn('HcmV?d00001', tool.workbench_html(model))
