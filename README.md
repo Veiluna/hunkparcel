@@ -1,8 +1,8 @@
-# HunkParcel v3.35.0
+# HunkParcel v3.36.0
 
-[下载本版单文件](https://github.com/Veiluna/hunkparcel/releases/download/v3.35.0/hunkparcel.py) · Python 3.10+ · [在线试用最新版本](https://veiluna.github.io/hunkparcel/WORKBENCH_DEMO.html)
+[下载本版单文件](https://github.com/Veiluna/hunkparcel/releases/download/v3.36.0/hunkparcel.py) · Python 3.10+ · [在线试用最新版本](https://veiluna.github.io/hunkparcel/WORKBENCH_DEMO.html)
 
-**查询旧侧区间。** 从自己的本地补丁生成简体中文离线工作台。仅使用 Python 标准库，无需安装依赖、服务器或网络。
+**查询新侧区间。** 从自己的本地补丁生成简体中文离线工作台。仅使用 Python 标准库，无需安装依赖、服务器或网络。
 
 ```sh
 python hunkparcel.py --demo --workbench review.html
@@ -28,7 +28,7 @@ python hunkparcel.py examples/line-coordinates.diff --workbench external.html
 
 ## 本版新增操作
 
-选第 1 个出现项，把旧侧范围设为 5 至 10。结果列出 hunk 1 的两个旧侧正文行和 hunk 2 的一行，并单列第 7 至 9 行的间隙。
+选第 4 个出现项，再查询新侧 1 至 2 行。随附补丁包含一项文件删除，新侧 1 至 2 行显示为整个未观察区间。
 
 ## 累积交互能力
 
@@ -58,6 +58,7 @@ python hunkparcel.py examples/line-coordinates.diff --workbench external.html
 - 定位补丁物理行
 - 查对侧坐标
 - 查询旧侧区间
+- 查询新侧区间
 
 ## 证据边界
 

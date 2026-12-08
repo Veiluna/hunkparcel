@@ -1,8 +1,8 @@
 {
   "product": "hunkparcel",
-  "version": "3.35.0",
-  "parent": "3.34.0",
-  "feature": "查询旧侧区间",
+  "version": "3.36.0",
+  "parent": "3.35.0",
+  "feature": "查询新侧区间",
   "checks": {
     "demo": {
       "command": [
@@ -28,14 +28,14 @@
     },
     "minimum": {
       "returncode": 0,
-      "tail": "----------------------------------------------------------------------\nRan 111 tests in 58.575s\n\nOK\n",
-      "tests": 111,
+      "tail": "----------------------------------------------------------------------\nRan 112 tests in 58.558s\n\nOK\n",
+      "tests": 112,
       "skips": 0
     },
     "current": {
       "returncode": 0,
-      "tail": "----------------------------------------------------------------------\nRan 111 tests in 96.246s\n\nOK\n",
-      "tests": 111,
+      "tail": "----------------------------------------------------------------------\nRan 112 tests in 95.641s\n\nOK\n",
+      "tests": 112,
       "skips": 0
     },
     "lint": "All checks passed!",
@@ -45,5 +45,5 @@
       "test_century.py"
     ]
   },
-  "source_sha256": "aa11cb75723d9df2616273aa73c357cec74d6092ceddd26ff88c7663076eac9d"
+  "source_sha256": "bf7e286e20abe3230f766797096fad5138574af7595b819001a00e7f39b5c1df"
 }
