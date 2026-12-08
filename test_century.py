@@ -54,6 +54,10 @@ class Acceptance40(unittest.TestCase):
     def test_release_40_behavior(self):
         self.assertIn('下一个改动块', tool.WORKBENCH_TEMPLATE)
 
+class Acceptance41(unittest.TestCase):
+    def test_release_41_behavior(self):
+        self.assertIn('列出可定位区间', tool.WORKBENCH_TEMPLATE)
+
 
 class BinaryCoordinatesRegression(unittest.TestCase):
     def test_binary_boundaries_and_opaque_lines(self):

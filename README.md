@@ -1,8 +1,8 @@
-# HunkParcel v3.40.0
+# HunkParcel v3.41.0
 
-[下载本版单文件](https://github.com/Veiluna/hunkparcel/releases/download/v3.40.0/hunkparcel.py) · Python 3.10+ · [在线试用最新版本](https://veiluna.github.io/hunkparcel/WORKBENCH_DEMO.html)
+[下载本版单文件](https://github.com/Veiluna/hunkparcel/releases/download/v3.41.0/hunkparcel.py) · Python 3.10+ · [在线试用最新版本](https://veiluna.github.io/hunkparcel/WORKBENCH_DEMO.html)
 
-**下一个改动块。** 从自己的本地补丁生成简体中文离线工作台。仅使用 Python 标准库，无需安装依赖、服务器或网络。
+**列出可定位区间。** 从自己的本地补丁生成简体中文离线工作台。仅使用 Python 标准库，无需安装依赖、服务器或网络。
 
 ```sh
 python hunkparcel.py --demo --workbench review.html
@@ -28,7 +28,7 @@ python hunkparcel.py examples/line-coordinates.diff --workbench external.html
 
 ## 本版新增操作
 
-从第 1 个出现项依次点击三次“下一个改动块”。前两块留在第 1 个 hunk，第三块跳到第 2 个 hunk，起始于补丁物理第 14 行。用“上一个改动块”返回。
+选第 1 个出现项，选择旧侧后点击“列出可定位区间”。随附样例列出 2 至 6 与 10 两段，右侧缺失的删除文件得到独立说明。
 
 ## 累积交互能力
 
@@ -63,6 +63,7 @@ python hunkparcel.py examples/line-coordinates.diff --workbench external.html
 - 定位改动块的上下文
 - 检查末行换行标记
 - 下一个改动块
+- 列出可定位区间
 
 ## 证据边界
 
