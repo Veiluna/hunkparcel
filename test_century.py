@@ -42,6 +42,10 @@ class Acceptance37(unittest.TestCase):
     def test_release_37_behavior(self):
         self.assertIn('查看连续改动块', tool.WORKBENCH_TEMPLATE)
 
+class Acceptance38(unittest.TestCase):
+    def test_release_38_behavior(self):
+        self.assertIn('定位改动块的上下文', tool.WORKBENCH_TEMPLATE)
+
 
 class BinaryCoordinatesRegression(unittest.TestCase):
     def test_binary_boundaries_and_opaque_lines(self):

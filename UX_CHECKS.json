@@ -1,8 +1,8 @@
 {
   "product": "hunkparcel",
-  "version": "3.37.0",
-  "parent": "3.36.0",
-  "feature": "查看连续改动块",
+  "version": "3.38.0",
+  "parent": "3.37.0",
+  "feature": "定位改动块的上下文",
   "checks": {
     "demo": {
       "command": [
@@ -28,14 +28,14 @@
     },
     "minimum": {
       "returncode": 0,
-      "tail": "----------------------------------------------------------------------\nRan 113 tests in 58.767s\n\nOK\n",
-      "tests": 113,
+      "tail": "----------------------------------------------------------------------\nRan 114 tests in 58.975s\n\nOK\n",
+      "tests": 114,
       "skips": 0
     },
     "current": {
       "returncode": 0,
-      "tail": "----------------------------------------------------------------------\nRan 113 tests in 95.527s\n\nOK\n",
-      "tests": 113,
+      "tail": "----------------------------------------------------------------------\nRan 114 tests in 73.428s\n\nOK\n",
+      "tests": 114,
       "skips": 0
     },
     "lint": "All checks passed!",
@@ -45,5 +45,5 @@
       "test_century.py"
     ]
   },
-  "source_sha256": "a96719f702caa29cdc26637368ad8af8380258d16f57d5e188778d4f38529f73"
+  "source_sha256": "330b9634b933b00f581e85b6404f764bd0c0e1dc28e35d33665207f97ff1931b"
 }

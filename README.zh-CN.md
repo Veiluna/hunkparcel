@@ -1,8 +1,8 @@
-# HunkParcel v3.37.0
+# HunkParcel v3.38.0
 
-[下载本版单文件](https://github.com/Veiluna/hunkparcel/releases/download/v3.37.0/hunkparcel.py) · Python 3.10+ · [在线试用最新版本](https://veiluna.github.io/hunkparcel/WORKBENCH_DEMO.html)
+[下载本版单文件](https://github.com/Veiluna/hunkparcel/releases/download/v3.38.0/hunkparcel.py) · Python 3.10+ · [在线试用最新版本](https://veiluna.github.io/hunkparcel/WORKBENCH_DEMO.html)
 
-**查看连续改动块。** 从自己的本地补丁生成简体中文离线工作台。仅使用 Python 标准库，无需安装依赖、服务器或网络。
+**定位改动块的上下文。** 从自己的本地补丁生成简体中文离线工作台。仅使用 Python 标准库，无需安装依赖、服务器或网络。
 
 ```sh
 python hunkparcel.py --demo --workbench review.html
@@ -28,7 +28,7 @@ python hunkparcel.py examples/line-coordinates.diff --workbench external.html
 
 ## 本版新增操作
 
-点击“查看连续改动块”。第 1 个 hunk 中，物理行 6 至 8 与 10 至 11 分成两个改动块，物理第 9 行的上下文将它们隔开。
+在第 1 个 hunk 输入改动块序号 1，点击“定位改动块的上下文”。随附补丁显示前锚点为物理行 5，后锚点为物理行 9。
 
 ## 累积交互能力
 
@@ -60,6 +60,7 @@ python hunkparcel.py examples/line-coordinates.diff --workbench external.html
 - 查询旧侧区间
 - 查询新侧区间
 - 查看连续改动块
+- 定位改动块的上下文
 
 ## 证据边界
 
